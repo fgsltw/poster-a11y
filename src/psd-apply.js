@@ -232,7 +232,24 @@
     return null;
   }
 
+  // 결과 설명에 쓰는 포토샵 혼합 모드 이름
+  var MODE_KO = { normal: "표준", multiply: "곱하기", screen: "스크린", overlay: "오버레이", darken: "어둡게 하기", lighten: "밝게 하기",
+    "color burn": "색상 번", "linear burn": "선형 번", "color dodge": "색상 닷지", "linear dodge": "선형 닷지(추가)", "soft light": "소프트 라이트",
+    "hard light": "하드 라이트", "vivid light": "선명한 라이트", "linear light": "선형 라이트", "pin light": "핀 라이트", "hard mix": "하드 혼합",
+    difference: "차이", exclusion: "제외", subtract: "빼기", divide: "나누기", hue: "색조", saturation: "채도", color: "색상", luminosity: "광도",
+    "darker color": "어두운 색상", "lighter color": "밝은 색상" };
   function applyColor(layer, fix, isCmyk) {
+    // 혼합 모드 글자: 엔진이 '표준'으로 바꾼다고 보고 색을 골랐어요 (fix.blendMode)
+    var modeNote = "";
+    if (fix.blendMode && layer.blendMode !== fix.blendMode) {
+      var from = layer.blendMode || "normal";
+      modeNote = "혼합 모드 " + (MODE_KO[from] || from) + " → " + (MODE_KO[fix.blendMode] || fix.blendMode) + ", ";
+      layer.blendMode = fix.blendMode;
+    }
+    return modeNote + applyColorOnly(layer, fix, isCmyk);
+  }
+
+  function applyColorOnly(layer, fix, isCmyk) {
     var img = layer.imageData;
     // 색 덮기가 있으면 덮는 색과 글자 색을 둘 다 바꿔요 → 덮기 불투명도와 상관없이 보이는 색 = 고친 색
     var overlay = enabledColorOverlay(layer);
