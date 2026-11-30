@@ -1020,6 +1020,8 @@
   .conf li b { font-size: 15px; }
   .conf-ex { color: var(--sub); margin-left: 6px; }
   .conf li p { margin: 4px 0 0; line-height: 1.55; color: #3A3A3C; }
+  .pdfnote { flex-basis: 100%; margin: 4px 0 0; font-size: 14px; line-height: 1.55; color: #3A3A3C; background: #F5F9FF; border-radius: 10px; padding: 10px 12px; }
+  #drop small { color: var(--sub); }
 </style>
 </head>
 <body>
@@ -1143,8 +1145,8 @@
       <details><summary>무엇을 기준으로 검사하나요?</summary>
         <p>글자와 배경의 대비는 웹 접근성 기준(WCAG)을 써요. 보통 4.5:1, 저시력자에게는 7:1이에요. 글자 크기는 포스터를 휴대폰 화면으로 볼 때(35cm) 눈에 보이는 크기로 재요. 포스터는 SNS로 가장 많이 보니까, 크기·거리를 따로 고르지 않아도 돼요. 색각이상은 Machado 외(2009) 모델로, 좁은 시야는 보건복지부 장애정도 판정기준(10°·5°)으로 확인해요.</p>
         <p>일부 기준값은 아직 정하는 중이에요. 공식 인증 도구는 아니고, 고칠 곳을 찾도록 돕는 도구예요.</p></details>
-      <details><summary>어떤 PSD를 올릴 수 있나요?</summary>
-        <p>포토샵 PSD 파일(.psd)이요. 글자가 텍스트 레이어로 남아 있어야 검사할 수 있어요. RGB와 CMYK 모두 돼요. AI·PDF·Figma 파일은 아직 안 돼요.</p></details>
+      <details><summary>어떤 파일을 올릴 수 있나요?</summary>
+        <p><b>PSD</b>(포토샵), <b>PDF</b>(인디자인·일러스트레이터·피그마에서 내보낸 것), <b>AI</b>(일러스트레이터, ‘PDF 호환’으로 저장)를 올릴 수 있어요. 글자가 살아 있어야 검사할 수 있어요 — 윤곽선(아웃라인)으로 바꾸거나 이미지로 합친 글자는 읽지 못해요. PNG·JPG 같은 이미지는 글자를 읽을 수 없어서, PDF로 내보내 주세요.</p><p>PDF·AI는 검사와 고친 모습 미리보기까지 해요. 실제로 고치는 건 원래 프로그램에서 해 주세요.</p></details>
       <details><summary>검사하지 못하는 글자도 있나요?</summary>
         <p>네. 이미지로 합친(래스터화한) 글자, 사진이나 그림 속 글자, 모양(셰이프)으로 바꾼 글자는 읽지 못해요. 이런 글자는 직접 확인해 주세요.</p></details>
     </div>
@@ -1221,12 +1223,14 @@
   <p class="recheck" id="recheckRow" hidden><button class="btn primary" type="button" id="recheck">이 설정으로 다시 검사하기</button> <span>또는 새 파일을 올려요.</span></p>
   <button id="drop" type="button">
     <svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" fill="#0071E3"/><path d="M22 30V14M15 20l7-7 7 7" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <strong>PSD 파일을 끌어다 놓거나 눌러서 고르세요</strong>
-    포토샵에서 저장할 때 ‘호환성 최대화’를 켜 주세요
+    <strong>포스터 파일을 끌어다 놓거나 눌러서 고르세요</strong>
+    PSD(포토샵) · PDF(인디자인·일러스트레이터·피그마에서 내보내기) · AI(일러스트레이터)<br>
+    <small>글자를 윤곽선으로 바꾸지 말고, 글자가 살아 있는 채로 저장해 주세요</small>
   </button>
-  <input id="file" type="file" accept=".psd" hidden>
+  <input id="file" type="file" accept=".psd,.pdf,.ai,application/pdf" hidden>
   <div class="samples">파일이 없으면
     <button class="linkbtn" type="button" data-sample="sample-noki.psd" data-medium="sns" data-usage="info">샘플 포스터로 해보기 (노키)</button>
+    <button class="linkbtn" type="button" data-sample="sample-noki.pdf" data-medium="sns" data-usage="info">PDF 샘플</button>
   </div>
   <p class="privacy">파일은 이 브라우저 안에서만 처리돼요. 서버로 올라가지 않아요.</p>
   <p class="status" id="startStatus" role="status"></p>
@@ -1305,6 +1309,7 @@
       <div class="downloads" role="group" aria-labelledby="dlLabel">
         <span id="dlLabel">고친 포스터 받기</span>
         <button class="btn primary" id="downloadPsd" data-help="dlPsd">PSD 받기 (포토샵 파일)</button>
+        <p class="pdfnote" id="pdfNote" hidden>PDF로 올린 포스터는 <b>원래 프로그램(인디자인·일러스트레이터·피그마)</b>에서 고쳐 주세요. 고친 모습은 PNG·JPG로 받아 참고할 수 있어요.</p>
         <button class="btn" id="downloadPng" data-help="dlPng">PNG 이미지</button>
         <button class="btn" id="downloadJpg" data-help="dlJpg">JPG 이미지</button>
       </div>
@@ -1496,6 +1501,7 @@
 <script src="../plugin/lib/layer-data.js"></script>
 <script src="../plugin/lib/purpose-store.js"></script>
 <script src="../src/psd-extract.js"></script>
+<script src="../src/pdf-extract.js"></script>
 <script src="../src/psd-apply.js"></script>
 <script src="../src/simulate.js"></script>
 <script src="../engine/policies.js"></script>
@@ -2050,12 +2056,38 @@
     } catch (e) { $("startStatus").textContent = "샘플을 불러오지 못했어요: " + e.message; }
   }));
 
+  // PDF 읽는 도구(pdf.js, Mozilla, Apache-2.0)는 PDF를 올릴 때만 불러와요 (web/vendor, 버전 고정)
+  let pdfLibReady = null;
+  function loadPdfLib() {
+    if (window.pdfjsLib) return Promise.resolve();
+    if (!pdfLibReady) pdfLibReady = new Promise((ok, fail) => {
+      const sc = document.createElement("script");
+      sc.src = "./vendor/pdfjs-3.11.174.min.js";
+      sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = "./vendor/pdfjs-3.11.174.worker.min.js"; ok(); };
+      sc.onerror = () => { pdfLibReady = null; fail(new Error("PDF를 읽는 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.")); };
+      document.head.appendChild(sc);
+    });
+    return pdfLibReady;
+  }
+
   async function load(file) {
     if (S.doc && chosenFixes().length && !S.saved && !confirm("고친 포스터를 아직 받지 않았어요. 새 파일을 열면 지금 고친 내용이 사라져요. 계속할까요?")) return;
     $("startStatus").textContent = "읽는 중…";
     await new Promise((r) => setTimeout(r, 20));
     try {
-      const psd = agPsd.readPsd(await file.arrayBuffer(), { useImageData: true, useRawThumbnail: true });
+      const buf = await file.arrayBuffer(), ext = (file.name.split(".").pop() || "").toLowerCase();
+      if (/^(png|jpe?g|gif|webp|bmp|tiff?|heic)$/.test(ext)) throw new Error("이미지 파일은 글자를 읽을 수 없어서 검사할 수 없어요. 만든 프로그램에서 PDF로 내보내거나(글자가 살아 있게) PSD로 올려 주세요.");
+      const isPdfLike = ext === "pdf" || ext === "ai" || (ext !== "psd" && PdfExtract.isPdf(new Uint8Array(buf.slice(0, 1024))));
+      let psd, extraWarn = [];
+      if (isPdfLike) {
+        $("startStatus").textContent = "PDF를 읽는 중…";
+        await loadPdfLib();
+        const r = await PdfExtract.toPsd(buf);
+        psd = r.psd; extraWarn = r.warnings;
+      } else {
+        psd = agPsd.readPsd(buf, { useImageData: true, useRawThumbnail: true });
+      }
+      S.source = isPdfLike ? "pdf" : "psd";
       S.fileName = file.name; S.psd = psd; S.lpEdited = false; S.seen = new Set(); S.done = new Set();
       S.purposeInfo = PurposeStore.readFromPsd(psd) || PurposeStore.empty();
       // 시작 화면에서 고른 용도가 있으면 그걸로 (PSD에 저장된 목적보다 우선)
@@ -2078,7 +2110,11 @@
       $("fileName").textContent = file.name;
       ["stage", "stageAfter"].forEach((id) => $(id).style.setProperty("--ar", String(S.doc.document.widthPx / S.doc.document.heightPx)));
       $("purpose").value = S.purposeInfo.document || "";
+      S.doc.warnings = S.doc.warnings.concat(extraWarn);
       $("docnote").textContent = S.doc.warnings.join(" ");
+      // PDF로 올린 포스터는 PSD로 받지 않아요 (원래 프로그램에서 고쳐요). 고친 모습은 PNG·JPG로 참고
+      $("downloadPsd").hidden = S.source === "pdf";
+      $("pdfNote").hidden = S.source !== "pdf";
       S.view = "before";
       setView("before");
       runCheck();
