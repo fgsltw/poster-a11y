@@ -1010,6 +1010,16 @@
   .alt-bad-t { margin: 12px 0 4px; font-size: 14px; font-weight: 700; }
   .alt-bad { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.6; color: #3A3A3C; }
   .alt-src { margin: 10px 0 0; font-size: 12px; color: var(--sub); }
+  /* 헷갈리기 쉬운 글자 (참고) */
+  .conf { margin-top: 16px; border: 1px solid var(--hair); border-radius: 14px; padding: 12px 16px; background: #fff; }
+  .conf summary { cursor: pointer; font-weight: 700; font-size: 15px; }
+  .conf summary span { font-size: 12px; font-weight: 600; color: var(--sub); background: #F5F5F7; padding: 2px 8px; border-radius: 980px; margin-left: 4px; }
+  .conf-lead { margin: 10px 0 6px; font-size: 14px; color: var(--sub); line-height: 1.55; }
+  .conf ul { margin: 0; padding: 0; list-style: none; }
+  .conf li { padding: 10px 0; border-top: 1px solid var(--hair); font-size: 14px; }
+  .conf li b { font-size: 15px; }
+  .conf-ex { color: var(--sub); margin-left: 6px; }
+  .conf li p { margin: 4px 0 0; line-height: 1.55; color: #3A3A3C; }
 </style>
 </head>
 <body>
@@ -2201,10 +2211,27 @@
       <p class="cond">${esc(env.viewerLabel)}${env.colorVision ? " · 색각이상" : ""}${env.fieldDeg ? ` · ${esc(env.fieldLabel)}` : ""} · ${esc(env.mediumLabel)} 기준 <button class="linkbtn" id="openSettings">바꾸기</button></p>
       <div class="after-box" id="afterBox"></div>
       ${n ? `<section class="guide" id="guide" aria-labelledby="guideTitle"><div class="ghead"><span class="gcount" id="gCount"></span><ol class="gdots" id="gDots" aria-hidden="true"></ol></div>
-        <div id="guideBody"></div></section>` : ""}`;
+        <div id="guideBody"></div></section>` : ""}
+      ${confusableHtml()}`;
     updateAfterBox();
     // '바꾸기'는 준비 단계로 (보는 사람·용도·쓰는 곳을 한곳에서 바꿔요)
     $("openSettings").onclick = () => document.querySelector('#work .stepbtn[data-go="prep"]').click();
+  }
+
+  // 저시력자가 헷갈리기 쉬운 글자 (참고 팁, policies.confusable): 이 포스터 글에 있는 것만, 접어서
+  //   글꼴을 바꾸라는 게 아니라, 지금 서체에서 무엇을 조심하면 좋은지 알려줘요 (11/30 인터뷰)
+  function confusableHtml() {
+    const rules = EnginePolicies.confusable || [];
+    const texts = S.doc.layers.filter((l) => l.visible !== false && l.text && l.text.trim()).map((l) => l.text.replace(/\s+/g, " ").trim());
+    const found = rules.map((r) => {
+      const re = new RegExp(r.re);
+      const where = texts.filter((t) => re.test(t.normalize("NFD")));
+      return where.length ? { r, where } : null;
+    }).filter(Boolean);
+    if (!found.length) return "";
+    return `<details class="conf"><summary>헷갈리기 쉬운 글자 ${found.length}가지 <span>참고</span></summary>
+      <p class="conf-lead">저시력자가 흐리게 보면 헷갈리기 쉬운 글자예요. 서체는 바꾸지 않아도 돼요 — 이 글자가 든 정보만 조금 더 또렷하게 챙겨 주세요.</p>
+      <ul>${found.map(({ r, where }) => `<li><b>${esc(r.label)}</b> <span class="conf-ex">“${esc(short(where[0], 18))}”${where.length > 1 ? ` 외 ${where.length - 1}곳` : ""}</span><p>${esc(r.tip)}</p></li>`).join("")}</ul></details>`;
   }
 
   function renderIssues() {
