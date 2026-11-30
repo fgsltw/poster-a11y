@@ -224,7 +224,7 @@ test("충돌은 그림 위 정보 글자일 때만: 단색 배경 위 글자는 
 
   const overArt = find(r, 5, "contrast"); // 그림 위 일정: 복잡한 그림 배경
   assert.equal(overArt.status, "conflict");
-  assert.match(overArt.message, /예술 이미지 위/);
+  assert.match(overArt.message, /정보 글자가 그림 위/);
   assert.ok(overArt.alternative);
 });
 
