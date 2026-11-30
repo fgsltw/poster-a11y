@@ -83,13 +83,13 @@ test("예술 글자는 긴 대문자 문장이어도 '참고'만, 수정 없음"
   assert.equal(r.fix, null);
 });
 
-test("글꼴 문제도 함께 있으면 '주의' + 글꼴 수정이 먼저", () => {
+test("글꼴 문제도 함께 있으면 '주의' + (글꼴 바꾸기는 기본으로 꺼져 있어서) '모두 대문자 끄기' 수정", () => {
   const d = info("open air concert in the park", true);
   d.layers.find((x) => x.id === 6).font.name = d.layers.find((x) => x.id === 6).font.postScriptName = "NanumBrush";
   const r = find(E.checkDocument(d, Object.assign({ fontInstalled: true }, ENV)), 6);
   assert.equal(r.status, "warn");
   assert.deepEqual(r.detail.issues, ["decorative", "allCaps"]);
-  assert.equal(r.fix.type, "font");
+  assert.equal(r.fix.type, "caps"); // 11/30: 글꼴은 만든 사람이 고른 그대로 (policies.fontReplace.enabled)
 });
 
 test("PSD 적용: '모두 대문자'를 끄고 원본은 그대로, 다시 검사하면 문제 없음. renderText 가 있으면 다시 그려요", () => {

@@ -706,7 +706,7 @@
   //     Adobe Fonts로 켠 글꼴은 브라우저에 안 보일 수 있어서 설치 여부로 막지 않아요. fix.installed 는 미리보기용)
   function planFontReplace(l, issueKeys, pol, P, env) {
     var R = P.fontReplace;
-    if (!R || !pol.fix || !pol.fix.allowFont) return null;
+    if (!R || R.enabled === false || !pol.fix || !pol.fix.allowFont) return null; // 11/30: 기본은 끔 (policies.fontReplace.enabled)
     if (!issueKeys.some(function (k) { return R.fixIssues.indexOf(k) >= 0; })) return null;
     var f = l.font || {};
     var flat = function (s) { return String(s || "").toLowerCase().replace(/[\s_-]+/g, ""); };
