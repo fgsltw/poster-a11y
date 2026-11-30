@@ -283,7 +283,7 @@
       place: pick("place").map(function (t) { return clean(A ? unlabel(t) : t); }).join(", "),
       price: pick("price").map(clean).join(". "),
       access: pick("access").map(clean).join(". "),
-      mood: A ? A.moodPlaceholder : ""
+      mood: A ? opts.mood || A.moodPlaceholder : ""
     };
     var order = A ? A.order : ["kind", "title", "date", "place", "price", "access"];
     if (!A) { part.date = [part.date, part.place].filter(Boolean).join(", "); part.place = ""; }
@@ -336,13 +336,16 @@
     if (now.join() !== present.join()) {
       issues.push({ key: "order", message: fmt(A.messages.order, { order: present.map(function (r) { return A.labels[r]; }).join(" → "), now: now.map(function (r) { return A.labels[r]; }).join(" → ") }) });
     }
-    if (A.moodPlaceholder && text.indexOf(A.moodPlaceholder) >= 0) issues.push({ key: "mood", message: A.messages.mood });
+    var marker = A.moodMarker || A.moodPlaceholder;
+    var moodAt = marker ? text.indexOf(marker) : -1;
+    if (moodAt >= 0) issues.push({ key: "mood", message: A.messages.mood });
     (A.redundant || []).some(function (w) {
       if (lower.indexOf(w.toLowerCase()) < 0) return false;
       issues.push({ key: "redundant", message: fmt(A.messages.redundant, { word: w.replace(/:$/, "") }) });
       return true;
     });
-    var plainText = A.moodPlaceholder ? text.split(A.moodPlaceholder).join("") : text;
+    // 확인할 때 분위기 칸([분위기: …])은 빼고 봐요
+    var plainText = moodAt >= 0 ? text.replace(/\[분위기:[^\]]*\]/g, "") : text;
     // 문장마다 말로 읽은 모양과 비교해서, 달라지는 첫 문장만 알려요
     var sentences = plainText.split(/(?:[.!?。]\s+|\n+)/).map(function (x) { return x.trim(); }).filter(Boolean);
     for (var si = 0; si < sentences.length; si++) {

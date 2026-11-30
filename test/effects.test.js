@@ -25,9 +25,9 @@ const byName = (d, name) => d.layers.find((l) => l.name === name);
 const contrastOf = (r, d, name) => r.results.find((x) => x.layerId === byName(d, name).id && x.check === "contrast");
 const hex = (c) => LD.toHex(c.r, c.g, c.b);
 
-test("데이터: 켜진 효과만 정리하고 schemaVersion 0.6", () => {
+test("데이터: 켜진 효과만 정리 (v0.6부터)", () => {
   const d = data();
-  assert.equal(d.schemaVersion, "0.6");
+  assert.ok(Number(d.schemaVersion) >= 0.6);
   assert.deepEqual(byName(d, "제목").effects.stroke, { color: "#111111", sizePx: 6, position: "outside", opacity: 1, blendMode: "normal" });
   assert.equal(byName(d, "일시").effects.fillColor, "#FFFFFF");
   assert.equal(byName(d, "장소").effects.outerGlow.sizePx, 14);

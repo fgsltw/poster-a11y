@@ -97,6 +97,7 @@
 
     var groups = [];
     var layers = [];
+    var artLayers = []; // v0.7: 글자가 아닌 보이는 레이어 (이름은 대체텍스트 분위기 힌트)
     var autoId = 100000;
 
     function walk(list, path, idPath) {
@@ -109,7 +110,14 @@
           walk(layer.children, path.concat([layer.name || ""]), idPath.concat([id]));
           continue;
         }
-        if (!layer.text) continue;
+        if (!layer.text) {
+          var hiddenUp = layer.hidden;
+          if (!hiddenUp && layer.right > layer.left && layer.bottom > layer.top) {
+            var w = Math.min(psd.width, layer.right) - Math.max(0, layer.left), h = Math.min(psd.height, layer.bottom) - Math.max(0, layer.top);
+            if (w > 0 && h > 0) artLayers.push({ id: id, name: layer.name || "", areaShare: LD.round((w * h) / (psd.width * psd.height), 3) });
+          }
+          continue;
+        }
 
         var lw = [];
         var ds = dominantStyle(layer.text);
@@ -234,6 +242,8 @@
       colorMode: colorMode,
       groups: groups,
       layers: layers,
+      palette: composite ? LD.summarizePalette(composite) : null,
+      artLayers: artLayers.sort(function (a, b) { return b.areaShare - a.areaShare; }),
       warnings: warnings
     });
 

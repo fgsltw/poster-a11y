@@ -1,9 +1,9 @@
-# 레이어 데이터 형식 (A → B 약속) · v0.6
+# 레이어 데이터 형식 (A → B 약속) · v0.7
 
 포토샵 연동(기술 A)이 검사 엔진(기술 B)에 넘기는 데이터예요.
 **포토샵 플러그인**과 **PSD 변환기**가 똑같은 형식을 내보내요. 그래서 B와 C는 포토샵이 없어도 PSD 변환기 결과로 먼저 개발할 수 있어요.
 
-- 만드는 코드: `plugin/lib/layer-data.js` (`buildDocument`, `buildTextLayer`, `summarizeBackground`, `normalizeEffects`)
+- 만드는 코드: `plugin/lib/layer-data.js` (`buildDocument`, `buildTextLayer`, `summarizeBackground`, `summarizePalette`, `normalizeEffects`)
 - 실제 예시: `samples/sample-poster.layers.json`
 - 바꿀 때는 `schemaVersion`을 올리고 이 문서와 B·C에게 같이 알려 주세요.
 
@@ -11,6 +11,7 @@
 
 | 버전 | 바뀐 것 |
 | --- | --- |
+| 0.7 | `document.palette`(포스터에서 많이 쓴 색 `[{ color, share }]`, 최대 6개)와 `document.artLayers`(글자가 아닌 보이는 레이어 `[{ id, name, areaShare }]`, 넓은 순서) 추가 — 대체텍스트 분위기 초안용. 다른 필드는 그대로예요 |
 | 0.6 | 레이어 `effects` 추가: 켜진 레이어 효과(색 덮기·그레이디언트 덮기·외곽선·바깥 광선·그림자)를 대비 계산용으로 정리. 효과가 있으면 `background`는 효과 띠 바깥의 진짜 배경(`method: psd-composite-minus-text-and-effects`, `effectRingPx`). 효과가 없으면 `null`이고 다른 필드는 그대로예요 |
 | 0.5 | `styleRuns` 추가: 글자 구간이 여러 개일 때 구간마다 `{ text, color, sizePx, fontName, bold, italic, underline }` — 색만 다른 강조(색 의존 정보) 검사용 |
 | 0.4 | `font.fauxItalic`(기울임), `font.caps`(`"all"` 전부 대문자 · `"small"` 작은 대문자 · `null`) 추가 — 글꼴 가독성 검사용 |
@@ -22,7 +23,7 @@
 
 ```json
 {
-  "schemaVersion": "0.6",
+  "schemaVersion": "0.7",
   "source": "photoshop",
   "extractedAt": "2026-11-14T12:00:00.000Z",
   "document": {
@@ -31,7 +32,9 @@
     "path": "C:/작업/봄의제전.psd",
     "widthPx": 1754, "heightPx": 2480, "ppi": 150, "colorMode": "CMYK",
     "widthMm": 297, "heightMm": 419.9,
-    "purpose": "mixed"
+    "purpose": "mixed",
+    "palette": [{ "color": "#F4EEE2", "share": 0.486 }, { "color": "#614C67", "share": 0.191 }],
+    "artLayers": [{ "id": 1, "name": "배경 아트워크", "areaShare": 1 }]
   },
   "purposes": { "version": 1, "document": "mixed", "groups": { "7": "info", "3": "art" }, "layers": { "5": "info" }, "updatedAt": "..." },
   "groups": [ { "id": 7, "name": "공연 정보", "groupPath": [], "groupIds": [], "visible": true, "purpose": "info" } ],
@@ -130,6 +133,13 @@
 
 - `luminanceStdDev`(휘도 편차)가 크면 복잡한 이미지 위 글자예요. 샘플 포스터에서 단색 배경은 0, 그림 위 글자는 0.05 이상이에요.
 - 배경 복잡도의 다른 지표(윤곽선 밀도 등)가 필요하면 `samples`로 계산하거나 A에게 요청해 주세요.
+
+## 포스터 색과 그림 레이어 (`document.palette`, `document.artLayers`, v0.7)
+
+- `palette`: 합성 이미지를 4만 화소쯤 건너뛰며 읽고, 가까운 색끼리 합친 **많이 쓴 색**이에요. 비율 3% 이상, 많은 순서로 최대 6개. 합성 이미지가 없으면 `null`
+- `artLayers`: 글자가 아닌 보이는 레이어의 **이름**과 포스터에서 차지하는 넓이 비율(`areaShare`, 레이어 상자 기준)이에요. 그림 픽셀은 담지 않아요
+- 쓰는 곳: 대체텍스트 분위기 초안 ("아이보리색·탁한 보라색 배경에 흰색 글자 … 그림 레이어: 벚꽃 일러스트"). 엔진은 그림 내용은 볼 수 없어서 색과 레이어 이름만 써요
+- **플러그인에서 채우는 방법은 확인 필요**예요. 없으면 분위기 칸이 빈 칸으로 나와요
 
 ## 레이어 효과 (`effects`, v0.6)
 

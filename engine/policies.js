@@ -283,14 +283,57 @@
       ],
       defaultKind: "행사",
       kindFormat: "{kind} 포스터",
-      // 분위기 한두 줄: 엔진은 그림을 볼 수 없어서 디자이너가 채워요. 이 칸이 남아 있으면 알려요
-      moodPlaceholder: "[분위기: 그림·색·느낌을 한두 줄로 써 주세요]",
+      // 분위기 한두 줄: 엔진은 그림 내용은 볼 수 없고 색만 읽을 수 있어요 (이미지 인식 AI는 기획서상 하지 않아요).
+      //   그래서 색으로 초안을 만들고([분위기: …] 괄호 안), 디자이너가 확인해서 괄호를 지워요. 괄호가 남아 있으면 알려요
+      moodMarker: "[분위기:",
+      moodPlaceholder: "[분위기: 그림·색·느낌을 한두 줄로 써 주세요]", // 색을 못 읽었을 때 (합성 이미지 없음·플러그인)
+      moodFormat: "[분위기: {colors}{tone}{hint} — 확인하고 다듬은 뒤 괄호를 지워 주세요]",
+      mood: {
+        // 배경색: 포스터에서 이 비율 이상인 색을 많은 순서로 최대 maxBackground 개
+        backgroundMinShare: 0.1,
+        maxBackground: 2,
+        // 색 느낌 (색 감성 연구 Ou 외 2004의 따뜻함–차가움·밝음–어두움 축을 단순하게 쓴 임시값. 사람마다 다르게 느낄 수 있어 초안 표현이에요)
+        //   밝기는 OKLab L 가중 평균, 따뜻함은 유채색 중 따뜻한 색(빨강~노랑) 비율, 선명함은 유채색 평균 채도
+        brightL: 0.75, darkL: 0.4,
+        warmHues: [[330, 360], [0, 110]], coolHues: [[150, 300]],
+        temperatureShare: 0.65,   // 유채색 중 이 비율 이상이 따뜻한(시원한) 색이면
+        minChromaShare: 0.15,     // 유채색이 이보다 적으면 '무채색 위주'
+        vividChroma: 0.12,
+        words: { bright: ["밝은", "밝고"], dark: ["어두운", "어둡고"], warm: ["따뜻한", "따뜻하고"], cool: ["시원한", "시원하고"], vivid: ["선명한", "선명하고"], muted: ["무채색", "무채색"] },
+        toneFormat: ", {words} 색",
+        mutedFormat: ", {bright}무채색 위주",
+        hintFormat: ". 그림 레이어: {names}",
+        // 그림 내용을 알려 주지 않는 레이어 이름 (이 낱말·숫자·기호로만 된 이름은 빼요)
+        genericLayerWords: ["배경", "background", "bg", "레이어", "layer", "복사", "복사본", "copy", "그룹", "group", "사각형", "rectangle", "rect", "모양", "shape", "타원", "ellipse", "선", "line", "아트워크", "artwork", "이미지", "image", "img", "사진", "photo", "텍스처", "texture", "패턴", "pattern", "노이즈", "noise", "그라디언트", "그레이디언트", "gradient", "장식", "decoration", "vector", "벡터", "오버레이", "overlay", "효과", "effect", "프레임", "frame", "틀", "smart", "object", "고급", "개체"],
+        maxHints: 3
+      },
+      // 색 이름 (OKLCH 기준. 색상각은 도 단위)
+      colorNames: {
+        achromaticChroma: 0.03,
+        achromatic: [{ minL: 0.93, name: "흰색" }, { minL: 0.75, name: "밝은 회색" }, { minL: 0.45, name: "회색" }, { minL: 0.3, name: "짙은 회색" }, { minL: 0, name: "검은색" }],
+        ivory: { minL: 0.85, minChroma: 0.012, hues: [40, 110], name: "아이보리색" },
+        beige: { minL: 0.8, maxChroma: 0.08, hues: [40, 110], name: "베이지색" },
+        brown: { hues: [15, 100], maxL: 0.55, maxChroma: 0.13, mutedChroma: 0.06, mutedMaxL: 0.7, name: "갈색" }, // 진한 빨강(채도 높음)은 갈색이 아니에요
+        hues: [
+          { from: 345, to: 33, name: "빨간색", light: "분홍색" },
+          { from: 33, to: 70, name: "주황색" },
+          { from: 70, to: 115, name: "노란색" },
+          { from: 115, to: 135, name: "연두색" },
+          { from: 135, to: 165, name: "초록색" },
+          { from: 165, to: 215, name: "청록색" },
+          { from: 215, to: 265, name: "파란색", light: "하늘색" },
+          { from: 265, to: 295, name: "보라색", dark: "남색" },
+          { from: 295, to: 345, name: "보라색" }
+        ],
+        lightL: 0.7, darkL: 0.45,
+        modifiers: { pale: { minL: 0.8, word: "연한" }, deep: { maxL: 0.38, word: "짙은" }, muted: { maxChroma: 0.06, word: "탁한" } }
+      },
       // 군더더기 말 (화면 낭독기가 이미 '이미지'라고 알려 줘요)
       redundant: ["이미지입니다", "이미지예요", "사진입니다", "사진이에요", "그림입니다", "포스터 이미지", "이미지:", "사진:"],
       messages: {
         missing: "대체텍스트에 빠진 정보: {what} (포스터에는 “{example}”)",
         order: "듣기 편한 순서: {order} (지금은 {now})",
-        mood: "분위기 칸을 아직 채우지 않았어요. 그림·색·느낌을 한두 줄로 써 주세요.",
+        mood: "분위기 칸([분위기: …])이 남아 있어요. 색으로 만든 초안이라, 그림 내용(무엇이 그려져 있는지)을 더해 다듬은 뒤 괄호를 지워 주세요.",
         redundant: "“{word}” 같은 말은 빼도 돼요. 화면 낭독기가 이미지라고 먼저 알려 줘요.",
         unspoken: "날짜·시간을 말로 읽히게 쓰면 좋아요: “{suggest}”",
         odd: "화면 낭독기가 이상하게 읽을 글자가 있어요({what}). “{readAs}”처럼 써 주세요.",

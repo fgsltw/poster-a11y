@@ -31,7 +31,7 @@ test("초안: 무엇인지 → 제목 → 일시 → 장소 → 가격·예매 �
   assert.ok(at("예술의전당") > at("11월 8일"));
   assert.ok(at("70,000원") > at("예술의전당"));
   assert.ok(at("음성해설") > at("70,000원"));
-  assert.ok(t.endsWith(A.moodPlaceholder), "분위기 칸은 맨 뒤");
+  assert.ok(/\[분위기: [^\]]+\]$/.test(t), "분위기 칸은 맨 뒤");
 });
 
 test("초안: 포스터의 이름표('장소 ·')는 빼요", () => {
@@ -53,7 +53,7 @@ test("확인: 초안 그대로면 분위기 칸만 알려요", () => {
   const d = load("sample-poster.psd");
   const r = E.checkDocument(d, { medium: "sns" });
   assert.deepEqual(keys(E.checkAltText(r.altTextDraft, d, r)), ["mood"]);
-  const filled = r.altTextDraft.replace(A.moodPlaceholder, "붉은 무대 위 무용수 실루엣, 강렬한 느낌.");
+  const filled = r.altTextDraft.replace(/\[분위기:[^\]]*\]/, "아이보리색과 보라색 배경에 무용수 실루엣, 차분한 느낌.");
   assert.deepEqual(keys(E.checkAltText(filled, d, r)), []);
 });
 
@@ -84,4 +84,61 @@ test("시간: 앞에 '저녁'이 쓰여 있으면 살려요 ('저녁 오전 7시
   assert.equal(R.speakDate("4.12(토) 저녁 7:30"), "4월 12일 토요일 저녁 7시 30분");
   assert.equal(R.speakDate("오후 2:00"), "오후 2시");
   assert.equal(R.speakDate("19:30"), "저녁 7시 30분");
+});
+
+// ---------------------------------------------------------------- 분위기 초안: 색으로 (v0.7 document.palette)
+test("데이터 v0.7: 포스터에서 많이 쓴 색(palette)과 그림 레이어(artLayers)", () => {
+  const d = load("sample-effects.psd");
+  assert.equal(d.schemaVersion, "0.7");
+  const p = d.document.palette;
+  assert.ok(p.length >= 2 && p[0].share > p[1].share);
+  assert.ok(Math.abs(p.reduce((a, c) => a + c.share, 0) - 1) < 0.05, "비율을 더하면 거의 1");
+  assert.equal(d.document.artLayers[0].name, "배경");
+});
+
+test("분위기 초안: 배경색·글자색·색 느낌을 넣고, 확인하라고 괄호로 감싸요", () => {
+  const draftOf = (name) => E.checkDocument(load(name), { medium: "sns" }).altTextDraft;
+  assert.match(draftOf("sample-effects.psd"), /\[분위기: 하늘색·흰색 배경에 흰색 글자, 밝고 시원한 색 — 확인하고 다듬은 뒤 괄호를 지워 주세요\]$/);
+  assert.match(draftOf("sample-noki.psd"), /\[분위기: 아이보리색 배경에 검은색 글자, 밝은 무채색 위주 — /);
+  assert.match(draftOf("sample-poster.psd"), /\[분위기: 아이보리색·탁한 보라색 배경에 /);
+});
+
+test("분위기 초안: 그림 내용을 알려 주는 레이어 이름만 힌트로 ('Layer 3 copy', '배경 아트워크'는 빼요)", () => {
+  const d = load("sample-poster.psd");
+  d.document.artLayers = [
+    { name: "배경 아트워크", areaShare: 1 },
+    { name: "벚꽃 일러스트", areaShare: 0.5 },
+    { name: "Layer 3 copy", areaShare: 0.4 },
+    { name: "무용수 실루엣", areaShare: 0.2 },
+    { name: "Rectangle 2", areaShare: 0.1 }
+  ];
+  assert.match(E.checkDocument(d, { medium: "sns" }).altTextDraft, /그림 레이어: 벚꽃 일러스트, 무용수 실루엣 — /);
+});
+
+test("분위기 초안: 색을 못 읽으면(합성 이미지 없음·플러그인) 빈 칸", () => {
+  const d = load("sample-poster.psd");
+  d.document.palette = null;
+  assert.ok(E.checkDocument(d, { medium: "sns" }).altTextDraft.endsWith(A.moodPlaceholder));
+});
+
+test("색 이름: 흰·회·검정, 아이보리, 갈색, 하늘색·남색, 연한·짙은·탁한", () => {
+  const name = (hex) => {
+    const d = load("sample-poster.psd");
+    d.document.palette = [{ color: hex, share: 1 }];
+    d.layers.forEach((l) => (l.visible = false));
+    return /\[분위기: (.+?) 배경/.exec(E.checkDocument(d, { medium: "sns" }).altTextDraft)[1];
+  };
+  assert.equal(name("#FFFFFF"), "흰색");
+  assert.equal(name("#9E9E9E"), "회색");
+  assert.equal(name("#000000"), "검은색");
+  assert.equal(name("#E7E1D5"), "아이보리색");
+  assert.equal(name("#795548"), "갈색");
+  assert.equal(name("#85ADD7"), "하늘색");
+  assert.equal(name("#1E88E5"), "파란색");
+  assert.equal(name("#312D50"), "남색");
+  assert.equal(name("#B70C1A"), "빨간색");
+  assert.equal(name("#F48FB1"), "분홍색");
+  assert.equal(name("#FFD54F"), "연한 노란색");
+  assert.equal(name("#4CAF50"), "초록색");
+  assert.equal(name("#614C67"), "탁한 보라색");
 });
