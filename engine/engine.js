@@ -1027,7 +1027,7 @@
     return {
       check: "keyInfoAsArt",
       status: "advisory",
-      metric: infoLabel(role) + " · 예술적 표현으로 정해져 있어요" + (roleInfo.role === "title" ? " (가장 큰 글자라 제목으로 봤어요)" : ""),
+      metric: infoLabel(role) + " · 표현 중심으로 정해져 있어요" + (roleInfo.role === "title" ? " (가장 큰 글자라 제목으로 봤어요)" : ""),
       message: P.purposes.art.messages.keyInfoAsArt,
       detail: { role: role, asTitle: roleInfo.role === "title" },
       fix: null,
@@ -1046,7 +1046,7 @@
       check: "keyInfoAsArt",
       purpose: "art",
       status: "advisory",
-      metric: roles.map(function (r) { return R.LABELS[r]; }).join(", ") + " · 글자 " + list.length + "개 · 문서 전체를 예술적 표현으로 정했어요",
+      metric: roles.map(function (r) { return R.LABELS[r]; }).join(", ") + " · 글자 " + list.length + "개 · 문서 전체를 표현 중심으로 정했어요",
       message: P.purposes.art.messages.keyInfoAsArt,
       detail: { roles: roles, layerIds: list.map(function (x) { return x.layerId; }) },
       fix: null,
