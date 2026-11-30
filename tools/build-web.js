@@ -41,10 +41,17 @@ const FILES = [
   ["web/home/before-cvd.jpg", "home/before-cvd.jpg"],
   ["web/home/after-cvd.jpg", "home/after-cvd.jpg"],
   ["web/home/before-field.jpg", "home/before-field.jpg"],
-  ["web/home/after-field.jpg", "home/after-field.jpg"]
+  ["web/home/after-field.jpg", "home/after-field.jpg"],
+  ["web/pages.css", "pages.css"],
+  ["web/archive/noki-before.jpg", "archive/noki-before.jpg"],
+  ["web/archive/noki-after.jpg", "archive/noki-after.jpg"],
+  ["web/archive/record-before.jpg", "archive/record-before.jpg"],
+  ["web/archive/record-after.jpg", "archive/record-after.jpg"],
+  ["web/archive/showcase-before.jpg", "archive/showcase-before.jpg"],
+  ["web/archive/showcase-after.jpg", "archive/showcase-after.jpg"]
 ];
 
-const PAGES = ["index.html", "dev.html"];
+const PAGES = ["index.html", "dev.html", "guide.html", "archive.html"];
 
 // 페이지 안의 경로 바꾸기: [원래 문자열, 바꿀 문자열]
 const REWRITES = [

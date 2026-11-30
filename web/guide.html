@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FFFFFF">
+<title>접근성 가이드 · 클리어 뷰</title>
+<meta name="description" content="포스터·홍보 이미지를 저시력자·색각이상자·시야가 좁은 사람도 읽을 수 있게 만드는 기준을 한곳에서 봐요.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="./pages.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="top">
+  <a class="brand" href="./" aria-label="클리어 뷰 처음으로">
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0071E3"/><path d="M5 16c3-5.5 6.8-8 11-8s8 2.5 11 8c-3 5.5-6.8 8-11 8s-8-2.5-11-8z" fill="none" stroke="#FFFFFF" stroke-width="2.4"/><circle cx="16" cy="16" r="4.2" fill="#FFFFFF"/></svg>
+    <span><b>클리어 뷰</b> <small>ClearView</small></span>
+  </a>
+  <nav class="topnav" aria-label="페이지">
+    <a href="./#start">검수하기</a>
+    <a href="./guide.html" aria-current="page">접근성 가이드</a>
+    <a href="./archive.html">사례 모음</a>
+  </nav>
+</header>
+
+<main class="wrap" id="main">
+  <h1>접근성 가이드</h1>
+  <p class="lead">포스터·홍보 이미지를 <b>저시력자·색각이상자·시야가 좁은 사람</b>도 읽을 수 있게 만드는 기준이에요. 클리어 뷰가 검사하는 내용을 한곳에 모았어요. 숫자는 지키면 좋은 기준이고, 디자인을 한 가지로 통일하라는 뜻은 아니에요.</p>
+
+  <div class="gl">
+    <nav class="toc" aria-label="가이드 차례">
+      <ol>
+        <li><a href="#size">1. 글자 크기</a></li>
+        <li><a href="#contrast">2. 글자와 배경의 대비</a></li>
+        <li><a href="#weight">3. 글자 굵기</a></li>
+        <li><a href="#spacing">4. 줄 간격·글자 간격</a></li>
+        <li><a href="#color">5. 색으로만 구분하지 않기</a></li>
+        <li><a href="#cvd">6. 색각이상에서도 보이는 대비</a></li>
+        <li><a href="#gather">7. 핵심 정보 한곳에 모으기</a></li>
+        <li><a href="#letters">8. 헷갈리기 쉬운 글자</a></li>
+        <li><a href="#alt">9. 대체텍스트</a></li>
+        <li><a href="#print">10. 큰 글씨 안내문</a></li>
+      </ol>
+    </nav>
+
+    <div>
+      <section class="rule" id="size" aria-labelledby="h-size">
+        <h2 id="h-size"><span class="n">1</span>글자 크기</h2>
+        <p class="std">휴대폰 화면(35cm)에서 시력 0.3인 사람이 편하게 읽으려면 글자 높이 약 3.4mm</p>
+        <dl>
+          <dt>왜</dt><dd>포스터는 대부분 SNS에서 휴대폰으로 봐요. 시력이 낮을수록 같은 거리에서 더 큰 글자가 필요해요.</dd>
+          <dt>기준</dt><dd>시력표 글자(5′)를 시력으로 나누고, 편하게 읽는 여유 2배를 곱해요.
+            <div class="chips"><span class="chip">시력 1.0 → 1.0mm</span><span class="chip">0.3 → 3.4mm</span><span class="chip">0.2 → 5.1mm</span><span class="chip">0.06 → 17mm</span></div></dd>
+          <dt>이렇게</dt><dd>일시·장소·가격처럼 꼭 필요한 정보부터 크게 써요. 작은 글자로 꼭 써야 하면, 같은 정보를 대체텍스트나 큰 글씨 안내문에도 넣어요.</dd>
+          <dt>근거</dt><dd class="src">시력의 정의(5′ 시표), 저시력 읽기 여유 — <a href="https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html">WCAG 1.4.4 이해하기</a></dd>
+        </dl>
+      </section>
+
+      <section class="rule" id="contrast" aria-labelledby="h-contrast">
+        <h2 id="h-contrast"><span class="n">2</span>글자와 배경의 대비</h2>
+        <p class="std">보통 글자 4.5:1 이상 · 저시력자를 생각하면 7:1 이상 (큰 글자는 3:1 · 4.5:1)</p>
+        <dl>
+          <dt>왜</dt><dd>배경과 글자의 밝기 차이가 작으면 흐리게 보는 사람에게는 글자가 배경에 묻혀요.</dd>
+          <dt>이렇게</dt><dd>글자색을 같은 색 계열에서 조금 진하게(또는 밝게) 바꾸면 디자인을 크게 바꾸지 않고 대비를 올릴 수 있어요. 그림 위 글자는 글자 뒤에 옅은 띠를 깔아요.</dd>
+          <dt>주의</dt><dd>대비가 클수록 늘 좋은 것은 아니에요. 눈부심에 약한 저시력자도 있어서, 흰 바탕에 아주 진한 검정만이 답은 아니에요.</dd>
+          <dt>근거</dt><dd class="src"><a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">WCAG 1.4.3</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html">WCAG 1.4.6</a></dd>
+        </dl>
+      </section>
+
+      <section class="rule" id="weight" aria-labelledby="h-weight">
+        <h2 id="h-weight"><span class="n">3</span>글자 굵기</h2>
+        <p class="std">작은 정보 글자에는 아주 가는(Light·Thin) 굵기를 피해요</p>
+        <dl>
+          <dt>왜</dt><dd>가는 획은 흐리게 보면 끊어지거나 배경에 섞여요.</dd>
+          <dt>이렇게</dt><dd>같은 서체에서 굵기만 한 단계(Regular·Medium) 올려도 충분할 때가 많아요. 서체를 바꿀 필요는 없어요.</dd>
+        </dl>
+      </section>
+
+      <section class="rule" id="spacing" aria-labelledby="h-spacing">
+        <h2 id="h-spacing"><span class="n">4</span>줄 간격·글자 간격</h2>
+        <p class="std">여러 줄 본문은 줄 간격을 글자 크기의 1.5배쯤, 글자 사이는 너무 붙이지 않게</p>
+        <dl>
+          <dt>왜</dt><dd>줄과 글자가 붙어 있으면 흐리게 볼 때 서로 뭉쳐서 한 덩어리로 보여요.</dd>
+          <dt>근거</dt><dd class="src"><a href="https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html">WCAG 1.4.12</a></dd>
+        </dl>
+      </section>
+
+      <section class="rule" id="color" aria-labelledby="h-color">
+        <h2 id="h-color"><span class="n">5</span>색으로만 구분하지 않기</h2>
+        <p class="std">‘매진’처럼 중요한 차이는 색과 함께 굵기·밑줄·기호로도 보여 줘요</p>
+        <dl>
+          <dt>왜</dt><dd>빨강·초록처럼 색만 다르면 색각이상인 사람에게는 같은 글자로 보여요.</dd>
+          <dt>이렇게</dt><dd>강조할 부분만 굵게 하고 밑줄을 넣거나, ✕·● 같은 기호를 붙여요.</dd>
+          <dt>근거</dt><dd class="src"><a href="https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html">WCAG 1.4.1</a></dd>
+        </dl>
+      </section>
+
+      <section class="rule" id="cvd" aria-labelledby="h-cvd">
+        <h2 id="h-cvd"><span class="n">6</span>색각이상에서도 보이는 대비</h2>
+        <p class="std">적색맹·녹색맹·청색맹 눈으로 봐도 글자와 배경의 대비가 기준을 넘게</p>
+        <dl>
+          <dt>왜</dt><dd>보통 눈에는 또렷한 빨간 글자도, 적색맹이면 어둡게 보여 검은 배경에 묻힐 수 있어요.</dd>
+          <dt>이렇게</dt><dd>색은 그대로 두고 밝기만 바꿔도 대부분 해결돼요. 클리어 뷰는 고친 모습을 색각이상 눈으로 보여줘요.</dd>
+          <dt>근거</dt><dd class="src">Machado 외(2009) 색각이상 시뮬레이션 모델</dd>
+        </dl>
+      </section>
+
+      <section class="rule" id="gather" aria-labelledby="h-gather">
+        <h2 id="h-gather"><span class="n">7</span>핵심 정보 한곳에 모으기</h2>
+        <p class="std">일시·장소·가격·접근성 정보는 한 번에 보이는 범위 안에</p>
+        <dl>
+          <dt>왜</dt><dd>시야가 좁은 사람(녹내장 등)은 한 번에 좁은 범위만 보여서, 정보가 흩어져 있으면 찾다가 놓쳐요.</dd>
+          <dt>근거</dt><dd class="src">보건복지부 장애정도 판정기준 — 시야 10° 이하(5° 이하는 심한 장애)</dd>
+        </dl>
+      </section>
+
+      <section class="rule" id="letters" aria-labelledby="h-letters">
+        <h2 id="h-letters"><span class="n">8</span>헷갈리기 쉬운 글자</h2>
+        <p class="std">서체는 그대로 — 헷갈리기 쉬운 글자가 든 정보만 조금 더 또렷하게</p>
+        <ul class="conf-list" id="confList"><li>불러오는 중…</li></ul>
+        <p class="src">임시 안내예요. 저시력 당사자와 함께 더 다듬을 예정이에요.</p>
+      </section>
+
+      <section class="rule" id="alt" aria-labelledby="h-alt">
+        <h2 id="h-alt"><span class="n">9</span>대체텍스트</h2>
+        <p class="std">글자를 옮겨 적는 데서 끝내지 않고, 그림과 분위기를 말로 풀어 써요</p>
+        <dl>
+          <dt>왜</dt><dd>시각장애인은 화면 낭독기로 포스터를 ‘들어요’. 대체텍스트가 있어야 전시·공연 현장까지 올 수 있어요.</dd>
+          <dt>순서</dt><dd>무엇인지(공연·전시) → 제목 → 일시 → 장소 → 가격·예매 → 접근성 안내 → 그림과 분위기 한두 줄</dd>
+          <dt>이렇게</dt><dd>날짜는 ‘12월 3일 목요일’처럼 말로, ‘이미지입니다’ 같은 말은 빼요(화면 낭독기가 먼저 알려 줘요).</dd>
+          <dt>근거</dt><dd class="src"><a href="https://www.w3.org/WAI/tutorials/images/">W3C WAI 이미지 안내</a> · <a href="https://accessibility.naver.com/accessibility/">네이버 접근성</a></dd>
+        </dl>
+      </section>
+
+      <section class="rule" id="print" aria-labelledby="h-print">
+        <h2 id="h-print"><span class="n">10</span>큰 글씨 안내문</h2>
+        <p class="std">정보만 A4 한 장에 큰 글씨·높은 대비로 — 색은 받는 분께 맞게</p>
+        <dl>
+          <dt>왜</dt><dd>포스터를 아무리 고쳐도 다 읽기 어려운 분이 있어요. 현장이나 QR로 함께 주면 좋아요.</dd>
+          <dt>색</dt><dd>검은 바탕(노란·흰 글씨)은 눈부심이 적고, 노란 바탕·검은 글씨는 흰 종이보다 덜 눈부셔요. 어떤 색이 편한지는 사람마다 달라요.</dd>
+          <dt>근거</dt><dd class="src">영국 왕립시각장애인협회(RNIB) ‘Clear Print’ 안내 · <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html">WCAG 1.4.6</a></dd>
+        </dl>
+        <a class="cta" href="./#start">내 포스터로 검수하기</a>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script src="../engine/policies.js"></script>
+<script>
+  // 헷갈리기 쉬운 글자: 검수 도구와 같은 규칙·문구 (engine/policies.js 의 confusable)
+  (function () {
+    var P = (typeof EnginePolicies !== "undefined" && EnginePolicies) || (self.EnginePolicies) || null;
+    var list = document.getElementById("confList");
+    var rules = (P && P.confusable) || [];
+    if (!rules.length) { list.innerHTML = "<li>규칙을 불러오지 못했어요.</li>"; return; }
+    list.innerHTML = rules.map(function (r) {
+      var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+      return "<li><b>" + esc(r.label) + "</b><br>" + esc(r.tip) + "</li>";
+    }).join("");
+  })();
+</script>
+</body>
+</html>
