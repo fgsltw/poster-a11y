@@ -1027,6 +1027,43 @@
   .topnav a { color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 600; padding: 4px 2px; }
   .topnav a:hover { color: var(--blue); }
   @media (max-width: 600px) { .topnav { gap: 12px; } .topnav a { font-size: 14px; } .top a.dev { display: none; } }
+  /* 단계 표시줄 4단계: 지금 = 파란 원, 지난 단계 = 옅은 하늘색 */
+  .stepbar[data-at="1"] [data-step="1"] i, .stepbar[data-at="2"] [data-step="2"] i, .stepbar[data-at="3"] [data-step="3"] i, .stepbar[data-at="4"] [data-step="4"] i { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .stepbar[data-at="1"] [data-step="1"] .stepbtn, .stepbar[data-at="2"] [data-step="2"] .stepbtn, .stepbar[data-at="3"] [data-step="3"] .stepbtn, .stepbar[data-at="4"] [data-step="4"] .stepbtn { color: var(--ink); font-weight: 700; }
+  .stepbar[data-at="2"] [data-step="1"] i, .stepbar[data-at="3"] [data-step="1"] i, .stepbar[data-at="3"] [data-step="2"] i, .stepbar[data-at="4"] [data-step="1"] i, .stepbar[data-at="4"] [data-step="2"] i, .stepbar[data-at="4"] [data-step="3"] i { background: var(--sky); border-color: var(--sky); color: var(--blue); }
+  /* ================================================================ 3단계: 대체텍스트 화면 */
+  .altwrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 64px; }
+  .altwrap h1 { font-size: 48px; font-weight: 700; letter-spacing: -0.045em; line-height: 1.15; margin: 0 0 10px; }
+  @media (max-width: 600px) { .altwrap h1 { font-size: 32px; } .altwrap { padding: 20px 16px 48px; } }
+  .alt-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); gap: 28px; align-items: start; margin-top: 20px; }
+  @media (max-width: 900px) { .alt-layout { grid-template-columns: 1fr; } }
+  .alt-q { padding: 20px 22px; border: 1px solid var(--hair); border-radius: 18px; margin-bottom: 14px; background: #fff; }
+  .alt-q:first-child { background: #F7FAFF; border-color: #C9DDF7; }
+  .alt-q h2 { margin: 0 0 6px; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .alt-q h2 small { font-size: 13px; font-weight: 500; color: var(--sub); }
+  .alt-qn { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 14px; font-weight: 700; flex: none; }
+  .alt-qhelp { margin: 0 0 10px; font-size: 14px; line-height: 1.6; color: #3A3A3C; }
+  .alt-qex { color: var(--sub); }
+  .alt-q input[type=text], .alt-q textarea { width: 100%; box-sizing: border-box; padding: 11px 13px; border: 1px solid #C7C7CC; border-radius: 12px; font: inherit; font-size: 16px; line-height: 1.55; background: #fff; }
+  .alt-q textarea { resize: vertical; }
+  .alt-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .alt-chip { border: 1px solid #D2D2D7; background: #fff; color: var(--ink); border-radius: 980px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+  .alt-chip:hover { border-color: var(--blue); background: var(--sky); }
+  .alt-chip.auto { border-color: #9CC3F5; background: #F5F9FF; }
+  .alt-chip.used { opacity: .55; }
+  .alt-auto { font-size: 11px; font-weight: 700; color: var(--blue); margin-right: 6px; }
+  .alt-out { position: sticky; top: 16px; padding: 22px; border-radius: 22px; background: #F5F9FF; border: 1px solid #C9DDF7; }
+  @media (max-width: 900px) { .alt-out { position: static; } }
+  .alt-out h2 { margin: 0 0 4px; font-size: 20px; font-weight: 700; }
+  .alt-out #altText { width: 100%; box-sizing: border-box; min-height: 200px; padding: 14px; border: 1px solid #C7C7CC; border-radius: 14px; font: inherit; font-size: 16px; line-height: 1.7; background: #fff; resize: vertical; }
+  .alt-next { margin-top: 16px; display: flex; justify-content: flex-end; }
+  .alt-next .btn { padding: 12px 24px; font-size: 16px; }
+  /* 받기 화면: 다 쓴 대체텍스트 (작게) */
+  .altdone { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; margin: 16px 0 24px; padding: 16px 20px; border-radius: 16px; background: #F5F5F7; }
+  .altdone h2 { margin: 0 0 4px; font-size: 16px; font-weight: 700; }
+  .altdone p { margin: 0; font-size: 14px; line-height: 1.6; color: #3A3A3C; }
+  .altdone-acts { display: flex; gap: 12px; align-items: center; flex: none; }
+  @media (max-width: 600px) { .altdone { flex-direction: column; } }
 </style>
 </head>
 <body>
@@ -1169,7 +1206,8 @@
   <div class="startsteps"><ol class="stepbar" data-at="1" aria-label="진행 단계">
       <li data-step="1"><button type="button" class="stepbtn" data-go="prep"><i>1</i>준비</button></li>
       <li data-step="2"><button type="button" class="stepbtn" data-go="fix"><i>2</i>고치기</button></li>
-      <li data-step="3"><button type="button" class="stepbtn" data-go="get"><i>3</i>받기</button></li>
+      <li data-step="3"><button type="button" class="stepbtn" data-go="alt"><i>3</i>대체텍스트</button></li>
+      <li data-step="4"><button type="button" class="stepbtn" data-go="get"><i>4</i>받기</button></li>
     </ol></div>
   <h1>두 가지만 알려 주세요</h1>
   <p class="preplead">고른 사람의 눈으로 포스터를 검사해요. 나중에 바꿀 수도 있어요.</p>
@@ -1254,13 +1292,14 @@
     <ol class="stepbar" data-at="2" aria-label="진행 단계">
       <li data-step="1"><button type="button" class="stepbtn" data-go="prep"><i>1</i>준비</button></li>
       <li data-step="2"><button type="button" class="stepbtn" data-go="fix"><i>2</i>고치기</button></li>
-      <li data-step="3"><button type="button" class="stepbtn" data-go="get"><i>3</i>받기</button></li>
+      <li data-step="3"><button type="button" class="stepbtn" data-go="alt"><i>3</i>대체텍스트</button></li>
+      <li data-step="4"><button type="button" class="stepbtn" data-go="get"><i>4</i>받기</button></li>
     </ol>
     <div class="file"><span class="sr">파일</span><b id="fileName"></b><button class="btn small" id="another">다른 파일</button></div>
     <div class="baracts">
       <button class="linkbtn tourbtn" type="button" id="tourOpen">사용 가이드</button>
-      <button class="btn autotop" type="button" id="autoFix" hidden>자동으로 고치고 받기</button>
-      <button class="btn primary" type="button" id="toFinish">받기로 넘어가기 →</button>
+      <button class="btn autotop" type="button" id="autoFix" hidden>자동으로 모두 고치기</button>
+      <button class="btn primary" type="button" id="toFinish">다음: 대체텍스트 →</button>
     </div>
   </div>
 
@@ -1413,56 +1452,62 @@
   </div>
 </div>
 
-<!-- 3. 마무리: 다른 눈으로 비교하고 받기 -->
-<section class="finish" id="finish" hidden>
+
+<!-- 3. 대체텍스트: 질문에 답하면 대체텍스트가 만들어져요 (그림 분석은 브라우저 안에서, AI 없이) -->
+<section class="altstep" id="altStep" hidden>
   <div class="finbar"><ol class="stepbar" data-at="3" aria-label="진행 단계">
       <li data-step="1"><button type="button" class="stepbtn" data-go="prep"><i>1</i>준비</button></li>
       <li data-step="2"><button type="button" class="stepbtn" data-go="fix"><i>2</i>고치기</button></li>
-      <li data-step="3"><button type="button" class="stepbtn" data-go="get"><i>3</i>받기</button></li>
+      <li data-step="3"><button type="button" class="stepbtn" data-go="alt"><i>3</i>대체텍스트</button></li>
+      <li data-step="4"><button type="button" class="stepbtn" data-go="get"><i>4</i>받기</button></li>
+    </ol></div>
+  <div class="altwrap">
+    <h1 tabindex="-1">대체텍스트를 써요</h1>
+    <p class="alt-why">시각장애인은 화면 낭독기로 포스터를 <b>들어요</b>. 아래 질문에 짧게 답하면 대체텍스트가 만들어져요. <b>자동 분석</b>이 고른 말을 눌러 넣을 수도 있어요 — 그림은 이 브라우저 안에서만 살펴봐요.</p>
+    <div class="alt-layout">
+      <div class="alt-qs" id="altQs"></div>
+      <aside class="alt-out" aria-labelledby="altOutTitle">
+        <h2 id="altOutTitle">만들어진 대체텍스트</h2>
+        <p class="alt-hint" id="altMode">질문에 답하면 여기 바로 들어가요. 직접 고쳐도 돼요.</p>
+        <textarea id="altText" rows="9" aria-describedby="altMode"></textarea>
+        <div class="alt-acts"><button class="btn primary" type="button" id="copyAlt">복사</button><span class="alt-count" id="altCount"></span>
+          <button class="linkbtn" type="button" id="altRebuild" hidden>질문 답으로 다시 만들기</button></div>
+        <div id="altReview" class="alt-review" aria-live="polite"></div>
+        <details class="alt-ex">
+          <summary>좋은 대체텍스트 예시 보기</summary>
+          <ol class="alt-good">
+            <li><b>행사 포스터</b> 행사 포스터. 노키, 문을 여는 흰 나비. 12월 3일 목요일 오후 2시부터 5시까지. 서울시립대학교 미래관 6층. 무료, 신청 없이 누구나. 문자통역과 큰 글씨 안내문 제공. 베이지색 바탕 위쪽에 굵은 검은 선으로 그린 문손잡이가 있고, 손잡이 끝에 흰 나비 한 마리가 앉아 있다. 차분하고 따뜻한 느낌.</li>
+            <li><b>공연 포스터</b> 공연 포스터. 한밤의 레코드. 12월 20일 토요일부터 21일 일요일, 오후 6시. 성수 레코드홀 지하 1층. 1일권 3만 5천 원, 2일권 6만 원. 휠체어석, 문자통역, 진동 스피커. 남색 밤하늘 오른쪽에 커다란 검은 레코드판이 반쯤 걸쳐 있고, 가운데 라벨은 분홍에서 주황으로 번진다. 차분하고 몽환적인 분위기.</li>
+          </ol>
+          <p class="alt-bad-t">이렇게는 쓰지 않아요</p>
+          <ul class="alt-bad">
+            <li><b>“포스터 이미지입니다.”</b> — 정보가 없어요. ‘이미지’라는 말은 화면 낭독기가 먼저 알려 줘요.</li>
+            <li><b>“NOKEY SHOWCASE 2026 노키 …”</b> — 글자만 순서 없이 옮겨 적었어요. 그림이 어떤지 알 수 없어요.</li>
+          </ul>
+          <p class="alt-src">쓰는 법 근거: W3C WAI 이미지 안내(Images Tutorial), 네이버 접근성 가이드.</p>
+        </details>
+        <div class="alt-next"><button class="btn primary" type="button" id="altNext">다음: 받기 →</button></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- 4. 마무리: 다른 눈으로 비교하고 받기 -->
+<section class="finish" id="finish" hidden>
+  <div class="finbar"><ol class="stepbar" data-at="4" aria-label="진행 단계">
+      <li data-step="1"><button type="button" class="stepbtn" data-go="prep"><i>1</i>준비</button></li>
+      <li data-step="2"><button type="button" class="stepbtn" data-go="fix"><i>2</i>고치기</button></li>
+      <li data-step="3"><button type="button" class="stepbtn" data-go="alt"><i>3</i>대체텍스트</button></li>
+      <li data-step="4"><button type="button" class="stepbtn" data-go="get"><i>4</i>받기</button></li>
     </ol></div>
   <div class="finwrap">
-    <h1 tabindex="-1">대체텍스트를 쓰고, 고친 포스터를 받아요</h1>
+    <h1 tabindex="-1">고친 포스터를 확인하고 받아요</h1>
     <div class="finsum" id="finSum" aria-live="polite"></div>
 
-    <!-- 대체텍스트: 메인 기능 (11/30 인터뷰). 글자를 옮겨 적는 데서 끝나지 않고, 그림과 분위기를 말로 풀어 줘요 -->
-    <section class="altmain" id="altMain" aria-labelledby="altMainTitle">
-      <div class="alt-head">
-        <h2 id="altMainTitle">대체텍스트 쓰기 <span class="alt-badge">가장 먼저</span></h2>
-        <p class="alt-why">시각장애인은 화면 낭독기로 포스터를 <b>들어요</b>. 글자를 옮겨 적는 것만으로는 부족해요 — <b>무엇이 그려져 있고 어떤 분위기인지</b> 말로 풀어 주세요. SNS·웹에 올릴 때 이미지 설명(대체텍스트) 칸에 넣어요.</p>
-      </div>
-      <div class="alt-grid">
-        <div class="alt-write">
-          <label for="altText">대체텍스트 <span class="alt-hint">포스터 글에서 만든 초안이에요. [분위기: …]는 색으로 만든 초안이라, 오른쪽 도우미로 그림 설명을 채워 주세요.</span></label>
-          <textarea id="altText" rows="8"></textarea>
-          <div class="alt-acts"><button class="btn primary" type="button" id="copyAlt">복사</button><span class="alt-count" id="altCount"></span></div>
-          <div id="altReview" class="alt-review" aria-live="polite"></div>
-        </div>
-        <div class="alt-help">
-          <h3>그림 설명 도우미</h3>
-          <p class="alt-hint">세 가지만 짧게 써 주세요. 넣으면 초안의 [분위기: …] 자리에 들어가요.</p>
-          <label for="altWhat">무엇이 그려져 있나요?</label>
-          <input id="altWhat" type="text" autocomplete="off" placeholder="예: 문손잡이 끝에 흰 나비 한 마리가 앉아 있다">
-          <label for="altMood">색과 분위기는요?</label>
-          <input id="altMood" type="text" autocomplete="off" placeholder="예: 베이지색 바탕, 굵은 검은 선, 차분하고 따뜻한 느낌">
-          <label for="altLayout">글자는 어디에 어떻게 있나요? <small>(선택)</small></label>
-          <input id="altLayout" type="text" autocomplete="off" placeholder="예: 아래쪽에 큰 검은 글자로 제목">
-          <button class="btn" type="button" id="altInsert">대체텍스트에 넣기</button>
-          <details class="alt-ex">
-            <summary>좋은 대체텍스트 예시 보기</summary>
-            <ol class="alt-good">
-              <li><b>행사 포스터</b> 행사 포스터. 노키, 문을 여는 흰 나비. 베이지색 바탕 위쪽에 굵은 검은 선으로 그린 문손잡이가 있고, 손잡이 끝에 흰 나비 한 마리가 앉아 있다. 세계 장애인의 날에 저시력 접근성 도구 클리어 뷰를 처음 선보인다. 12월 3일 목요일 오후 2시부터 5시까지. 서울시립대학교 미래관 6층. 무료, 신청 없이 누구나. 문자통역과 큰 글씨 안내문 제공.</li>
-              <li><b>공연 포스터</b> 공연 포스터. 한밤의 레코드. 남색 밤하늘 오른쪽에 커다란 검은 레코드판이 반쯤 걸쳐 있고, 가운데 라벨은 분홍에서 주황으로 번진다. 차분하고 몽환적인 분위기. 12월 20일 토요일부터 21일 일요일, 오후 6시. 성수 레코드홀 지하 1층. 1일권 3만 5천 원, 2일권 6만 원. 휠체어석, 문자통역, 진동 스피커.</li>
-              <li><b>전시 포스터</b> 전시 포스터. 빛의 정원. 연한 하늘색에서 연보라로 번지는 바탕에 복숭아색과 민트색 동그라미가 겹쳐 있어 봄처럼 밝은 분위기. 8월 15일 금요일부터 24일 일요일까지. 서울식물원 2층 온실. 성인 1만 5천 원, 어린이 무료. 휠체어와 음성 안내 제공.</li>
-            </ol>
-            <p class="alt-bad-t">이렇게는 쓰지 않아요</p>
-            <ul class="alt-bad">
-              <li><b>“포스터 이미지입니다.”</b> — 정보가 없어요. ‘이미지’라는 말은 화면 낭독기가 먼저 알려 줘요.</li>
-              <li><b>“NOKEY SHOWCASE 2026 노키 문을 여는 흰 나비 일시 12.3 (목) …”</b> — 글자만 순서 없이 옮겨 적었어요. 그림이 어떤지 알 수 없고, 숫자 날짜는 듣기 어려워요.</li>
-            </ul>
-            <p class="alt-src">예시는 이 도구가 만든 것이에요. 쓰는 법 근거: W3C WAI 이미지 안내(Images Tutorial), 네이버 접근성 가이드.</p>
-          </details>
-        </div>
-      </div>
+    <!-- 대체텍스트는 3단계 화면에서 써요. 받기 화면에는 다 쓴 글만 작게 (복사용) -->
+    <section class="altdone" id="altDone" aria-labelledby="altDoneTitle">
+      <div><h2 id="altDoneTitle">대체텍스트</h2><p id="altDoneText"></p></div>
+      <div class="altdone-acts"><button class="btn primary" type="button" id="altDoneCopy">복사</button><button class="linkbtn" type="button" id="altDoneEdit">다시 쓰기</button></div>
     </section>
     <div class="fingrid">
       <figure class="fineye" aria-labelledby="finCap">
@@ -1720,11 +1765,12 @@
   function route() {
     const h = location.hash;
     if (S.doc && h === "#fix") { if ($("work").hidden) { if (!$("start").hidden) applyPrep(); showWork(); } return; }
+    if (S.doc && h === "#alt") { if ($("altStep").hidden) { if (!$("start").hidden) applyPrep(); showAlt(); } return; }
     if (S.doc && h === "#get") { if ($("finish").hidden) { if (!$("start").hidden) applyPrep(); showFinish(); } return; }
-    if ((h === "#fix" || h === "#get") && !S.doc) history.replaceState(null, "", "#start");
+    if ((h === "#fix" || h === "#get" || h === "#alt") && !S.doc) history.replaceState(null, "", "#start");
     if (location.hash === "#start") { if ($("start").hidden) showPrep(); return; }
     if (!$("home").hidden) return;
-    ["start", "work", "finish"].forEach((id) => ($(id).hidden = true)); $("home").hidden = false;
+    ["start", "work", "altStep", "finish"].forEach((id) => ($(id).hidden = true)); $("home").hidden = false;
     window.scrollTo(0, 0);
   }
   // 화면을 바꿀 때 주소에 단계를 남겨요 (같으면 그대로)
@@ -1762,6 +1808,7 @@
     const fromPrep = !$("start").hidden;
     if (fromPrep) applyPrep(); // 준비 화면에서 바꾼 설정을 반영해요
     if (go === "fix") { showWork(); $("stages").scrollIntoView({ behavior: "smooth", block: "start" }); }
+    if (go === "alt") showAlt();
     if (go === "get") showFinish();
   }));
 
@@ -1806,20 +1853,22 @@
     $("start").querySelector("h1").focus({ preventScroll: true });
   }
   function showWork() {
-    $("start").hidden = true; $("home").hidden = true; $("finish").hidden = true; $("work").hidden = false;
+    $("start").hidden = true; $("home").hidden = true; $("finish").hidden = true; $("altStep").hidden = true; $("work").hidden = false;
     markStep("fix");
     const panel = document.querySelector(".panel");
     panel.insertBefore($("status"), $("settingsBox"));
   }
   function showFinish() {
-    $("start").hidden = true; $("home").hidden = true; $("work").hidden = true; $("finish").hidden = false;
+    $("start").hidden = true; $("home").hidden = true; $("work").hidden = true; $("altStep").hidden = true; $("finish").hidden = false;
     markStep("get");
     $("finGet").append(document.querySelector(".downloads"), $("status"), $("lpBox"));
     window.scrollTo(0, 0);
     $("finish").querySelector("h1").focus({ preventScroll: true });
     renderFinish();
+    const t = $("altText").value.trim();
+    $("altDoneText").textContent = t || "아직 쓰지 않았어요. ‘다시 쓰기’로 3단계에서 써 주세요.";
   }
-  $("toFinish").onclick = showFinish;
+  $("toFinish").onclick = () => showAlt();
 
   // ------------------------------------------------------------------ 사용 가이드
   //   고치기 화면의 실제 버튼을 하나씩 짚어 줘요: 그 자리에 파란 테두리 + 주변은 어둡게, 옆에 설명 카드
@@ -1833,7 +1882,7 @@
       { t: "고치거나 건너뛰기", b: "‘이렇게 고칠게요’를 누르면 그 곳을 고치고 다음 곳으로 가요. 고치고 싶지 않으면 ‘건너뛰기’를 눌러요.", sel: () => $("bubbleActs") },
       { t: "지금 / 고친 뒤 비교", b: "오른쪽에서 원래 모습과 고친 모습을 나란히 봐요. ‘고친 뒤’ 그림을 누르면 그 수정만 골라서 넣을 수 있어요.", sel: () => document.querySelector("#guideBody .pitem") || $("guide") },
       { t: "얼마나 확인했는지", b: "막대는 확인한 곳만큼 차요. 점을 누르면 그 곳으로 바로 가요.", sel: () => document.querySelector("#summary .fixprog") },
-      { t: "한 번에 끝내거나 받기", b: "‘자동으로 고치고 받기’는 고칠 수 있는 곳을 한 번에 고쳐요. 다 봤으면 ‘받기로 넘어가기’로 고친 파일을 받아요.", note: "이 가이드는 위 ‘사용 가이드’를 누르면 언제든 다시 볼 수 있어요.", sel: () => document.querySelector("#work .baracts") }
+      { t: "한 번에 고치거나 다음으로", b: "‘자동으로 모두 고치기’는 고칠 수 있는 곳을 한 번에 고쳐요. 다 봤으면 ‘다음: 대체텍스트’로 넘어가 대체텍스트를 쓰고, 그다음 고친 파일을 받아요.", note: "이 가이드는 위 ‘사용 가이드’를 누르면 언제든 다시 볼 수 있어요.", sel: () => document.querySelector("#work .baracts") }
     ];
     let k = 0, back = null;
     const el = $("tour"), ring = $("tourRing"), card = $("tourCard");
@@ -1917,7 +1966,7 @@
   $("recheck").onclick = () => { applyPrep(); showWork(); window.scrollTo(0, 0); };
   function syncSteps() {
     $("recheckRow").hidden = !S.doc;
-    document.querySelectorAll('.stepbtn[data-go="fix"], .stepbtn[data-go="get"]').forEach((b) => {
+    document.querySelectorAll('.stepbtn[data-go="fix"], .stepbtn[data-go="alt"], .stepbtn[data-go="get"]').forEach((b) => {
       if (S.doc) { b.removeAttribute("aria-disabled"); b.removeAttribute("title"); }
       else { b.setAttribute("aria-disabled", "true"); b.title = "포스터를 올리면 열려요"; }
     });
@@ -2202,7 +2251,7 @@
     numberMarks();
     renderSummary(); renderIssues(); renderMarks(); renderPurposeBox(); renderHeat();
     if (S.view !== "before") setView(S.view);
-    $("altText").value = S.check.altTextDraft;
+    altReset(); $("altText").value = altAssemble();
     renderAltReview(); altCount();
     if (!S.lpEdited) { $("lpText").value = LargePrint.draftText(S.doc.layers, S.check.roles, EngineRoles.speakDate); lpDirty(); }
     // 큰 글씨 안내문·대체텍스트는 접어 둬요 (필요하면 설명 창의 '대신' 버튼으로 열려요)
@@ -2450,10 +2499,10 @@
     if ($("gallNote")) {
       const plan = autoFixPlan(), none = !plan.chosen.size && !plan.custom.size;
       $("autoFix").hidden = none;
-      $("gallNote").textContent = !none ? "위 ‘자동으로 고치고 받기’로 한 번에, 또는 아래에서 한 곳씩 고쳐요."
+      $("gallNote").textContent = !none ? "위 ‘자동으로 모두 고치기’로 한 번에, 또는 아래에서 한 곳씩 고쳐요."
         : S.check.document.purpose === "art" ? "표현 중심 포스터라 디자인을 지키려고 자동으로 고치지 않아요. 하나씩 보고 필요한 것만 골라 주세요."
         : "자동으로 고칠 수 있는 곳이 없어요. 하나씩 보고 직접 골라 주세요.";
-      $("autoFix").onclick = () => { if (autoFixAll()) showFinish(); };
+      $("autoFix").onclick = () => { if (autoFixAll()) showAlt(); };
       $("clearAll").hidden = !chosenFixes().length;
       $("clearAll").onclick = clearAll;
     }
@@ -2470,7 +2519,7 @@
     // 아래: 늘 '주 버튼 하나 + 글자 버튼 하나'. 고치면 바로 다음 곳으로 넘어가요
     //   고칠 수 있으면: [이렇게 고칠게요] 건너뛰기  ·  고쳤으면: ✓ 고쳤어요 [다음] 빼기  ·  못 고치면: 안내 [다음]
     //   어느 버튼이든 누르면 다음 곳으로 가요 (다음/건너뛰기를 따로 두지 않아요)
-    const go = last ? "finish" : "next", goText = last ? "받기로 →" : "다음 →";
+    const go = last ? "finish" : "next", goText = last ? "대체텍스트로 →" : "다음 →";
     let html;
     if (fixed) html = `<p class="gstate ok">✓ 고쳤어요</p><button class="btn primary" type="button" data-g="${go}">${goText}</button><button class="linkbtn" type="button" data-g="undo">빼기</button>`;
     else if (qi.length) html = `<button class="btn primary" type="button" data-g="fix">이렇게 고칠게요</button><button class="linkbtn" type="button" data-g="${go}">건너뛰기</button>`;
@@ -2481,7 +2530,7 @@
       if (g === "fix" || g === "next" || g === "finish") S.done.add(m.layer.id);
       if (g === "fix") {
         quickFix(m.layer.id);
-        if (last) document.querySelector('#work .stepbtn[data-go="get"]').click(); else goStep(k + 1);
+        if (last) document.querySelector('#work .stepbtn[data-go="alt"]').click(); else goStep(k + 1);
         focusGuide(); return;
       }
       if (g === "undo") {
@@ -2491,7 +2540,7 @@
       }
       if (g === "next") goStep(k + 1);
       if (g === "prev") goStep(k - 1);
-      if (g === "finish") { document.querySelector('#work .stepbtn[data-go="get"]').click(); return; }
+      if (g === "finish") { document.querySelector('#work .stepbtn[data-go="alt"]').click(); return; }
       focusGuide();
     }));
   }
@@ -3013,7 +3062,7 @@
       return;
     }
     if (e.target.closest("[data-open-lp], [data-golp]")) { closePop(); openLargePrint(); return; }
-    if (e.target.closest("[data-goalt]")) { closePop(); if ($("finish").hidden) showFinish(); $("altMain").scrollIntoView({ behavior: "smooth", block: "start" }); $("altText").focus({ preventScroll: true }); }
+    if (e.target.closest("[data-goalt]")) { closePop(); showAlt(); }
   });
 
   function ensureFixed() {
@@ -3365,16 +3414,150 @@
   }
   $("altText").addEventListener("input", () => { renderAltReview(); altCount(); });
   function altCount() { const n = [...$("altText").value.trim()].length; $("altCount").textContent = n ? `${n}자` : ""; }
-  const altSentence = (t) => { t = t.trim().replace(/[.。]+$/, ""); return t ? t + ". " : ""; };
-  $("altInsert").onclick = () => {
-    const add = (altSentence($("altWhat").value) + altSentence($("altMood").value) + altSentence($("altLayout").value)).trim();
-    if (!add) { $("altWhat").focus(); return; }
-    const box = $("altText"), v = box.value;
-    const m = v.match(/\[분위기:[^\]]*\]/);
-    box.value = m ? v.replace(m[0], add) : (v.trim() ? v.trim() + " " : "") + add;
-    renderAltReview(); altCount();
-    $("altInsert").textContent = "넣었어요 ✓"; setTimeout(() => ($("altInsert").textContent = "대체텍스트에 넣기"), 1500);
-  };
+
+  // ================================================================== 3단계: 대체텍스트
+  //   포스터 글 정보(엔진 초안) + 그림 질문 5개의 답 → 대체텍스트. 질문마다 '자동 분석'이 고른 말을 눌러 넣을 수 있어요
+  //   자동 분석은 브라우저 안에서 그림의 색·자리·크기·그린 방식·제목 모양만 봐요 (AI·서버 없음, 그림 속 물건 이름은 몰라요)
+  const ALT_QS = [
+    { key: "info", title: "포스터 글 정보", sub: "자동으로 채웠어요", help: "무엇인지 → 제목 → 일시 → 장소 → 가격 → 접근성 순서예요. 날짜는 ‘12월 3일 목요일’처럼 말로 쓰면 듣기 편해요. 빠진 게 있으면 더해 주세요.", area: true },
+    { key: "what", title: "그림에서 가장 눈에 띄는 것은 무엇인가요?", help: "사람·동물·물건·풍경·도형 중 무엇인지, 몇 개인지, 무엇을 하고 있는지 써 주세요. 이름만 쓰지 말고 모습까지 써요.", ex: "문손잡이 끝에 흰 나비 한 마리가 앉아 있다 / 커다란 검은 레코드판 / 웃고 있는 배우 두 사람의 얼굴", ph: "예: 문손잡이 끝에 흰 나비 한 마리가 앉아 있다" },
+    { key: "where", title: "그 그림은 어디에, 얼마나 크게 있나요?", help: "듣는 사람이 머릿속에 그릴 수 있게 자리(위·아래·왼쪽·오른쪽·가운데)와 크기(포스터의 절반쯤 등)를 써요.", ex: "위쪽 절반을 차지한다 / 오른쪽에 반쯤 걸쳐 있다", ph: "예: 위쪽 절반을 크게 차지한다" },
+    { key: "how", title: "어떤 방식으로 표현했나요?", help: "사진인지, 그린 그림인지, 선이 굵은지 얇은지, 손그림 느낌인지, 평평한 도형인지 써요.", ex: "굵은 검은 선으로 그린 일러스트 / 흐릿하게 번진 사진 / 단순한 도형", ph: "예: 굵은 검은 선으로 그린 일러스트" },
+    { key: "mood", title: "색과 분위기는 어떤가요?", help: "가장 넓은 색(바탕) → 눈에 띄는 색 → 느낌 순서로 써요. ‘예쁜’보다 ‘차분한·따뜻한·몽환적인’처럼 구체적인 말이 좋아요.", ex: "베이지색 바탕에 검은 선, 차분하고 따뜻한 느낌 / 남색 밤하늘에 분홍빛, 몽환적인 분위기", ph: "예: 베이지색 바탕, 차분하고 따뜻한 느낌" },
+    { key: "type", title: "글자는 어떻게 생겼나요?", opt: true, help: "제목이 특별히 크거나, 손글씨이거나, 그림처럼 꾸몄다면 써요. 평범하면 비워 둬도 돼요.", ex: "아래쪽에 아주 큰 검은 글자로 ‘노키’", ph: "예: 아래쪽에 아주 큰 검은 글자로 제목" }
+  ];
+  const FEEL = ["차분한 느낌", "따뜻한 느낌", "시원한 느낌", "밝고 경쾌한 분위기", "부드러운 느낌", "강렬한 느낌", "몽환적인 분위기", "고급스러운 분위기", "귀여운 분위기", "어둡고 진지한 분위기"];
+  const altSentence = (t) => { t = String(t || "").trim().replace(/[.。]+$/, ""); return t ? t + "." : ""; };
+  function altAssemble() {
+    const a = S.alt.ans;
+    return [a.info, a.what, a.where, a.how, a.mood, a.type].map(altSentence).filter(Boolean).join(" ");
+  }
+  function altSetText() { if (!S.alt.manual) $("altText").value = altAssemble(); renderAltReview(); altCount(); }
+
+  // 그림 살펴보기 (자동 분석): 작게 줄인 합성 이미지에서 글자 상자를 빼고 배경과 다른 픽셀을 '그림'으로 봐요
+  function altAnalyze() {
+    const sug = { what: [], where: [], how: [], mood: [], type: [] };
+    try {
+      const img = Simulate.downscale(S.psd.imageData, 320).image, W = img.width, H = img.height, d = img.data, k = W / S.doc.document.widthPx;
+      const inText = new Uint8Array(W * H);
+      S.doc.layers.filter((l) => l.visible !== false && l.bounds && l.text && l.text.trim()).forEach((l) => {
+        const b = l.bounds;
+        for (let y = Math.max(0, Math.floor(b.top * k) - 2); y < Math.min(H, Math.ceil(b.bottom * k) + 2); y++)
+          for (let x = Math.max(0, Math.floor(b.left * k) - 2); x < Math.min(W, Math.ceil(b.right * k) + 2); x++) inText[y * W + x] = 1;
+      });
+      // 배경색: 가장자리(3%)에서 가장 많이 나온 색
+      const bins = new Map(), m = Math.max(2, Math.round(Math.min(W, H) * 0.03));
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        if (!(x < m || y < m || x >= W - m || y >= H - m) || inText[y * W + x]) continue;
+        const i = (y * W + x) * 4, key = (d[i] >> 4) * 256 + (d[i + 1] >> 4) * 16 + (d[i + 2] >> 4);
+        const v = bins.get(key) || [0, 0, 0, 0]; v[0] += d[i]; v[1] += d[i + 1]; v[2] += d[i + 2]; v[3]++; bins.set(key, v);
+      }
+      const top = [...bins.values()].sort((p, q) => q[3] - p[3])[0] || [255, 255, 255, 1];
+      const bg = [top[0] / top[3], top[1] / top[3], top[2] / top[3]];
+      const hex = (c) => "#" + c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+      const bgName = Engine.colorName(hex(bg));
+      // 그림 픽셀: 배경과 충분히 다르고 글자 상자 밖
+      let n = 0, free = 0, sx = 0, sy = 0, dark = 0;
+      const xs = [], ys = [], cbins = new Map();
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const p = y * W + x; if (inText[p]) continue; free++;
+        const i = p * 4, dr = d[i] - bg[0], dg = d[i + 1] - bg[1], db = d[i + 2] - bg[2];
+        if (Math.sqrt(dr * dr + dg * dg + db * db) < 45) continue;
+        n++; sx += x; sy += y; xs.push(x); ys.push(y);
+        if (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2] < 60) dark++;
+        const key = (d[i] >> 4) * 256 + (d[i + 1] >> 4) * 16 + (d[i + 2] >> 4);
+        const v = cbins.get(key) || [0, 0, 0, 0]; v[0] += d[i]; v[1] += d[i + 1]; v[2] += d[i + 2]; v[3]++; cbins.set(key, v);
+      }
+      const share = n / Math.max(1, free);
+      if (share < 0.03) {
+        sug.what.push("그림 없이 글자 위주");
+        sug.how.push(`${bgName} 단색 바탕`);
+      } else {
+        xs.sort((p, q) => p - q); ys.sort((p, q) => p - q);
+        const q = (a, t) => a[Math.min(a.length - 1, Math.floor(a.length * t))];
+        const L = q(xs, 0.05), R = q(xs, 0.95), T = q(ys, 0.05), B = q(ys, 0.95);
+        const cx = sx / n / W, cy = sy / n / H, area = ((R - L) * (B - T)) / (W * H);
+        const v = cy < 0.38 ? "위쪽" : cy > 0.62 ? "아래쪽" : "가운데", h = cx < 0.38 ? "왼쪽" : cx > 0.62 ? "오른쪽" : "";
+        const vw = { 위쪽: "위", 아래쪽: "아래", 가운데: "" }[v];
+        const place = h ? `${h}${vw ? " " + vw : ""}` : v;
+        const size = share > 0.85 ? "포스터 전체를 채운" : area > 0.4 ? "포스터의 절반 가까이 차지하는 큰" : area > 0.15 ? "중간 크기의" : "작은";
+        const edge = R >= W - 3 ? "오른쪽 가장자리에 걸쳐 있다" : L <= 2 ? "왼쪽 가장자리에 걸쳐 있다" : B >= H - 3 ? "아래 가장자리에 걸쳐 있다" : T <= 2 ? "위 가장자리에 걸쳐 있다" : "";
+        sug.where.push(share > 0.85 ? "그림이 포스터 전체를 채운다" : `${place}에 ${size} 그림`);
+        if (edge) sug.where.push(edge);
+        // 그린 방식: 그림 색이 몇 가지인지·검은 선이 얼마나 되는지
+        const cl = [...cbins.values()].sort((p2, q2) => q2[3] - p2[3]);
+        let acc = 0, nb = 0; for (const c of cl) { acc += c[3]; nb++; if (acc >= n * 0.9) break; }
+        const darkShare = dark / n;
+        if (darkShare >= 0.06 && nb <= 24) sug.how.push(darkShare >= 0.15 ? "굵은 검은 선으로 그린 일러스트" : "검은 선으로 그린 일러스트");
+        if (nb <= 10) sug.how.push("단순한 색으로 평평하게 그린 그림");
+        else if (nb > 45) sug.how.push("사진이나 색이 많은 그림");
+        else sug.how.push("여러 색을 쓴 그림");
+        // 그림에서 눈에 띄는 색
+        const names = []; cl.slice(0, 6).forEach((c) => { const nm = Engine.colorName(hex([c[0] / c[3], c[1] / c[3], c[2] / c[3]])); if (nm !== bgName && names.indexOf(nm) < 0) names.push(nm); });
+        if (names.length) sug.mood.push(`${bgName} 바탕에 ${names.slice(0, 2).join("·")}`);
+      }
+      sug.mood.push(`${bgName} 바탕`);
+      // 엔진의 분위기 초안 (색 느낌)
+      const md = (S.check.altTextDraft.match(/\[분위기:\s*([^\]—]+)/) || [])[1];
+      if (md) md.split(",").map((t) => t.trim()).filter(Boolean).forEach((t) => sug.mood.push(t));
+      // 그림 레이어 이름 (디자이너가 붙인 이름이 있으면)
+      ((S.doc.document && S.doc.document.artLayers) || []).filter((a) => a.name && !/배경|background|bg|layer|레이어|rectangle|사각형|group|그룹|copy|복사|아트워크|artwork|이미지|image/i.test(a.name)).slice(0, 3).forEach((a) => sug.what.push(a.name.replace(/\s*\(.*?\)\s*/g, "")));
+      // 제목 모양
+      const tl = S.doc.layers.find((l) => S.check.roles[l.id] === "title");
+      if (tl && tl.bounds) {
+        const ty = (tl.bounds.top + tl.bounds.bottom) / 2 / S.doc.document.heightPx;
+        const big = (tl.bounds.bottom - tl.bounds.top) / S.doc.document.heightPx > 0.1;
+        const ch = typeof tl.color === "string" ? tl.color : tl.color && tl.color.hex, col = ch ? Engine.colorName(ch) : "";
+        sug.type.push(`${ty < 0.38 ? "위쪽" : ty > 0.62 ? "아래쪽" : "가운데"}에 ${big ? "아주 큰 " : ""}${col ? col + " " : ""}글자로 제목 ‘${short(tl.text.replace(/\s+/g, " "), 14)}’`);
+      }
+    } catch (err) { console.warn("그림 분석을 못 했어요", err); }
+    return sug;
+  }
+  function renderAltQs() {
+    const sug = S.alt.sug || {};
+    $("altQs").innerHTML = ALT_QS.map((q, i) => {
+      const id = "altQ_" + q.key, chips = (sug[q.key] || []).concat(q.key === "mood" ? FEEL : []);
+      return `<section class="alt-q" aria-labelledby="${id}_t">
+        <h2 id="${id}_t"><span class="alt-qn">${i === 0 ? "✓" : i}</span>${esc(q.title)}${q.sub ? ` <small>${esc(q.sub)}</small>` : ""}${q.opt ? ` <small>(선택)</small>` : ""}</h2>
+        <p class="alt-qhelp" id="${id}_h">${esc(q.help)}${q.ex ? `<br><span class="alt-qex">예: ${esc(q.ex)}</span>` : ""}</p>
+        ${q.area ? `<textarea id="${id}" rows="4" aria-describedby="${id}_h"></textarea>` : `<input id="${id}" type="text" autocomplete="off" placeholder="${esc(q.ph || "")}" aria-describedby="${id}_h">`}
+        ${chips.length ? `<div class="alt-chips" role="group" aria-label="${esc(q.title)} — 눌러서 넣기">${chips.map((c, j) => `<button type="button" class="alt-chip${j < (sug[q.key] || []).length ? " auto" : ""}" data-q="${q.key}" data-v="${esc(c)}">${j < (sug[q.key] || []).length ? '<span class="alt-auto">자동</span>' : ""}${esc(c)}</button>`).join("")}</div>` : ""}
+      </section>`;
+    }).join("");
+    ALT_QS.forEach((q) => {
+      const el = $("altQ_" + q.key);
+      el.value = S.alt.ans[q.key] || "";
+      el.addEventListener("input", () => { S.alt.ans[q.key] = el.value; altSetText(); });
+    });
+    $("altQs").querySelectorAll(".alt-chip").forEach((b) => (b.onclick = () => {
+      const q = b.dataset.q, el = $("altQ_" + q), cur = el.value.trim();
+      el.value = cur ? cur.replace(/[,.\s]+$/, "") + ", " + b.dataset.v : b.dataset.v;
+      S.alt.ans[q] = el.value; b.classList.add("used"); altSetText(); el.focus();
+    }));
+  }
+  function altReset() {
+    // 엔진 초안에서 [분위기: …] 칸은 빼고 '글 정보'로 써요 (분위기는 질문으로 채워요)
+    const info = String(S.check.altTextDraft || "").replace(/\s*\[분위기:[^\]]*\]\.?/, "").trim();
+    S.alt = { ans: { info, what: "", where: "", how: "", mood: "", type: "" }, manual: false, sug: null, ready: false };
+  }
+  function showAlt() {
+    if (!S.doc) return;
+    $("start").hidden = true; $("home").hidden = true; $("work").hidden = true; $("finish").hidden = true; $("altStep").hidden = false;
+    markStep("alt");
+    if (!S.alt) altReset();
+    if (!S.alt.ready) { S.alt.sug = altAnalyze(); S.alt.ready = true; renderAltQs(); altSetText(); }
+    window.scrollTo(0, 0);
+    $("altStep").querySelector("h1").focus({ preventScroll: true });
+  }
+  $("altText").addEventListener("input", () => {
+    S.alt.manual = $("altText").value.trim() !== altAssemble();
+    $("altRebuild").hidden = !S.alt.manual;
+    $("altMode").textContent = S.alt.manual ? "직접 고친 글이에요. 질문 답을 바꿔도 이 글은 그대로예요." : "질문에 답하면 여기 바로 들어가요. 직접 고쳐도 돼요.";
+  });
+  $("altRebuild").onclick = () => { S.alt.manual = false; $("altRebuild").hidden = true; $("altMode").textContent = "질문에 답하면 여기 바로 들어가요. 직접 고쳐도 돼요."; altSetText(); };
+  $("altNext").onclick = () => showFinish();
+  $("altDoneCopy").onclick = async () => { try { await navigator.clipboard.writeText($("altText").value); $("altDoneCopy").textContent = "복사했어요"; } catch (e) { $("altDoneCopy").textContent = "복사 못 했어요"; } setTimeout(() => ($("altDoneCopy").textContent = "복사"), 1500); };
+  $("altDoneEdit").onclick = () => showAlt();
 
   function lpDirty() { clearTimeout(lpTimer); lpTimer = setTimeout(renderLargePrintPreview, 250); }
   function openLargePrint() { if (S.doc && $("finish").hidden) showFinish(); $("lpBox").open = true; $("lpBox").scrollIntoView({ behavior: "smooth", block: "center" }); }
