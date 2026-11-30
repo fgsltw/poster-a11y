@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FFFFFF">
+<title>사례 모음 · 클리어 뷰</title>
+<meta name="description" content="접근성을 고려해 고친 포스터를 원본과 나란히 모아 봐요.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="./pages.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="top">
+  <a class="brand" href="./" aria-label="클리어 뷰 처음으로">
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0071E3"/><path d="M5 16c3-5.5 6.8-8 11-8s8 2.5 11 8c-3 5.5-6.8 8-11 8s-8-2.5-11-8z" fill="none" stroke="#FFFFFF" stroke-width="2.4"/><circle cx="16" cy="16" r="4.2" fill="#FFFFFF"/></svg>
+    <span><b>클리어 뷰</b> <small>ClearView</small></span>
+  </a>
+  <nav class="topnav" aria-label="페이지">
+    <a href="./#start">검수하기</a>
+    <a href="./guide.html">접근성 가이드</a>
+    <a href="./archive.html" aria-current="page">사례 모음</a>
+  </nav>
+</header>
+
+<main class="wrap" id="main">
+  <h1>사례 모음</h1>
+  <p class="lead">접근성을 고려해 고친 포스터를 원본과 나란히 모았어요. 디자인은 거의 그대로 두고 무엇을 바꿨는지 봐 주세요. 모두 클리어 뷰의 ‘자동으로 고치기’ 결과예요 (휴대폰 화면 기준, 보통 눈으로 본 모습).</p>
+
+  <div class="cards">
+    <article class="card" aria-labelledby="c-noki">
+      <h2 id="c-noki">노키 — 문을 여는 흰 나비 <span class="badge real">팀 포스터</span></h2>
+      <p class="meta">SNS 홍보 이미지 · 세계 장애인의 날 쇼케이스</p>
+      <div class="pair">
+        <figure><figcaption>원본</figcaption><img src="./archive/noki-before.jpg" alt="원본: 베이지 바탕에 문손잡이와 흰 나비 그림, 아래쪽 일시·장소·참가 글자가 작고 옅어요." loading="lazy"></figure>
+        <figure class="after"><figcaption>고친 뒤</figcaption><img src="./archive/noki-after.jpg" alt="고친 뒤: 그림은 그대로이고, 일시·장소·참가 글자가 커지고 진해졌으며 '무료'가 굵게 밑줄로 바뀌었어요." loading="lazy"></figure>
+      </div>
+      <ul class="changes">
+        <li>일시·장소·참가 글자를 <b>겹치지 않는 만큼 크게</b>, 옅은 회색은 <b>같은 색 계열에서 진하게</b></li>
+        <li>색으로만 강조한 ‘무료’는 <b>굵게 + 밑줄</b> (색각이상이면 색 차이가 안 보여요)</li>
+        <li>가는 글꼴은 굵기만 올리고, 서체는 그대로</li>
+      </ul>
+    </article>
+
+    <article class="card" aria-labelledby="c-record">
+      <h2 id="c-record">한밤의 레코드 <span class="badge">예시로 만든 포스터</span></h2>
+      <p class="meta">공연 포스터 · 어두운 배경</p>
+      <div class="pair">
+        <figure><figcaption>원본</figcaption><img src="./archive/record-before.jpg" alt="원본: 남색 바탕에 레코드판 그림, 아래 일시·장소·회차·티켓 정보가 작고 어두운 회색이에요." loading="lazy"></figure>
+        <figure class="after"><figcaption>고친 뒤</figcaption><img src="./archive/record-after.jpg" alt="고친 뒤: 정보 글자가 크고 밝아졌고, '매진'은 굵게 밑줄, '예매 가능'은 굵게 바뀌었어요." loading="lazy"></figure>
+      </div>
+      <ul class="changes">
+        <li>어두운 배경 위 어두운 회색 글자를 <b>밝게</b> — 어두운 배경은 눈부심이 적어 그대로 살렸어요</li>
+        <li>빨강 ‘매진’·초록 ‘예매 가능’은 <b>모양으로도</b> 구분</li>
+      </ul>
+    </article>
+
+    <article class="card" aria-labelledby="c-garden">
+      <h2 id="c-garden">빛의 정원 <span class="badge">예시로 만든 포스터</span></h2>
+      <p class="meta">전시 포스터 · 밝은 파스텔 배경</p>
+      <div class="pair">
+        <figure><figcaption>원본</figcaption><img src="./archive/showcase-before.jpg" alt="원본: 파스텔 바탕에 큰 제목, 아래 정보 글자가 작고 옅은 회색이에요." loading="lazy"></figure>
+        <figure class="after"><figcaption>고친 뒤</figcaption><img src="./archive/showcase-after.jpg" alt="고친 뒤: 정보 글자가 커지고 진해졌고, 흰 영문 부제가 진한 회색으로 바뀌었어요." loading="lazy"></figure>
+      </div>
+      <ul class="changes">
+        <li>옅은 회색·흰 글자를 <b>진하게</b>, 작은 안내 글자를 <b>크게</b></li>
+        <li>그림 위에 글자가 없어서 배경 띠 없이 깔끔하게 고쳐져요</li>
+      </ul>
+    </article>
+  </div>
+
+  <section class="note" aria-labelledby="n-more">
+    <h2 id="n-more">실제 작품을 모으고 있어요</h2>
+    <p>접근성 기준을 잘 지킨 실제 포스터는 만든 분께 허락을 받아 하나씩 더할 예정이에요. 기준이 궁금하면 <a href="./guide.html">접근성 가이드</a>를, 더 넓은 웹 접근성 기준은 <a href="https://accessibility.naver.com/accessibility/">네이버 접근성</a>과 <a href="https://www.w3.org/WAI/">W3C WAI</a>를 참고해 주세요.</p>
+  </section>
+</main>
+</body>
+</html>

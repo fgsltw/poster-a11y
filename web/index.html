@@ -1022,6 +1022,11 @@
   .conf li p { margin: 4px 0 0; line-height: 1.55; color: #3A3A3C; }
   .pdfnote { flex-basis: 100%; margin: 4px 0 0; font-size: 14px; line-height: 1.55; color: #3A3A3C; background: #F5F9FF; border-radius: 10px; padding: 10px 12px; }
   #drop small { color: var(--sub); }
+  /* 머리글 페이지 이동 */
+  .topnav { display: flex; gap: 18px; flex-wrap: wrap; }
+  .topnav a { color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 600; padding: 4px 2px; }
+  .topnav a:hover { color: var(--blue); }
+  @media (max-width: 600px) { .topnav { gap: 12px; } .topnav a { font-size: 14px; } .top a.dev { display: none; } }
 </style>
 </head>
 <body>
@@ -1032,6 +1037,12 @@
     <span><b>클리어 뷰</b> <small>ClearView</small></span>
   </a>
   <span class="topgap"></span>
+  <!-- 11/30 인터뷰: 가이드를 쭉 살펴보는 페이지 + 실시간으로 고치는 페이지(여기) + 사례 모음 -->
+  <nav class="topnav" aria-label="페이지">
+    <a href="./#start" id="navCheck">검수하기</a>
+    <a href="./guide.html">접근성 가이드</a>
+    <a href="./archive.html">사례 모음</a>
+  </nav>
   <a class="dev" href="./dev.html">개발자 도구</a>
 </header>
 
@@ -1040,7 +1051,7 @@
   <section class="hero" aria-labelledby="homeTitle">
     <div>
       <h1 id="homeTitle" class="chart"><span class="l1">내 포스터,</span> <span class="l2">누구에게나</span> <span class="l3">잘 보일까요?</span></h1>
-      <p class="lead">디자인을 전공하지 않았어도, AI로 홍보물을 만들었어도 괜찮아요. 포스터 PSD를 올리면 눈이 잘 안 보이는 사람에게 어떻게 보이는지 보여주고, 어디를 어떻게 고치면 되는지 하나씩 알려드려요.</p>
+      <p class="lead">디자인을 전공하지 않았어도, AI로 홍보물을 만들었어도 괜찮아요. 포스터 파일(PSD·PDF)을 올리면 눈이 잘 안 보이는 사람에게 어떻게 보이는지 보여주고, 어디를 어떻게 고치면 되는지 하나씩 알려드려요.</p>
       <div class="cta">
         <button class="btn primary" type="button" id="goStart">내 포스터 확인하기</button>
         <button class="linkbtn big" type="button" id="goSample">샘플로 해보기</button>

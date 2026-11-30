@@ -152,4 +152,22 @@ function main() {
   console.log(`홈 비교 그림 → ${path.relative(ROOT, OUT)} (${SAMPLE}, 수정 ${fixes.length}개: ${fixes.map((f) => f.type).join(", ")} · 고칠 곳 ${counts.fail + counts.conflict + counts.warn}개)`);
 }
 
+// 사례 모음(archive.html) 그림: 샘플마다 원본·고친 뒤 (보통 눈, 앱 기본 기준 = 휴대폰 화면)
+//   web/archive/{이름}-{before,after}.jpg
+function archive() {
+  const dir = path.join(ROOT, "web", "archive");
+  fs.mkdirSync(dir, { recursive: true });
+  const list = [["noki", "sample-noki.psd"], ["record", "sample-record.psd"], ["showcase", "sample-showcase.psd"]];
+  for (const [name, file] of list) {
+    const { psd, doc } = loadInfo(file);
+    const check = Engine.checkDocument(doc, ENV);
+    const fixes = autoFixes(check, doc);
+    const fixed = applyFixes(psd, fixes, { renderText }).psd;
+    saveJpg(Simulate.downscale(psd.imageData, 560).image, path.join(dir, name + "-before.jpg"));
+    saveJpg(Simulate.downscale(fixed.imageData, 560).image, path.join(dir, name + "-after.jpg"));
+    console.log(`사례 모음 그림: ${name} (수정 ${fixes.length}개)`);
+  }
+}
+
 main();
+archive();
