@@ -158,18 +158,27 @@
         var bounds = hasPixels ? { left: layer.left, top: layer.top, right: layer.right, bottom: layer.bottom } : null;
         if (!bounds) lw.push("레이어 픽셀이 없어 위치와 배경을 계산하지 못했어요.");
 
+        // 레이어 효과 (v0.6): 외곽선·광선·그림자는 합성 이미지에만 그려지고 글자 픽셀(mask)에는 없어요.
+        //   그래서 효과가 차지하는 띠(ringPx)만큼 글자 둘레를 더 빼고, 그만큼 넓혀서 '진짜 배경'을 재요
+        var effects = LD.normalizeEffects(layer.effects, colorToHex);
+        var ring = effects ? Math.ceil(effects.ringPx) : 0;
+
         var background = null;
         if (bounds && composite) {
           var mask = { data: layer.imageData.data, width: layer.imageData.width, height: layer.imageData.height, components: 4, originX: layer.left, originY: layer.top };
-          background = LD.summarizeBackground(composite, mask, bounds, {
-            method: "psd-composite-minus-text-mask",
-            compositeHasText: !layer.hidden
+          var area = ring ? {
+            left: Math.max(0, bounds.left - ring - 4), top: Math.max(0, bounds.top - ring - 4),
+            right: Math.min(psd.width, bounds.right + ring + 4), bottom: Math.min(psd.height, bounds.bottom + ring + 4)
+          } : bounds;
+          background = LD.summarizeBackground(composite, mask, area, {
+            method: ring ? "psd-composite-minus-text-and-effects" : "psd-composite-minus-text-mask",
+            compositeHasText: !layer.hidden,
+            maskDilatePx: 1 + ring
           });
+          if (ring) background.effectRingPx = ring;
           if (!layer.hidden && background.sampleCount === 0) lw.push("글자 사이에 보이는 배경 픽셀이 없어요.");
         }
-
-        var effects = layer.effects && Object.keys(layer.effects).length ? Object.keys(layer.effects) : [];
-        if (effects.length) lw.push("레이어 효과가 있어요 (" + effects.join(", ") + "). 외곽선·그림자는 대비 계산에 반영되지 않았어요.");
+        if (effects && effects.other.length) lw.push("대비 계산에 넣지 않은 레이어 효과가 있어요 (" + effects.other.join(", ") + ").");
 
         layers.push(
           LD.buildTextLayer({
@@ -200,6 +209,7 @@
             opacity: layer.opacity,
             fillOpacity: layer.fillOpacity,
             blendMode: layer.blendMode,
+            effects: effects,
             visible: !layer.hidden,
             bounds: bounds,
             background: background,

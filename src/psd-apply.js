@@ -223,8 +223,32 @@
    * fix.value 만 있으면 글자 전체를 그 색으로,
    * fix.runs: [{ from: "#8A8478", value: "#6F6A5E" }] 가 있으면 그 색 구간만 바꾸고 나머지(강조색 등)는 그대로 둬요.
    */
+  // 켜진 '색 덮기'(Color Overlay) 효과. 있으면 글자 색이 아니라 이 색이 보여요 (v0.6)
+  function enabledColorOverlay(layer) {
+    var fx = layer.effects;
+    if (!fx || fx.disabled) return null;
+    var list = Array.isArray(fx.solidFill) ? fx.solidFill : fx.solidFill ? [fx.solidFill] : [];
+    for (var i = 0; i < list.length; i++) if (list[i] && list[i].enabled !== false && list[i].present !== false) return list[i];
+    return null;
+  }
+
   function applyColor(layer, fix, isCmyk) {
     var img = layer.imageData;
+    // 색 덮기가 있으면 덮는 색과 글자 색을 둘 다 바꿔요 → 덮기 불투명도와 상관없이 보이는 색 = 고친 색
+    var overlay = enabledColorOverlay(layer);
+    if (overlay) {
+      var v = fix.runs && fix.runs.length ? fix.runs[0].value : fix.value;
+      var c = prepareColor(v, isCmyk);
+      overlay.color = c.fill;
+      setTextStyle(layer.text, function (s) { s.fillColor = c.fill; });
+      if (img) {
+        for (var o = 0; o < img.data.length; o += 4) {
+          if (img.data[o + 3] === 0) continue;
+          img.data[o] = c.rgb.r; img.data[o + 1] = c.rgb.g; img.data[o + 2] = c.rgb.b;
+        }
+      }
+      return "색 덮기·글자색 → " + v.toUpperCase() + c.note;
+    }
     if (!fix.runs || !fix.runs.length) {
       var one = prepareColor(fix.value, isCmyk);
       setTextStyle(layer.text, function (s) { s.fillColor = one.fill; });

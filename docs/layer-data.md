@@ -1,9 +1,9 @@
-# 레이어 데이터 형식 (A → B 약속) · v0.5
+# 레이어 데이터 형식 (A → B 약속) · v0.6
 
 포토샵 연동(기술 A)이 검사 엔진(기술 B)에 넘기는 데이터예요.
 **포토샵 플러그인**과 **PSD 변환기**가 똑같은 형식을 내보내요. 그래서 B와 C는 포토샵이 없어도 PSD 변환기 결과로 먼저 개발할 수 있어요.
 
-- 만드는 코드: `plugin/lib/layer-data.js` (`buildDocument`, `buildTextLayer`, `summarizeBackground`)
+- 만드는 코드: `plugin/lib/layer-data.js` (`buildDocument`, `buildTextLayer`, `summarizeBackground`, `normalizeEffects`)
 - 실제 예시: `samples/sample-poster.layers.json`
 - 바꿀 때는 `schemaVersion`을 올리고 이 문서와 B·C에게 같이 알려 주세요.
 
@@ -11,6 +11,7 @@
 
 | 버전 | 바뀐 것 |
 | --- | --- |
+| 0.6 | 레이어 `effects` 추가: 켜진 레이어 효과(색 덮기·그레이디언트 덮기·외곽선·바깥 광선·그림자)를 대비 계산용으로 정리. 효과가 있으면 `background`는 효과 띠 바깥의 진짜 배경(`method: psd-composite-minus-text-and-effects`, `effectRingPx`). 효과가 없으면 `null`이고 다른 필드는 그대로예요 |
 | 0.5 | `styleRuns` 추가: 글자 구간이 여러 개일 때 구간마다 `{ text, color, sizePx, fontName, bold, italic, underline }` — 색만 다른 강조(색 의존 정보) 검사용 |
 | 0.4 | `font.fauxItalic`(기울임), `font.caps`(`"all"` 전부 대문자 · `"small"` 작은 대문자 · `null`) 추가 — 글꼴 가독성 검사용 |
 | 0.3 | 레이어 `spacing`(줄 수·줄 간격·자간), `origin`(글자 기준점) 추가. 기존 필드는 그대로예요 |
@@ -21,7 +22,7 @@
 
 ```json
 {
-  "schemaVersion": "0.5",
+  "schemaVersion": "0.6",
   "source": "photoshop",
   "extractedAt": "2026-11-14T12:00:00.000Z",
   "document": {
@@ -73,6 +74,7 @@
   "opacity": 1,
   "opacityDetail": { "layer": 1, "fill": 1 },
   "blendMode": "normal",
+  "effects": null,
   "visible": true,
   "bounds": { "left": 153, "top": 1497, "right": 331, "bottom": 1524, "width": 178, "height": 27 },
   "boundsMm": { "left": 25.9, "top": 253.5, "width": 30.1, "height": 4.6 },
@@ -109,6 +111,7 @@
 | `colorSource` | 원래 색 공간. CMYK면 디자이너가 보는 **CMYK % 값**도 같이 줘요 (`{ space: "rgb" }` 또는 `{ space: "cmyk", cmyk: {c,m,y,k} }`) | 5 수정 제안 표시 |
 | `opacity` | 레이어 불투명도 × 칠 불투명도 (0~1). 1보다 작으면 실제 색은 배경과 섞여요 | 3 |
 | `blendMode` | `normal`이 아니면 실제 보이는 색이 `color`와 달라요 | 3 (경고) |
+| `effects` | 켜진 레이어 효과. 없으면 `null`. 아래 '레이어 효과' 참고 | 3 대비, 색각이상 대비 |
 | `background` | 글자 영역의 배경 픽셀 요약. 아래 참고 | 3 대비 |
 | `purpose` | 이 레이어에 **실제로 적용되는 목적** `"art"`·`"info"`·`null`. 문서가 복합이면 레이어 지정 → 가장 가까운 그룹 순서로 정해요 | 1 판정 강도 |
 | `purposeSource` | 목적이 어디서 왔는지 `"document"`·`"group"`·`"layer"`·`null` | 결과 설명 |
@@ -123,9 +126,40 @@
 | --- | --- | --- |
 | `photoshop-hide-text-layer` | 플러그인 | 글자 레이어를 잠시 숨기고 그 영역 합성 픽셀을 읽어요. **글자 밑에 가려진 픽셀까지** 포함해요 |
 | `psd-composite-minus-text-mask` | PSD 변환기 | 저장된 합성 이미지에서 글자 픽셀과 그 주변 1px을 빼고 읽어요. 글자 사이로 보이는 배경만 써요 |
+| `psd-composite-minus-text-and-effects` | PSD 변환기 (v0.6) | 레이어 효과가 있을 때: 글자 주변 1px + 효과 띠(`effectRingPx`)를 빼고, 그만큼 넓힌 영역에서 읽어요. 외곽선·광선 픽셀이 '배경'에 섞이지 않아요 |
 
 - `luminanceStdDev`(휘도 편차)가 크면 복잡한 이미지 위 글자예요. 샘플 포스터에서 단색 배경은 0, 그림 위 글자는 0.05 이상이에요.
 - 배경 복잡도의 다른 지표(윤곽선 밀도 등)가 필요하면 `samples`로 계산하거나 A에게 요청해 주세요.
+
+## 레이어 효과 (`effects`, v0.6)
+
+포토샵은 외곽선·광선·그림자를 **합성 이미지에만** 그리고, 글자 레이어 픽셀에는 넣지 않아요. 그래서 효과 값을 따로 읽어요.
+
+```json
+"effects": {
+  "fillColor": "#FFFFFF", "fillOpacity": 1, "fillBlendMode": "normal",
+  "gradientColors": null, "gradientOpacity": 1,
+  "stroke": { "color": "#111111", "sizePx": 6, "position": "outside", "opacity": 1, "blendMode": "normal" },
+  "outerGlow": { "color": "#000000", "sizePx": 14, "opacity": 0.9, "blendMode": "normal" },
+  "dropShadow": { "color": "#000000", "distancePx": 5, "sizePx": 6, "opacity": 0.75 },
+  "other": ["bevel"],
+  "ringPx": 14
+}
+```
+
+| 필드 | 뜻 |
+| --- | --- |
+| `fillColor` | 색 덮기(Color Overlay). 실제로 보이는 글자 색이에요 |
+| `gradientColors` | 그레이디언트 덮기의 색 정지점들. 글자 색이 이 색들 사이로 바뀌어요 |
+| `stroke` | 외곽선. 그레이디언트·패턴 외곽선은 `color: null` |
+| `outerGlow` | 바깥 광선 (글자 둘레 후광) |
+| `dropShadow` | 그림자 (한쪽에만 생겨요) |
+| `other` | 대비에 넣지 않은 효과 (안쪽 그림자·안쪽 광선·경사·새틴·패턴 덮기). `warnings`에도 적어요 |
+| `ringPx` | 글자 둘레에 효과가 차지하는 폭 (문서 px). 배경을 잴 때 이만큼 더 빼고, 이만큼 넓혀서 재요 |
+
+- 켜진 효과만 담아요. 레이어 스타일을 통째로 끈 경우(`disabled`)는 `null`이에요.
+- 크기는 문서 px이고, '효과 크기 조절'(scale)을 반영해요.
+- **플러그인에서 효과를 읽는 방법은 확인 필요**예요 (`docs/feasibility-checklist.md`). 지금은 PSD 변환기만 채워요.
 
 ## CMYK 문서
 
@@ -157,6 +191,6 @@
 
 - Lab 문서의 글자색 → 경고만 표시하고 `color: null`
 - 플러그인에서 목적 정보를 포토샵 문서에 직접 저장 → 아직 PSD 파일 방식만 돼요 (확인 필요 목록에 있어요)
-- 레이어 효과(외곽선, 그림자) → 경고만. 외곽선이 있으면 실제 대비는 더 좋을 수 있어요
+- 레이어 효과 → v0.6부터 색 덮기·그레이디언트 덮기·외곽선·바깥 광선·그림자는 `effects`로 읽어요. 안쪽 그림자·경사·새틴·패턴 덮기는 경고만
 - 래스터화된 글자(이미지로 바뀐 글자) → 텍스트 레이어가 아니라서 안 잡혀요 (OCR 필요)
 - 플러그인의 `sizePt` 단위 → **11/19 가능성 확인에서 캐릭터 패널 값과 비교해 확정 예정**

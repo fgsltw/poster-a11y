@@ -231,11 +231,106 @@
   }
 
   // 글자 안에 색이 여러 가지면(강조색 등) 색마다 따로 계산해요
+  // 글자 색 목록. 색 덮기·그레이디언트 덮기 효과가 있으면 실제로 보이는 색이에요 (v0.6)
+  //   포토샵에서 색 덮기가 그레이디언트 덮기보다 위에 있어요
   function colorRunsOf(l) {
     var list = (l.colorRuns && l.colorRuns.length ? l.colorRuns : [l.color]).filter(Boolean).map(function (h) { return h.toUpperCase(); });
+    var fx = l.effects;
+    if (fx && fx.gradientColors && fx.gradientColors.length) list = overlayColors(list, fx.gradientColors, fx.gradientOpacity);
+    if (fx && fx.fillColor) list = overlayColors(list, [fx.fillColor], fx.fillOpacity);
     var seen = {}, out = [];
     list.forEach(function (h) { if (!seen[h] && C.hexToRgb(h)) { seen[h] = true; out.push(h); } });
     return out;
+  }
+  function overlayColors(base, over, opacity) {
+    var a = opacity == null ? 1 : opacity, out = [];
+    over.forEach(function (o) {
+      if (a >= 0.999) { out.push(o.toUpperCase()); return; }
+      base.forEach(function (b) { out.push(C.rgbToHex(C.blend(C.hexToRgb(o), C.hexToRgb(b), a).map(Math.round)).toUpperCase()); });
+    });
+    return out;
+  }
+  // 덮기 효과가 글자 색을 다 가리는지 (그러면 구간마다 색을 달리해도 안 보여요)
+  function overlayHidesRuns(l) {
+    var fx = l.effects;
+    return !!(fx && ((fx.fillColor && fx.fillOpacity >= 0.999) || (fx.gradientColors && fx.gradientOpacity >= 0.999)));
+  }
+
+  // 효과 색이 배경 위에 섞여 보이는 색 (표준·스크린·곱하기만 계산하고, 나머지는 표준으로 어림)
+  function mixEffect(rgb, bg, opacity, mode) {
+    var top = mode === "screen" ? [0, 1, 2].map(function (i) { return 255 - ((255 - rgb[i]) * (255 - bg[i])) / 255; })
+      : mode === "multiply" ? [0, 1, 2].map(function (i) { return (rgb[i] * bg[i]) / 255; }) : rgb;
+    return C.blend(top, bg, opacity == null ? 1 : opacity);
+  }
+
+  // 외곽선·바깥 광선을 대비로 칠 수 있는지
+  function ringUsable(e, l, E) {
+    if (!e) return null;
+    if (!e.color) return { ok: false, why: "gradientStroke" };
+    var minPx = Math.max(E.outlineMinPx, (l.sizePx || 0) * E.outlineMinEm);
+    if (e.opacity < E.minOpacity || e.sizePx < minPx) return { ok: false, why: "thin", sizePx: e.sizePx };
+    return { ok: true };
+  }
+
+  // 외곽선·광선 경로의 대비 (하위 2% 값). sim: 색각이상 흉내 함수 (없으면 일반 눈)
+  //   outline: 샘플마다 '글자–외곽선', '외곽선–배경' 중 나은 쪽 / glow: 광선이 배경과 섞인 색을 배경으로
+  function effectRoutes(l, fill, bgs, alpha, P, sim, st, gl, approx) {
+    var fx = l.effects, see = sim || function (c) { return c; }, out = { outline: null, glow: null };
+    var sorted = function (a) { return a.sort(function (x, y) { return x - y; }); };
+    var over = function (bg) { return see(alpha < 1 ? C.blend(fill, bg, alpha) : fill); };
+    if (st && st.ok) {
+      var s = fx.stroke, rgb = C.hexToRgb(s.color);
+      if (approx && s.blendMode && ["normal", "screen", "multiply"].indexOf(s.blendMode) < 0) approx[s.blendMode] = true;
+      out.outline = percentile(sorted(bgs.map(function (bg) {
+        var seen = mixEffect(rgb, bg, s.opacity, s.blendMode);
+        return Math.max(C.contrast(over(seen), see(seen)), C.contrast(see(seen), see(bg)));
+      })), P.contrast.worstPercentile);
+    }
+    if (gl && gl.ok) {
+      var g = fx.outerGlow, grgb = C.hexToRgb(g.color);
+      if (approx && g.blendMode && ["normal", "screen", "multiply"].indexOf(g.blendMode) < 0) approx[g.blendMode] = true;
+      out.glow = percentile(sorted(bgs.map(function (bg) {
+        var halo = mixEffect(grgb, bg, g.opacity, g.blendMode);
+        return C.contrast(over(halo), see(halo));
+      })), P.contrast.worstPercentile);
+    }
+    return out;
+  }
+  // 색각이상 눈으로 본 대비도 효과를 반영해요 (checkCvdContrast)
+  function cvdWorstWithEffects(l, hex, bgs, simBgs, alpha, P, t) {
+    var sim = function (c) { return C.simulateCvd(c, t); };
+    var base = percentile(contrastsFor(sim(C.hexToRgb(hex)), simBgs, alpha), P.contrast.worstPercentile);
+    var E = P.contrast.effects;
+    if (!l.effects || !E) return base;
+    var w = effectRoutes(l, C.hexToRgb(hex), bgs, alpha, P, sim, ringUsable(l.effects.stroke, l, E), ringUsable(l.effects.outerGlow, l, E));
+    return Math.max(base, w.outline || 0, w.glow || 0);
+  }
+
+  // 레이어 효과를 대비에 반영해요. runs[i].worst 를 '글자만 / 외곽선 / 광선' 중 가장 나은 값으로 바꾸고, 알림 내용을 돌려줘요
+  //   근거: WebAIM — 외곽선 색은 글자 색으로, 후광은 배경색으로 볼 수 있어요 (policies.contrast.effects)
+  function applyEffectsToContrast(l, runs, bgs, alpha, P) {
+    var fx = l.effects, E = P.contrast.effects;
+    if (!fx || !E) return null;
+    var info = { fill: fx.gradientColors ? "gradientOverlay" : fx.fillColor ? "colorOverlay" : null, outline: null, glow: null, shadow: fx.dropShadow ? "notCounted" : null, basis: null, notes: [] };
+    var approx = {};
+    var st = ringUsable(fx.stroke, l, E), gl = ringUsable(fx.outerGlow, l, E);
+    if (st) info.outline = st.ok ? "counted" : st.why;
+    if (gl) info.glow = gl.ok ? "counted" : gl.why;
+    runs.forEach(function (r) {
+      var w = effectRoutes(l, C.hexToRgb(r.color), bgs, alpha, P, null, st, gl, approx);
+      var best = r.worst, basis = null;
+      if (w.outline != null && w.outline > best) { best = w.outline; basis = "outline"; }
+      if (w.glow != null && w.glow > best) { best = w.glow; basis = "glow"; }
+      r.textOnly = r.worst;
+      r.worst = best;
+      if (basis) info.basis = basis;
+    });
+    if (info.shadow) info.notes.push(E.notes.shadow);
+    var thin = [fx.stroke && st && st.why === "thin" ? fx.stroke : null, fx.outerGlow && gl && gl.why === "thin" ? fx.outerGlow : null].filter(Boolean)[0];
+    if (thin && !info.basis) info.notes.push(fmt(E.notes.thin, { sizePx: thin.sizePx, minEm: Math.round(E.outlineMinEm * 100) }));
+    if (st && st.why === "gradientStroke") info.notes.push(E.notes.gradientStroke);
+    Object.keys(approx).forEach(function (m) { info.notes.push(fmt(E.notes.blendApprox, { blendMode: m })); });
+    return info;
   }
 
   function checkContrast(l, env, pol, P, policyKey, docPurpose, altText, doc) {
@@ -249,6 +344,7 @@
       var cs = contrastsFor(C.hexToRgb(hex), bgs, alpha);
       return { color: hex, worst: percentile(cs, P.contrast.worstPercentile), min: cs[0] };
     });
+    var fxInfo = applyEffectsToContrast(l, runs, bgs, alpha, P);
     var worstRun = runs.reduce(function (a, b) { return b.worst < a.worst ? b : a; });
     var worst = worstRun.worst;
     var bold = l.font && l.font.weightGuess === "bold";
@@ -269,7 +365,9 @@
       check: "contrast",
       status: status,
       metric: "대비 " + round(worst, 1) + ":1 · 기준 " + target + ":1" + (large ? " (큰 글자)" : "") + (lowVisionContrast ? " (저시력 기준)" : "") + " · " + COMPLEXITY_LABELS[complexity] +
-        (multi ? " · 글자색 " + runs.length + "가지 중 가장 낮은 색 " + worstRun.color : ""),
+        (multi ? " · 글자색 " + runs.length + "가지 중 가장 낮은 색 " + worstRun.color : "") +
+        (fxInfo && fxInfo.fill ? " · " + P.contrast.effects.labels[fxInfo.fill] : "") +
+        (fxInfo && fxInfo.basis ? " · " + P.contrast.effects.labels[fxInfo.basis] : ""),
       detail: {
         worst: round(worst, 2), min: round(worstRun.min, 2), target: target, large: large, complexity: complexity, dimLighting: dim,
         shownPt: round(shownPt, 1), sizeBasis: env.sizeBasis,
@@ -278,7 +376,13 @@
       fix: null,
       alternative: null
     };
-    if (l.blendMode && l.blendMode !== "normal") res.detail.note = fmt(P.messages.blendModeNote, { blendMode: l.blendMode });
+    var notes = [];
+    if (l.blendMode && l.blendMode !== "normal") notes.push(fmt(P.messages.blendModeNote, { blendMode: l.blendMode }));
+    if (fxInfo) {
+      res.detail.effects = { fill: fxInfo.fill, outline: fxInfo.outline, glow: fxInfo.glow, shadow: fxInfo.shadow, basis: fxInfo.basis };
+      notes = notes.concat(fxInfo.notes);
+    }
+    if (notes.length) res.detail.note = notes.join(" · ");
     if (status === "pass") return res;
     res.message = pol.messages.contrast;
 
@@ -290,8 +394,12 @@
     // 고칠 목표 = 기준 × 여유 (policies.contrast.fixMargin). 여유만큼 못 가면 기준까지만
     var fixTarget = target * (P.contrast.fixMargin || 1);
     var changes = [], allPass = true, after = Infinity;
+    // 그레이디언트 덮기는 색 하나로 바꿀 수 없어서 색 바꾸기를 건너뛰고 배경 띠로 가요
+    var gradientFill = !!(l.effects && l.effects.gradientColors);
+    if (gradientFill) { allPass = false; res.detail.note = [res.detail.note, P.contrast.effects.notes.gradientFix].filter(Boolean).join(" · "); }
     runs.forEach(function (r) {
       if (r.worst >= target) { after = Math.min(after, r.worst); return; }
+      if (gradientFill) return;
       var opts = { maxShift: pol.fix.maxLightnessShift, alpha: alpha, bgRgbs: alpha < 1 ? bgs : null };
       var c = C.findAccessibleColor(r.color, lums, fixTarget, opts);
       if (c && !c.passes && fixTarget > target) c = C.findAccessibleColor(r.color, lums, target, opts);
@@ -329,6 +437,10 @@
     //    '충돌'은 그림 위 정보 글자라서 그림을 가리는 배경 띠를 막았을 때만이에요.
     //    그림 위가 아닌데도 못 고치면 그냥 '실패'이고, 색만으로는 어렵다고 알려요.
     res.fix = colorFix("minimal", false);
+    // 그레이디언트 덮기는 색을 못 바꾸니, 기준에 못 미쳐도 가장 나은 배경 띠를 보여 줘요
+    if (!res.fix && gradientFill && plateAllowed && plate) {
+      res.fix = { type: "backplate", color: plate.color, opacity: plate.opacity, paddingMm: P.contrast.backplate.paddingMm, strategy: "minimal", passes: false, contrastBefore: round(worst, 2), contrastAfter: round(plate.contrast, 2) };
+    }
     if (res.status === "fail" && pol.messages.contrastNoFix) res.message = pol.messages.contrastNoFix;
     if (policyKey === "info" && plateBlockedByArt) {
       res.status = "conflict";
@@ -346,7 +458,7 @@
   function checkColorOnly(l, contrastRes, pol, P) {
     var CV = P.colorVision;
     var runs = (l.styleRuns || []).filter(function (r) { return r.color && C.hexToRgb(r.color); });
-    if (!CV || runs.length < 2) return null;
+    if (!CV || runs.length < 2 || overlayHidesRuns(l)) return null; // 덮기 효과가 색을 다 가리면 구간 색 차이가 안 보여요
     var pairs = [];
     for (var i = 0; i < runs.length; i++) {
       for (var j = i + 1; j < runs.length; j++) {
@@ -459,8 +571,7 @@
       var simBgs = bgs.map(function (bg) { return C.simulateCvd(bg, t); });
       var worst = Infinity;
       hexes.forEach(function (h) {
-        var cs = contrastsFor(C.simulateCvd(C.hexToRgb(h), t), simBgs, alpha);
-        worst = Math.min(worst, percentile(cs, P.contrast.worstPercentile));
+        worst = Math.min(worst, cvdWorstWithEffects(l, h, bgs, simBgs, alpha, P, t));
       });
       if (worst < target) drops.push({ type: t, worst: round(worst, 2) });
     });
@@ -486,7 +597,7 @@
     var simBgs = {};
     CV.types.forEach(function (t) { simBgs[t] = bgs.map(function (bg) { return C.simulateCvd(bg, t); }); });
     var cvdWorst = function (hex) {
-      return Math.min.apply(null, CV.types.map(function (t) { return percentile(contrastsFor(C.simulateCvd(C.hexToRgb(hex), t), simBgs[t], alpha), P.contrast.worstPercentile); }));
+      return Math.min.apply(null, CV.types.map(function (t) { return cvdWorstWithEffects(l, hex, bgs, simBgs[t], alpha, P, t); }));
     };
     var best = null;
     for (var goal = target; goal <= CV.fixMaxContrast + 1e-9; goal += CV.fixStep) {
