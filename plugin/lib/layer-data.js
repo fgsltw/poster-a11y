@@ -14,7 +14,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  var SCHEMA_VERSION = "0.6";
+  var SCHEMA_VERSION = "0.7";
   var MM_PER_INCH = 25.4;
 
   function round(n, digits) {
@@ -270,6 +270,50 @@
   }
 
   /*
+   * 포스터 전체에서 많이 쓴 색 (v0.7, 대체텍스트 분위기 초안용)
+   *   composite: 합성 이미지 { data(RGBA), width, height }
+   *   돌려주는 값: [{ color: "#RRGGBB", share: 0~1 }] — 많은 순서, 비율 3% 이상, 최대 6개
+   *   방법: 4만 화소쯤으로 건너뛰며 읽고 → 채널마다 16단계로 묶고 → 가까운 색(RGB 거리 48 이하)끼리 합쳐요
+   */
+  function summarizePalette(composite, opts) {
+    opts = opts || {};
+    if (!composite || !composite.data) return null;
+    var W = composite.width, H = composite.height, cc = composite.components || 4;
+    var step = Math.max(1, Math.round(Math.sqrt((W * H) / (opts.samples || 40000))));
+    var bins = {}, total = 0;
+    for (var y = 0; y < H; y += step) {
+      for (var x = 0; x < W; x += step) {
+        var i = (y * W + x) * cc;
+        if (cc === 4 && composite.data[i + 3] < 128) continue;
+        var r = composite.data[i], g = composite.data[i + 1], b = composite.data[i + 2];
+        var key = (r >> 4) + "," + (g >> 4) + "," + (b >> 4);
+        var bin = bins[key] || (bins[key] = { n: 0, r: 0, g: 0, b: 0 });
+        bin.n++; bin.r += r; bin.g += g; bin.b += b; total++;
+      }
+    }
+    if (!total) return null;
+    var list = Object.keys(bins).map(function (k) { var v = bins[k]; return { n: v.n, r: v.r / v.n, g: v.g / v.n, b: v.b / v.n }; })
+      .sort(function (a, b) { return b.n - a.n; });
+    var clusters = [], maxDist = opts.mergeDistance || 48;
+    list.forEach(function (c) {
+      for (var j = 0; j < clusters.length; j++) {
+        var k = clusters[j];
+        var d = Math.sqrt(Math.pow(k.r - c.r, 2) + Math.pow(k.g - c.g, 2) + Math.pow(k.b - c.b, 2));
+        if (d <= maxDist) {
+          var n = k.n + c.n;
+          k.r = (k.r * k.n + c.r * c.n) / n; k.g = (k.g * k.n + c.g * c.n) / n; k.b = (k.b * k.n + c.b * c.n) / n; k.n = n;
+          return;
+        }
+      }
+      clusters.push({ n: c.n, r: c.r, g: c.g, b: c.b });
+    });
+    return clusters.sort(function (a, b) { return b.n - a.n; })
+      .filter(function (c) { return c.n / total >= (opts.minShare || 0.03); })
+      .slice(0, opts.max || 6)
+      .map(function (c) { return { color: toHex(c.r, c.g, c.b), share: round(c.n / total, 3) }; });
+  }
+
+  /*
    * 레이어 효과(레이어 스타일)를 대비 계산에 쓰는 모양으로 정리해요 (v0.6)
    *   fx:     ag-psd 의 layer.effects 모양 { disabled, scale, stroke:[...], solidFill:[...], gradientOverlay:[...], outerGlow, dropShadow:[...], ... }
    *   colorToHex: 효과 색({r,g,b} / CMYK / 회색)을 "#RRGGBB" 로 바꾸는 함수 (CMYK 는 cmykToRgb 기준)
@@ -465,7 +509,11 @@
         colorMode: input.colorMode || "RGB",
         widthMm: round(pxToMm(input.widthPx, ppi), 1),
         heightMm: round(pxToMm(input.heightPx, ppi), 1),
-        purpose: null
+        purpose: null,
+        // v0.7: 포스터 전체에서 많이 쓴 색 [{ color, share }] (summarizePalette). 합성 이미지가 없으면 null
+        palette: input.palette || null,
+        // v0.7: 글자가 아닌 보이는 레이어 [{ id, name, areaShare }] — 넓은 순서. 대체텍스트 분위기 힌트용 (이름만 써요)
+        artLayers: input.artLayers || []
       },
       groups: input.groups || [],
       layers: input.layers || [],
@@ -487,6 +535,7 @@
     ptToPx: ptToPx,
     guessWeight: guessWeight,
     summarizeBackground: summarizeBackground,
+    summarizePalette: summarizePalette,
     normalizeEffects: normalizeEffects,
     buildTextLayer: buildTextLayer,
     buildDocument: buildDocument

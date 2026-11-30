@@ -261,6 +261,87 @@
       overlapTolerancePx: 2 //이 정도 겹침은 무시 (글자 상자 가장자리 오차)
     },
 
+    // 대체텍스트 기준 (11/30 팀 기본안). 근거:
+    //   - W3C WAI Images Tutorial: 글자가 든 이미지는 대체텍스트에 같은 글자를, 장식 효과는 설명하지 않아요.
+    //     '이미지'·'사진' 같은 말은 화면 낭독기가 이미 알려 줘서 넣지 않아요. 문장부호를 넣으면 잠깐 쉬어서 듣기 편해요
+    //   - 글자가 많으면 짧은 대체텍스트는 요약, 나머지는 본문(긴 설명)으로 (W3C informative images)
+    //   - 플랫폼 글자 수 제한이 있을 때는 가장 중요한 정보를 맨 앞에 (사우스캐롤라이나대 social media alt text)
+    //   - 길이 숫자 기준은 아직 없어요: '125자에서 끊긴다'는 시험 결과 사실이 아니고(yatil.net, Terrill Thompson),
+    //     대체텍스트는 멈출 수 없이 한 번에 읽혀서 짧을수록 좋다는 정도예요. 권장 길이는 당사자 테스트로 정해요
+    altText: {
+      // 순서: 무엇인지 → 제목 → 일시 → 장소 → 가격·예매 → 접근성 안내 → 분위기 (분위기는 중요한 정보 다음에)
+      order: ["kind", "title", "date", "place", "price", "access", "mood"],
+      // 꼭 들어가야 하는 정보 (포스터에 그 글자가 있을 때만 확인해요)
+      required: ["title", "date", "place"],
+      // 무엇인지: 포스터 글자에 이 낱말이 있으면 그 종류. 많이 나온 쪽, 같으면 위에 있는 쪽. 없으면 defaultKind
+      kinds: [
+        { label: "전시", words: ["전시", "展", "展覧", "展览", "exhibition", "갤러리 토크", "아트페어", "art fair"] },
+        { label: "공연", words: ["공연", "콘서트", "concert", "뮤지컬", "musical", "연극", "오페라", "opera", "발레", "ballet", "리사이틀", "recital", "독주회", "연주회", "live", "라이브", "公演", "演出", "コンサート", "音乐会"] },
+        { label: "축제", words: ["축제", "페스티벌", "festival", "마켓", "market", "フェス", "节"] },
+        { label: "강연", words: ["강연", "특강", "강좌", "세미나", "seminar", "포럼", "forum", "워크숍", "workshop", "토크", "talk", "lecture", "講演", "讲座"] },
+        { label: "상영", words: ["상영", "영화제", "screening", "film festival", "上映"] }
+      ],
+      defaultKind: "행사",
+      kindFormat: "{kind} 포스터",
+      // 분위기 한두 줄: 엔진은 그림 내용은 볼 수 없고 색만 읽을 수 있어요 (이미지 인식 AI는 기획서상 하지 않아요).
+      //   그래서 색으로 초안을 만들고([분위기: …] 괄호 안), 디자이너가 확인해서 괄호를 지워요. 괄호가 남아 있으면 알려요
+      moodMarker: "[분위기:",
+      moodPlaceholder: "[분위기: 그림·색·느낌을 한두 줄로 써 주세요]", // 색을 못 읽었을 때 (합성 이미지 없음·플러그인)
+      moodFormat: "[분위기: {colors}{tone}{hint} — 확인하고 다듬은 뒤 괄호를 지워 주세요]",
+      mood: {
+        // 배경색: 포스터에서 이 비율 이상인 색을 많은 순서로 최대 maxBackground 개
+        backgroundMinShare: 0.1,
+        maxBackground: 2,
+        // 색 느낌 (색 감성 연구 Ou 외 2004의 따뜻함–차가움·밝음–어두움 축을 단순하게 쓴 임시값. 사람마다 다르게 느낄 수 있어 초안 표현이에요)
+        //   밝기는 OKLab L 가중 평균, 따뜻함은 유채색 중 따뜻한 색(빨강~노랑) 비율, 선명함은 유채색 평균 채도
+        brightL: 0.75, darkL: 0.4,
+        warmHues: [[330, 360], [0, 110]], coolHues: [[150, 300]],
+        temperatureShare: 0.65,   // 유채색 중 이 비율 이상이 따뜻한(시원한) 색이면
+        minChromaShare: 0.15,     // 유채색이 이보다 적으면 '무채색 위주'
+        vividChroma: 0.12,
+        words: { bright: ["밝은", "밝고"], dark: ["어두운", "어둡고"], warm: ["따뜻한", "따뜻하고"], cool: ["시원한", "시원하고"], vivid: ["선명한", "선명하고"], muted: ["무채색", "무채색"] },
+        toneFormat: ", {words} 색",
+        mutedFormat: ", {bright}무채색 위주",
+        hintFormat: ". 그림 레이어: {names}",
+        // 그림 내용을 알려 주지 않는 레이어 이름 (이 낱말·숫자·기호로만 된 이름은 빼요)
+        genericLayerWords: ["배경", "background", "bg", "레이어", "layer", "복사", "복사본", "copy", "그룹", "group", "사각형", "rectangle", "rect", "모양", "shape", "타원", "ellipse", "선", "line", "아트워크", "artwork", "이미지", "image", "img", "사진", "photo", "텍스처", "texture", "패턴", "pattern", "노이즈", "noise", "그라디언트", "그레이디언트", "gradient", "장식", "decoration", "vector", "벡터", "오버레이", "overlay", "효과", "effect", "프레임", "frame", "틀", "smart", "object", "고급", "개체"],
+        maxHints: 3
+      },
+      // 색 이름 (OKLCH 기준. 색상각은 도 단위)
+      colorNames: {
+        achromaticChroma: 0.03,
+        achromatic: [{ minL: 0.93, name: "흰색" }, { minL: 0.75, name: "밝은 회색" }, { minL: 0.45, name: "회색" }, { minL: 0.3, name: "짙은 회색" }, { minL: 0, name: "검은색" }],
+        ivory: { minL: 0.85, minChroma: 0.012, hues: [40, 110], name: "아이보리색" },
+        beige: { minL: 0.8, maxChroma: 0.08, hues: [40, 110], name: "베이지색" },
+        brown: { hues: [15, 100], maxL: 0.55, maxChroma: 0.13, mutedChroma: 0.06, mutedMaxL: 0.7, name: "갈색" }, // 진한 빨강(채도 높음)은 갈색이 아니에요
+        hues: [
+          { from: 345, to: 33, name: "빨간색", light: "분홍색" },
+          { from: 33, to: 70, name: "주황색" },
+          { from: 70, to: 115, name: "노란색" },
+          { from: 115, to: 135, name: "연두색" },
+          { from: 135, to: 165, name: "초록색" },
+          { from: 165, to: 215, name: "청록색" },
+          { from: 215, to: 265, name: "파란색", light: "하늘색" },
+          { from: 265, to: 295, name: "보라색", dark: "남색" },
+          { from: 295, to: 345, name: "보라색" }
+        ],
+        lightL: 0.7, darkL: 0.45,
+        modifiers: { pale: { minL: 0.8, word: "연한" }, deep: { maxL: 0.38, word: "짙은" }, muted: { maxChroma: 0.06, word: "탁한" } }
+      },
+      // 군더더기 말 (화면 낭독기가 이미 '이미지'라고 알려 줘요)
+      redundant: ["이미지입니다", "이미지예요", "사진입니다", "사진이에요", "그림입니다", "포스터 이미지", "이미지:", "사진:"],
+      messages: {
+        missing: "대체텍스트에 빠진 정보: {what} (포스터에는 “{example}”)",
+        order: "듣기 편한 순서: {order} (지금은 {now})",
+        mood: "분위기 칸([분위기: …])이 남아 있어요. 색으로 만든 초안이라, 그림 내용(무엇이 그려져 있는지)을 더해 다듬은 뒤 괄호를 지워 주세요.",
+        redundant: "“{word}” 같은 말은 빼도 돼요. 화면 낭독기가 이미지라고 먼저 알려 줘요.",
+        unspoken: "날짜·시간을 말로 읽히게 쓰면 좋아요: “{suggest}”",
+        odd: "화면 낭독기가 이상하게 읽을 글자가 있어요({what}). “{readAs}”처럼 써 주세요.",
+        length: "지금 {count}자예요. 대체텍스트는 멈출 수 없이 한 번에 읽혀서, 길면 주최·후원 같은 내용은 게시글 본문으로 옮겨도 좋아요."
+      },
+      labels: { kind: "무엇인지", title: "제목", date: "일시", place: "장소", price: "가격·예매", access: "접근성 안내", mood: "분위기" }
+    },
+
     // 화면 낭독기가 이상하게 읽는 글자 (11/27). 항상 '참고'예요 — 글자 모양은 디자이너 뜻이라 바꾸지 않고,
     //   대체텍스트 초안에는 읽기 좋은 글로 바꿔 넣어요 (roles.speakable). 근거:
     //   - 다른 문자(키릴·그리스) 닮은 글자: PowerMapper 화면 낭독기 시험 'Look alike unicode chars'에서 98개 조합 모두 문제

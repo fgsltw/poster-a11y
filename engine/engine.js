@@ -1329,7 +1329,7 @@
     var roles = R.classify(doc.layers);
     var sug = suggestPurposes(layers, roles, P);
     var docPurpose = doc.document.purpose || sug.document;
-    var altText = R.altTextDraft(doc.layers, roles, { speech: P.speech });
+    var altText = R.altTextDraft(doc.layers, roles, { speech: P.speech, altText: P.altText, mood: moodDraft(doc, P) });
 
     var results = [];
     var perLayer = {};
@@ -1443,9 +1443,92 @@
     return out;
   }
 
+  // ---------------------------------------------------------------- 대체텍스트 분위기 초안 (색으로만, v0.7 document.palette)
+  //   "[분위기: 아이보리색·탁한 보라색 배경에 짙은 회색 글자, 밝고 차분한 색. 그림 레이어: 벚꽃 — 확인하고 …]"
+  function hueDeg(lch) { return ((lch.h * 180) / Math.PI + 360) % 360; }
+  function inHue(d, from, to) { return from <= to ? d >= from && d < to : d >= from || d < to; }
+  function colorName(hex, N) {
+    var lch = C.rgbToOklch(C.hexToRgb(hex)), L = lch.L, ch = lch.C, d = hueDeg(lch);
+    if (ch < N.achromaticChroma) {
+      if (L >= N.ivory.minL && ch >= N.ivory.minChroma && inHue(d, N.ivory.hues[0], N.ivory.hues[1]) && L < 0.97) return N.ivory.name;
+      for (var i = 0; i < N.achromatic.length; i++) if (L >= N.achromatic[i].minL) return N.achromatic[i].name;
+    }
+    if (L >= N.beige.minL && ch <= N.beige.maxChroma && inHue(d, N.beige.hues[0], N.beige.hues[1])) return N.beige.name;
+    var B = N.brown;
+    if (inHue(d, B.hues[0], B.hues[1]) && ((L < B.maxL && ch <= B.maxChroma) || (ch < B.mutedChroma && L < B.mutedMaxL))) return (L < N.modifiers.deep.maxL ? N.modifiers.deep.word + " " : "") + B.name;
+    var bin = N.hues.filter(function (b) { return inHue(d, b.from, b.to); })[0] || N.hues[0];
+    var name = bin.light && L >= N.lightL ? bin.light : bin.dark && L < N.darkL ? bin.dark : bin.name;
+    var M = N.modifiers, special = name !== bin.name;
+    var mod = L >= M.pale.minL ? M.pale.word : L <= M.deep.maxL && !special ? M.deep.word : ch <= M.muted.maxChroma ? M.muted.word : "";
+    return (mod ? mod + " " : "") + name;
+  }
+  function moodDraft(doc, P) {
+    var A = P.altText, pal = doc.document && doc.document.palette;
+    if (!A || !A.moodFormat || !pal || !pal.length) return null;
+    var Mo = A.mood, N = A.colorNames;
+    // 배경색 이름 (같은 이름은 한 번만)
+    var bg = [];
+    pal.forEach(function (p, i) {
+      if (bg.length >= Mo.maxBackground || (i > 0 && p.share < Mo.backgroundMinShare)) return;
+      var n = colorName(p.color, N);
+      if (bg.indexOf(n) < 0) bg.push(n);
+    });
+    // 글자색: 보이는 글자 레이어 중 넓은 쪽의 보이는 색 (색 덮기 반영)
+    var tally = {};
+    (doc.layers || []).forEach(function (l) {
+      if (l.visible === false || !l.bounds) return;
+      var area = (l.bounds.right - l.bounds.left) * (l.bounds.bottom - l.bounds.top);
+      colorRunsOf(l).forEach(function (h) { var n = colorName(h, N); tally[n] = (tally[n] || 0) + area; });
+    });
+    var textName = Object.keys(tally).sort(function (a, b) { return tally[b] - tally[a]; })[0];
+    var colors = bg.join("·") + " 배경" + (textName ? "에 " + textName + " 글자" : "");
+    // 색 느낌
+    var tot = 0, sumL = 0, chromaShare = 0, warm = 0, cool = 0, sumC = 0;
+    pal.forEach(function (p) {
+      var lch = C.rgbToOklch(C.hexToRgb(p.color)), d = hueDeg(lch);
+      tot += p.share; sumL += lch.L * p.share;
+      if (lch.C >= N.achromaticChroma) {
+        chromaShare += p.share; sumC += lch.C * p.share;
+        if (Mo.warmHues.some(function (r) { return d >= r[0] && d < r[1]; })) warm += p.share;
+        if (Mo.coolHues.some(function (r) { return d >= r[0] && d < r[1]; })) cool += p.share;
+      }
+    });
+    var words = [], meanL = sumL / tot, chromatic = chromaShare / tot;
+    var light = meanL >= Mo.brightL ? Mo.words.bright : meanL <= Mo.darkL ? Mo.words.dark : null;
+    var tone;
+    if (chromatic < Mo.minChromaShare) {
+      // 무채색 위주: "밝은 무채색 위주" / "어두운 무채색 위주" / "무채색 위주"
+      tone = fmt(Mo.mutedFormat, { bright: light ? light[0] + " " : "" });
+    } else {
+      if (light) words.push(light);
+      if (warm / chromaShare >= Mo.temperatureShare) words.push(Mo.words.warm);
+      else if (cool / chromaShare >= Mo.temperatureShare) words.push(Mo.words.cool);
+      if (sumC / chromaShare >= Mo.vividChroma) words.push(Mo.words.vivid);
+      words = words.slice(0, 2);
+      tone = !words.length ? "" : fmt(Mo.toneFormat, { words: words.length === 1 ? words[0][0] : words[0][1] + " " + words[1][0] });
+    }
+    // 그림 레이어 이름 힌트 (그림 내용을 알려 주는 이름만)
+    var generic = (Mo.genericLayerWords || []).map(function (w) { return w.toLowerCase(); });
+    var names = (doc.document.artLayers || []).map(function (a) { return String(a.name || "").trim(); }).filter(function (n) {
+      if (!n) return false;
+      var rest = n.toLowerCase().replace(/[0-9\s_\-—–·.,:#()\[\]]+/g, " ").trim().split(/\s+/).filter(function (t) { return t && generic.indexOf(t) < 0; });
+      return rest.length > 0;
+    }).filter(function (n, i, arr) { return arr.indexOf(n) === i; }).slice(0, Mo.maxHints);
+    var hint = names.length ? fmt(Mo.hintFormat, { names: names.join(", ") }) : "";
+    return fmt(A.moodFormat, { colors: colors, tone: tone, hint: hint });
+  }
+
+  // 대체텍스트 확인 (디자이너가 고친 글도). check: checkDocument 결과 (roles), doc: 레이어 데이터
+  function checkAltText(text, doc, check, policies) {
+    var P = policies || DEFAULT_POLICIES;
+    if (!P.altText) return { count: String(text || "").length, issues: [] };
+    return R.checkAltText(text, doc.layers || [], (check && check.roles) || {}, P.altText, P.speech);
+  }
+
   return {
     maxScaleInside: maxScaleInside,
     checkDocument: checkDocument,
+    checkAltText: checkAltText,
     toApplyFixes: toApplyFixes,
     suggestPurposes: suggestPurposes,
     STATUS_LABELS: STATUS_LABELS,
