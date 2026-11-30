@@ -2410,6 +2410,7 @@
       if (k > 0) html += "<hr>" + `<div class="row"><span class="tchip c-${x.status}">${STATUS_TEXT[x.status]}</span><b>${esc(titleOf(x))}</b></div>`;
       else html += `<div><span class="tchip c-${x.status}">${STATUS_TEXT[x.status]}</span>${x.text ? "“" + esc(short(x.text, 26)) + "”" : "포스터 전체"}</div>`;
       html += `<div class="row"><span class="lbl">측정</span> ${esc(x.metric)}</div>`;
+      if (x.detail && x.detail.note) html += `<div class="row"><span class="lbl">참고</span> ${esc(x.detail.note)}</div>`;
       if (x.message) html += `<div class="row">${esc(x.message)}</div>`;
       html += `<div class="row"><span class="lbl">왜?</span> ${esc(why(x))}</div>`;
       if (x.purpose) html += `<div class="row"><span class="lbl">목적</span> ${PL[x.purpose]}${x.purposeSource === "suggested" ? " (자동 추천)" : ""}</div>`;
@@ -2428,6 +2429,7 @@
   // 항목 하나의 설명: 측정 → 설명 → 왜? → 목적 → 추천 → (대신) → 지금 / 고친 뒤
   function detailHtml(x, i) {
     return `<dl class="dlist"><dt>측정</dt><dd>${esc(x.metric)}</dd>
+        ${x.detail && x.detail.note ? `<dt>참고</dt><dd>${esc(x.detail.note)}</dd>` : ""}
         ${x.message ? `<dt>설명</dt><dd>${esc(x.message)}</dd>` : ""}
         <dt>왜?</dt><dd>${esc(why(x))}</dd>
         ${x.purpose ? `<dt>목적</dt><dd>${PL[x.purpose]}${x.purposeSource === "suggested" ? " (자동 추천)" : ""}</dd>` : ""}
@@ -2451,6 +2453,7 @@
           ${x.alternative ? `<dt>대신</dt><dd>${esc(x.alternative.notice)} ${x.alternative.type === "largePrint" ? `<button class="linkbtn" data-golp>큰 글씨 안내문 만들기</button>` : `<button class="linkbtn" data-goalt>대체텍스트 보기</button>`}</dd>` : ""}
           <dt>판정</dt><dd>${STATUS_TEXT[x.status]}</dd>
           <dt>측정</dt><dd>${esc(x.metric)}</dd>
+          ${x.detail && x.detail.note ? `<dt>참고</dt><dd>${esc(x.detail.note)}</dd>` : ""}
           <dt>왜?</dt><dd>${esc(why(x))}</dd>
           ${x.purpose ? `<dt>목적</dt><dd>${PL[x.purpose]}${x.purposeSource === "suggested" ? " (자동 추천)" : ""}</dd>` : ""}
           ${x.fix && x.fix.contrastAfter ? `<dt>고친 뒤</dt><dd>대비 ${x.fix.contrastAfter}:1</dd>` : ""}

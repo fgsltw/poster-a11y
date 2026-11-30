@@ -14,7 +14,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  var SCHEMA_VERSION = "0.5";
+  var SCHEMA_VERSION = "0.6";
   var MM_PER_INCH = 25.4;
 
   function round(n, digits) {
@@ -269,6 +269,84 @@
     };
   }
 
+  /*
+   * 레이어 효과(레이어 스타일)를 대비 계산에 쓰는 모양으로 정리해요 (v0.6)
+   *   fx:     ag-psd 의 layer.effects 모양 { disabled, scale, stroke:[...], solidFill:[...], gradientOverlay:[...], outerGlow, dropShadow:[...], ... }
+   *   colorToHex: 효과 색({r,g,b} / CMYK / 회색)을 "#RRGGBB" 로 바꾸는 함수 (CMYK 는 cmykToRgb 기준)
+   * 돌려주는 값 (켜진 효과만, 없으면 null):
+   *   { fillColor, fillOpacity, fillBlendMode     — 색 덮기(Color Overlay): 실제로 보이는 글자 색
+   *     gradientColors, gradientOpacity           — 그레이디언트 덮기: 글자 색이 이 색들 사이로 바뀌어요
+   *     stroke: { color, sizePx, position, opacity, blendMode }   — 외곽선 (단색만. 그레이디언트·패턴 외곽선은 color null)
+   *     outerGlow: { color, sizePx, opacity, blendMode }          — 바깥 광선 (글자 둘레 후광)
+   *     dropShadow: { color, distancePx, sizePx, opacity }        — 그림자 (한쪽에만 생겨요)
+   *     other: ["innerShadow", "bevel", ...]                      — 대비 계산에 넣지 않은 효과
+   *     ringPx }                                                  — 글자 둘레에 효과가 차지하는 폭 (배경을 잴 때 빼요)
+   * 크기는 문서 px (효과 크기 조절 scale 반영). 포토샵 플러그인에서 효과를 읽는 방법은 확인 필요
+   */
+  function normalizeEffects(fx, colorToHex) {
+    if (!fx || fx.disabled) return null;
+    var scale = fx.scale == null ? 1 : fx.scale;
+    function on(e) { return e && e.enabled !== false && e.present !== false; }
+    function first(list) {
+      list = Array.isArray(list) ? list : list ? [list] : [];
+      for (var i = 0; i < list.length; i++) if (on(list[i])) return list[i];
+      return null;
+    }
+    function size(v) { return v == null ? 0 : round((typeof v === "number" ? v : v.value || 0) * scale, 2); }
+    function op(v) { return v == null ? 1 : round(v, 3); }
+    var out = { fillColor: null, fillOpacity: 1, fillBlendMode: "normal", gradientColors: null, gradientOpacity: 1, stroke: null, outerGlow: null, dropShadow: null, other: [], ringPx: 0 };
+    var used = false;
+
+    var fill = first(fx.solidFill);
+    if (fill && fill.color) {
+      out.fillColor = colorToHex(fill.color);
+      out.fillOpacity = op(fill.opacity);
+      out.fillBlendMode = fill.blendMode || "normal";
+      used = true;
+    }
+    var grad = first(fx.gradientOverlay);
+    if (grad && grad.gradient && grad.gradient.colorStops && grad.gradient.colorStops.length) {
+      out.gradientColors = grad.gradient.colorStops.map(function (c) { return colorToHex(c.color); }).filter(Boolean);
+      out.gradientOpacity = op(grad.opacity);
+      used = true;
+    } else if (grad) {
+      out.other.push("gradientOverlay");
+    }
+    var st = first(fx.stroke);
+    if (st) {
+      var ssize = size(st.size);
+      out.stroke = {
+        color: (st.fillType || "color") === "color" && st.color ? colorToHex(st.color) : null,
+        sizePx: ssize,
+        position: st.position || "outside",
+        opacity: op(st.opacity),
+        blendMode: st.blendMode || "normal"
+      };
+      out.ringPx = Math.max(out.ringPx, st.position === "inside" ? 0 : st.position === "center" ? ssize / 2 : ssize);
+      used = true;
+    }
+    var glow = on(fx.outerGlow) ? fx.outerGlow : null;
+    if (glow) {
+      var gsize = size(glow.size);
+      out.outerGlow = { color: glow.color ? colorToHex(glow.color) : null, sizePx: gsize, opacity: op(glow.opacity), blendMode: glow.blendMode || "screen" };
+      out.ringPx = Math.max(out.ringPx, gsize);
+      used = true;
+    }
+    var sh = first(fx.dropShadow);
+    if (sh) {
+      var dist = size(sh.distance), shsize = size(sh.size);
+      out.dropShadow = { color: sh.color ? colorToHex(sh.color) : null, distancePx: dist, sizePx: shsize, opacity: op(sh.opacity) };
+      out.ringPx = Math.max(out.ringPx, dist + shsize);
+      used = true;
+    }
+    ["innerShadow", "innerGlow", "bevel", "satin", "patternOverlay"].forEach(function (k) {
+      var e = Array.isArray(fx[k]) ? first(fx[k]) : on(fx[k]) ? fx[k] : null;
+      if (e) { out.other.push(k); used = true; }
+    });
+    out.ringPx = round(out.ringPx, 1);
+    return used ? out : null;
+  }
+
   function boundsWithMm(b, ppi) {
     var out = {
       left: b.left,
@@ -358,6 +436,8 @@
       opacity: round(opacity * fill, 3),
       opacityDetail: { layer: round(opacity, 3), fill: round(fill, 3) },
       blendMode: input.blendMode || "normal",
+      // v0.6: 켜진 레이어 효과 (normalizeEffects 모양). 없으면 null
+      effects: input.effects || null,
       visible: input.visible !== false,
       bounds: b ? b.px : null,
       boundsMm: b ? b.mm : null,
@@ -407,6 +487,7 @@
     ptToPx: ptToPx,
     guessWeight: guessWeight,
     summarizeBackground: summarizeBackground,
+    normalizeEffects: normalizeEffects,
     buildTextLayer: buildTextLayer,
     buildDocument: buildDocument
   };

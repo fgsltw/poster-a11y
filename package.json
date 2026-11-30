@@ -8,6 +8,7 @@
     "sample:showcase": "node tools/make-showcase-psd.js",
     "sample:record": "node tools/make-record-psd.js",
     "sample:noki": "node tools/make-noki-psd.js",
+    "sample:effects": "node tools/make-effects-psd.js",
     "extract": "node tools/psd-to-json.js",
     "test": "node --test",
     "web": "node tools/serve.js",
