@@ -1329,7 +1329,7 @@
     var roles = R.classify(doc.layers);
     var sug = suggestPurposes(layers, roles, P);
     var docPurpose = doc.document.purpose || sug.document;
-    var altText = R.altTextDraft(doc.layers, roles, { speech: P.speech });
+    var altText = R.altTextDraft(doc.layers, roles, { speech: P.speech, altText: P.altText });
 
     var results = [];
     var perLayer = {};
@@ -1443,9 +1443,17 @@
     return out;
   }
 
+  // 대체텍스트 확인 (디자이너가 고친 글도). check: checkDocument 결과 (roles), doc: 레이어 데이터
+  function checkAltText(text, doc, check, policies) {
+    var P = policies || DEFAULT_POLICIES;
+    if (!P.altText) return { count: String(text || "").length, issues: [] };
+    return R.checkAltText(text, doc.layers || [], (check && check.roles) || {}, P.altText, P.speech);
+  }
+
   return {
     maxScaleInside: maxScaleInside,
     checkDocument: checkDocument,
+    checkAltText: checkAltText,
     toApplyFixes: toApplyFixes,
     suggestPurposes: suggestPurposes,
     STATUS_LABELS: STATUS_LABELS,

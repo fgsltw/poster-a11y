@@ -82,6 +82,16 @@ const fixes = Engine.toApplyFixes(result);       // → A의 applyFixes(psd, fix
   - 색각이상 대비(`cvd`)도 같은 방법으로 효과를 반영해요. 색 덮기가 구간 색을 다 가리면 '색으로만 구분'(`colorOnly`)은 묻지 않아요
   - 시험용 샘플: `samples/sample-effects.psd` (`npm run sample:effects`)
 
+### 대체텍스트 기준 (`altTextDraft`, `checkAltText`) — 11/30 팀 기본안, 항상 참고
+- **초안 순서**: 무엇인지 → 제목 → 일시 → 장소 → 가격·예매 → 접근성 안내 → 분위기 (`policies.altText.order`)
+  - 무엇인지: 포스터 글자에서 공연·전시·축제·강연·상영을 골라요 (`kinds`, 많이 나온 쪽). 없으면 '행사'. "공연 포스터"처럼 써요 (`kindFormat`)
+  - 날짜·시간은 말로 읽히게 (`speakDate`). 포스터의 이름표('장소 ·', '일시:')는 빼요
+  - **분위기 한두 줄**: 엔진은 그림을 볼 수 없어서 `[분위기: …]` 칸을 남겨요 (`moodPlaceholder`). 중요한 정보 다음에 두려고 맨 뒤예요
+- **확인** `Engine.checkAltText(text, doc, check)` → `{ count, lengthNote, issues: [{ key, message }] }`. 디자이너가 고친 글도 화면에서 바로 확인해요
+  - `missing`: 포스터에 있는 제목·일시·장소(`required`)가 빠짐 / `order`: 제목 → 일시 → 장소 순서가 아님 / `mood`: 분위기 칸이 그대로 / `redundant`: '이미지입니다' 같은 말 / `unspoken`: 숫자로만 쓴 날짜·시간 (말로 읽은 모양 제안) / `odd`: 이상하게 읽히는 글자 (#84와 같은 규칙)
+  - **길이는 숫자만** 보여 줘요. '125자에서 끊긴다'는 시험 결과 사실이 아니고, 짧을수록 좋다는 정도라 기준 숫자는 당사자 테스트 뒤에 정해요
+- 근거: W3C WAI Images Tutorial (글자가 든 이미지는 같은 글자, 장식은 설명 안 함, '이미지' 같은 말은 빼기, 문장부호), W3C informative images (글이 많으면 요약 + 본문), 플랫폼 제한이 있으면 중요한 정보 먼저
+
 ### 시야가 좁은 사람: 핵심 정보 모으기 (`field`) — 근접성의 원칙
 - `checkDocument(doc, { field: "normal" | "narrow" | "veryNarrow" })`
 - 장애정도 판정기준(보건복지부 고시 제2025-228호): 두 눈의 시야가 각각 모든 방향에서 **10° 이하 = 시각장애(심하지 않은 장애)**, **5° 이하 = 심한 장애**
@@ -181,7 +191,7 @@ const fixes = Engine.toApplyFixes(result);       // → A의 applyFixes(psd, fix
   "environment": { "medium": "wall", "distanceM": 2, "lighting": "normal" },
   "summary": { "counts": { "conflict": 1, "fail": 6, "warn": 5, "advisory": 2, "pass": 5 },
                "applyAllAllowed": true, "accessibleVersionRecommended": true, "alternativeRecommended": true },
-  "altTextDraft": "공연 포스터. 봄의 제전. 11월 8일 토요일 저녁 7시 30분, ...",
+  "altTextDraft": "공연 포스터. 봄의 제전. 11월 8일 토요일 저녁 7시 30분, ... [분위기: 그림·색·느낌을 한두 줄로 써 주세요]",
   "results": [
     { "layerId": 6, "text": "11.8(토) 19:30", "role": "date", "purpose": "info", "purposeSource": "suggested",
       "check": "contrast", "status": "fail", "statusLabel": "실패",

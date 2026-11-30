@@ -974,6 +974,11 @@
   .tour-never:hover { background: #ECECF0; }
   .baracts .tourbtn { font-size: 15px; font-weight: 600; color: var(--link); }
   @media (prefers-reduced-motion: no-preference) { .tour-ring, .tour-card:not(.dock):not(.center) { transition: left .25s ease, top .25s ease, width .25s ease, height .25s ease; } }
+  .alt-review { margin-top: 8px; font-size: 13px; color: var(--sub); }
+  .alt-review ul { margin: 0 0 4px; padding-left: 18px; }
+  .alt-review li { margin: 2px 0; color: var(--text, inherit); }
+  .alt-review .ok { margin: 0 0 4px; }
+  .alt-review .cnt { margin: 0; }
 </style>
 </head>
 <body>
@@ -1346,9 +1351,10 @@
       <details class="more-box" id="altBox">
         <summary>대체텍스트 (SNS·웹에 함께 적을 글)</summary>
         <div class="body">
-          <p style="margin:0 0 6px;color:var(--sub);font-size:13px">포스터 정보를 글로도 제공하면 화면낭독기 사용자도 알 수 있어요. 다듬어서 쓰세요.</p>
+          <p style="margin:0 0 6px;color:var(--sub);font-size:13px">포스터 정보를 글로도 제공하면 화면낭독기 사용자도 알 수 있어요. 순서는 무엇인지 → 제목 → 일시 → 장소 → 가격·예매 → 접근성 안내 → 분위기예요. [분위기] 칸을 채우고 다듬어서 쓰세요.</p>
           <textarea id="altText" rows="4"></textarea>
           <button class="btn small" id="copyAlt">복사</button>
+          <div id="altReview" class="alt-review" aria-live="polite"></div>
         </div>
       </details>
       <details class="more-box" id="passBox" hidden>
@@ -2071,6 +2077,7 @@
     renderSummary(); renderIssues(); renderMarks(); renderPurposeBox(); renderHeat();
     if (S.view !== "before") setView(S.view);
     $("altText").value = S.check.altTextDraft;
+    renderAltReview();
     if (!S.lpEdited) { $("lpText").value = LargePrint.draftText(S.doc.layers, S.check.roles, EngineRoles.speakDate); lpDirty(); }
     // 큰 글씨 안내문·대체텍스트는 접어 둬요 (필요하면 설명 창의 '대신' 버튼으로 열려요)
     $("status").textContent = "";
@@ -3208,6 +3215,17 @@
   const LP_PAGE = { w: 2480, h: 3508, margin: 200 }; // A4 300ppi, 여백 약 17mm
   const LP_FONT = '"Pretendard Variable", "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
   let lpTimer = null;
+  // 대체텍스트 확인 (참고): 빠진 정보·순서·분위기 칸·날짜 읽기·군더더기·이상한 글자
+  function renderAltReview() {
+    const box = $("altReview");
+    if (!box || !S.check || !S.doc) return;
+    const v = Engine.checkAltText($("altText").value, S.doc, S.check);
+    box.innerHTML = (v.issues.length
+      ? `<ul>${v.issues.map((i) => `<li>${esc(i.message)}</li>`).join("")}</ul>`
+      : `<p class="ok">기준에 맞게 썼어요.</p>`) + `<p class="cnt">${esc(v.lengthNote || "")}</p>`;
+  }
+  $("altText").addEventListener("input", () => renderAltReview());
+
   function lpDirty() { clearTimeout(lpTimer); lpTimer = setTimeout(renderLargePrintPreview, 250); }
   function openLargePrint() { if (S.doc && $("finish").hidden) showFinish(); $("lpBox").open = true; $("lpBox").scrollIntoView({ behavior: "smooth", block: "center" }); }
   $("lpText").addEventListener("input", () => { S.lpEdited = true; lpDirty(); });

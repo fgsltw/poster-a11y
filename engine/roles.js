@@ -165,7 +165,12 @@
       return pre + Number(m) + "월 " + Number(d) + "일";
     });
     s = s.replace(/\s*\(([월화수목금토일])\)/g, function (_, d) { return " " + DAYS[d]; });
-    s = s.replace(/(\d{1,2}):(\d{2})/g, function (_, h, mm) { return speakTime(h, mm); });
+    // 앞에 '저녁'·'오후' 같은 때가 이미 쓰여 있으면 그 말을 살려요 (저녁 7:30 → 저녁 7시 30분, '저녁 오전'이 되지 않게)
+    s = s.replace(/(?:(새벽|아침|오전|낮|오후|저녁|밤)\s*)?(\d{1,2}):(\d{2})/g, function (_, part, h, mm) {
+      if (!part) return speakTime(h, mm);
+      var n = Number(h), m = Number(mm), h12 = n > 12 ? n - 12 : n === 0 ? 12 : n;
+      return part + " " + h12 + "시" + (m ? " " + m + "분" : "");
+    });
     return s.replace(/\s+/g, " ").replace(/ (부터|까지)/g, "$1").trim();
   }
 
@@ -240,6 +245,28 @@
   }
 
   // 대체텍스트 초안 (SNS·웹용). 디자이너·기획자가 다듬어서 쓰는 '초안'이에요.
+  // 포스터의 이름표 빼기: "장소 · 한강 노들섬" → "한강 노들섬", "일시: 11.8" → "11.8" (대체텍스트에서는 순서로 알 수 있어요)
+  function unlabel(t) {
+    return String(t || "").replace(/^\s*(장소|일시|날짜|시간|기간|때|곳|venue|location|where|when|date|time|会場|場所|日時|地点|地點|时间|時間)\s*[:：·•|\-–—]\s*/i, "");
+  }
+
+  // 무엇인지 (공연·전시·축제·강연·상영): 포스터 글자에 나온 낱말로 골라요. A = policies.altText
+  function posterKind(layers, A) {
+    var all = layers.filter(function (l) { return l.visible !== false && l.text; }).map(function (l) { return l.text; }).join(" ").toLowerCase();
+    var best = null;
+    (A.kinds || []).forEach(function (k) {
+      var n = 0;
+      k.words.forEach(function (w) {
+        var re = /^[a-z ]+$/i.test(w) ? new RegExp("\\b" + w.replace(/ /g, "\\s+") + "\\b", "gi") : new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g");
+        n += (all.match(re) || []).length;
+      });
+      if (n > 0 && (!best || n > best.n)) best = { label: k.label, n: n };
+    });
+    return best ? best.label : A.defaultKind;
+  }
+
+  // 대체텍스트 초안 (SNS·웹용). 디자이너·기획자가 다듬어서 쓰는 '초안'이에요.
+  //   opts.altText (policies.altText) 가 있으면 그 순서·종류·분위기 칸으로 (11/30 팀 기본안), 없으면 예전 모양
   function altTextDraft(layers, roles, opts) {
     opts = opts || {};
     function pick(role) {
@@ -247,17 +274,94 @@
         return opts.speech ? speakable(l.text, opts.speech).text : l.text; // 화면 낭독기가 읽기 좋은 글로
       }).filter(Boolean);
     }
-    var parts = [opts.kind || "공연 포스터"];
+    var A = opts.altText;
     var title = pick("title")[0];
-    if (title) parts.push(clean(title));
-    var when = pick("date").map(speakDate);
-    var where = pick("place").map(clean);
-    var line = [when.join(", "), where.join(", ")].filter(Boolean).join(", ");
-    if (line) parts.push(line);
-    pick("price").forEach(function (t) { parts.push(clean(t)); });
-    pick("access").forEach(function (t) { parts.push(clean(t)); });
-    return parts.join(". ").replace(/\.\./g, ".") + ".";
+    var part = {
+      kind: A ? A.kindFormat.replace("{kind}", posterKind(layers, A)) : opts.kind || "공연 포스터",
+      title: title ? clean(title) : "",
+      date: pick("date").map(function (t) { return speakDate(clean(A ? unlabel(t) : t)); }).join(", "),
+      place: pick("place").map(function (t) { return clean(A ? unlabel(t) : t); }).join(", "),
+      price: pick("price").map(clean).join(". "),
+      access: pick("access").map(clean).join(". "),
+      mood: A ? A.moodPlaceholder : ""
+    };
+    var order = A ? A.order : ["kind", "title", "date", "place", "price", "access"];
+    if (!A) { part.date = [part.date, part.place].filter(Boolean).join(", "); part.place = ""; }
+    return order.map(function (k) { return part[k]; }).filter(Boolean).join(". ").replace(/\.\./g, ".").replace(/\]\.$/, "]") + (A ? "" : ".");
   }
 
-  return { RULES: RULES, LABELS: LABELS, matchRoles: matchRoles, classify: classify, speakDate: speakDate, speakable: speakable, altTextDraft: altTextDraft };
+  // 대체텍스트 확인 (11/30). text: 디자이너가 다듬은 글, layers·roles: 포스터, A: policies.altText, S: policies.speech
+  //   돌려주는 값: { count, issues: [{ key, message }] }  — 모두 '참고'예요 (합격·불합격 없음)
+  function checkAltText(text, layers, roles, A, S) {
+    text = String(text || "");
+    var issues = [];
+    var fmt = function (t, v) { return t.replace(/\{(\w+)\}/g, function (_, k) { return v[k] != null ? v[k] : ""; }); };
+    var norm = function (t) { return String(t || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ""); };
+    var lower = text.toLowerCase();
+    // roles 는 { id: { role } } (classify) 또는 { id: "date" } (checkDocument 결과) 둘 다 받아요
+    var roleOf = function (id) { var r = roles[id]; return r && (typeof r === "string" ? r : r.role); };
+    function layersOf(role) {
+      return layers.filter(function (l) { return roleOf(l.id) === role && l.visible !== false && l.text; });
+    }
+    // 정보마다 대체텍스트 안 위치 (-1 = 없음)
+    function find(role) {
+      var ls = layersOf(role);
+      if (!ls.length) return null; // 포스터에 없으면 확인하지 않아요
+      var at = -1;
+      ls.forEach(function (l) {
+        var plain = clean(S ? speakable(l.text, S).text : l.text);
+        var spoken = role === "date" ? speakDate(plain) : plain;
+        [plain, spoken].forEach(function (c) {
+          var i = lower.indexOf(c.toLowerCase());
+          if (i < 0 && norm(c) && norm(text).indexOf(norm(c)) >= 0) i = lower.indexOf(c.toLowerCase().split(/\s+/)[0]);
+          if (i >= 0 && (at < 0 || i < at)) at = i;
+        });
+      });
+      if (at < 0 && (role === "date" || role === "place")) {
+        var m = RULES[role].exec(text);
+        if (m) at = m.index;
+      }
+      var ex = clean(unlabel(S ? speakable(ls[0].text, S).text : ls[0].text));
+      return { at: at, example: role === "date" ? speakDate(ex) : ex };
+    }
+    var found = {};
+    (A.required || []).forEach(function (role) {
+      var f = find(role);
+      if (!f) return;
+      found[role] = f;
+      if (f.at < 0) issues.push({ key: "missing", role: role, message: fmt(A.messages.missing, { what: A.labels[role], example: f.example }) });
+    });
+    var present = (A.required || []).filter(function (r) { return found[r] && found[r].at >= 0; });
+    var now = present.slice().sort(function (a, b) { return found[a].at - found[b].at; });
+    if (now.join() !== present.join()) {
+      issues.push({ key: "order", message: fmt(A.messages.order, { order: present.map(function (r) { return A.labels[r]; }).join(" → "), now: now.map(function (r) { return A.labels[r]; }).join(" → ") }) });
+    }
+    if (A.moodPlaceholder && text.indexOf(A.moodPlaceholder) >= 0) issues.push({ key: "mood", message: A.messages.mood });
+    (A.redundant || []).some(function (w) {
+      if (lower.indexOf(w.toLowerCase()) < 0) return false;
+      issues.push({ key: "redundant", message: fmt(A.messages.redundant, { word: w.replace(/:$/, "") }) });
+      return true;
+    });
+    var plainText = A.moodPlaceholder ? text.split(A.moodPlaceholder).join("") : text;
+    // 문장마다 말로 읽은 모양과 비교해서, 달라지는 첫 문장만 알려요
+    var sentences = plainText.split(/(?:[.!?。]\s+|\n+)/).map(function (x) { return x.trim(); }).filter(Boolean);
+    for (var si = 0; si < sentences.length; si++) {
+      var said = speakDate(sentences[si]).replace(/\s+/g, " ").trim();
+      if (said !== sentences[si].replace(/\s+/g, " ").trim()) {
+        issues.push({ key: "unspoken", message: fmt(A.messages.unspoken, { suggest: said }) });
+        break;
+      }
+    }
+    if (S) {
+      var sp = speakable(plainText, S);
+      if (sp.issues.length) {
+        var what = sp.issues.map(function (i) { return i.chars.slice(0, 3).join(" "); }).join(" ");
+        issues.push({ key: "odd", message: fmt(A.messages.odd, { what: what, readAs: sp.text.length > 80 ? sp.text.slice(0, 80) + "…" : sp.text }) });
+      }
+    }
+    var count = Array.from ? Array.from(plainText.replace(/\s+/g, " ").trim()).length : plainText.length;
+    return { count: count, lengthNote: fmt(A.messages.length, { count: count }), issues: issues };
+  }
+
+  return { RULES: RULES, LABELS: LABELS, matchRoles: matchRoles, classify: classify, speakDate: speakDate, speakable: speakable, altTextDraft: altTextDraft, posterKind: posterKind, checkAltText: checkAltText };
 });
