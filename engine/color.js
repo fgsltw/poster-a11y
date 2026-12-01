@@ -42,6 +42,81 @@
     return [fg[0] * alpha + bg[0] * (1 - alpha), fg[1] * alpha + bg[1] * (1 - alpha), fg[2] * alpha + bg[2] * (1 - alpha)];
   }
 
+  // ---------------------------------------------------------------- 혼합 모드 (포토샵 레이어 '표준' 말고 곱하기·스크린 등)
+  //   top: 글자(위) 색, bottom: 아래 배경 색 (0~255 [r,g,b]). 돌려주는 값: 섞인 색 [r,g,b], 계산식이 없는 모드면 null
+  //   식: W3C Compositing and Blending Level 1 (multiply·screen·overlay·darken·lighten·color-dodge·color-burn·
+  //       hard-light·soft-light·difference·exclusion·hue·saturation·color·luminosity) + 포토샵 전용 모드의 알려진 식
+  //       (linear burn·linear dodge·subtract·divide·vivid·linear·pin light·hard mix·darker·lighter color)
+  var SEPARABLE = {
+    "normal": function (b, s) { return s; },
+    "pass through": function (b, s) { return s; },
+    "dissolve": function (b, s) { return s; },
+    "multiply": function (b, s) { return b * s; },
+    "screen": function (b, s) { return b + s - b * s; },
+    "overlay": function (b, s) { return hardLight(s, b); },
+    "darken": Math.min,
+    "lighten": Math.max,
+    "color dodge": colorDodge,
+    "color burn": colorBurn,
+    "hard light": hardLight,
+    "soft light": function (b, s) {
+      if (s <= 0.5) return b - (1 - 2 * s) * b * (1 - b);
+      var d = b <= 0.25 ? ((16 * b - 12) * b + 4) * b : Math.sqrt(b);
+      return b + (2 * s - 1) * (d - b);
+    },
+    "difference": function (b, s) { return Math.abs(b - s); },
+    "exclusion": function (b, s) { return b + s - 2 * b * s; },
+    "linear burn": function (b, s) { return Math.max(0, b + s - 1); },
+    "linear dodge": function (b, s) { return Math.min(1, b + s); },
+    "subtract": function (b, s) { return Math.max(0, b - s); },
+    "subtraction": function (b, s) { return Math.max(0, b - s); },
+    "divide": function (b, s) { return s === 0 ? 1 : Math.min(1, b / s); },
+    "vivid light": function (b, s) { return s <= 0.5 ? colorBurn(b, 2 * s) : colorDodge(b, 2 * (s - 0.5)); },
+    "linear light": function (b, s) { return Math.min(1, Math.max(0, b + 2 * s - 1)); },
+    "pin light": function (b, s) { return s <= 0.5 ? Math.min(b, 2 * s) : Math.max(b, 2 * s - 1); },
+    "hard mix": function (b, s) { return b + s >= 1 ? 1 : 0; }
+  };
+  function colorDodge(b, s) { return b === 0 ? 0 : s >= 1 ? 1 : Math.min(1, b / (1 - s)); }
+  function colorBurn(b, s) { return b >= 1 ? 1 : s <= 0 ? 0 : 1 - Math.min(1, (1 - b) / s); }
+  function hardLight(b, s) { return s <= 0.5 ? b * 2 * s : b + (2 * s - 1) - b * (2 * s - 1); }
+  // 색상·채도·색·광도 (W3C 비분리 모드)
+  function lum(c) { return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]; }
+  function clipColor(c) {
+    var l = lum(c), n = Math.min(c[0], c[1], c[2]), x = Math.max(c[0], c[1], c[2]);
+    return c.map(function (v) {
+      if (n < 0) v = l + ((v - l) * l) / (l - n);
+      if (x > 1) v = l + ((v - l) * (1 - l)) / (x - l);
+      return v;
+    });
+  }
+  function setLum(c, l) { var d = l - lum(c); return clipColor([c[0] + d, c[1] + d, c[2] + d]); }
+  function sat(c) { return Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]); }
+  function setSat(c, s) {
+    var mx = Math.max(c[0], c[1], c[2]), mn = Math.min(c[0], c[1], c[2]);
+    return c.map(function (v) { return mx === mn ? 0 : v === mx ? s : v === mn ? 0 : ((v - mn) * s) / (mx - mn); });
+  }
+  var NONSEPARABLE = {
+    "hue": function (b, s) { return setLum(setSat(s, sat(b)), lum(b)); },
+    "saturation": function (b, s) { return setLum(setSat(b, sat(s)), lum(b)); },
+    "color": function (b, s) { return setLum(s, lum(b)); },
+    "luminosity": function (b, s) { return setLum(b, lum(s)); },
+    "darker color": function (b, s) { return lum(s) < lum(b) ? s : b; },
+    "lighter color": function (b, s) { return lum(s) > lum(b) ? s : b; }
+  };
+  function blendModeColor(top, bottom, mode) {
+    mode = String(mode || "normal").toLowerCase();
+    var b = bottom.map(function (v) { return v / 255; }), s = top.map(function (v) { return v / 255; });
+    var out;
+    if (SEPARABLE[mode]) out = [0, 1, 2].map(function (i) { return SEPARABLE[mode](b[i], s[i]); });
+    else if (NONSEPARABLE[mode]) out = NONSEPARABLE[mode](b, s);
+    else return null;
+    return out.map(function (v) { return Math.max(0, Math.min(255, v * 255)); });
+  }
+  function blendModeSupported(mode) {
+    mode = String(mode || "normal").toLowerCase();
+    return !!(SEPARABLE[mode] || NONSEPARABLE[mode]);
+  }
+
   // PSD에 실제로 들어가는 대로 섞기: 레이어 불투명도는 0~255 단계로 저장되고, 섞인 색도 0~255 정수예요.
   //   (소수점 그대로 계산하면 '통과'라고 한 배경 띠가 다시 검사하면 4.49:1처럼 조금 모자랄 수 있어요)
   function blendStored(fg, bg, alpha) {
@@ -169,6 +244,8 @@
     contrastLum: contrastLum,
     blend: blend,
     blendStored: blendStored,
+    blendModeColor: blendModeColor,
+    blendModeSupported: blendModeSupported,
     rgbToOklch: rgbToOklch,
     oklchToRgb: oklchToRgb,
     oklchToHexRgb: oklchToHexRgb,

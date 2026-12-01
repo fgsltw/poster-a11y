@@ -480,6 +480,18 @@
       // 대비
       contrastUnreadable: "글자색이나 배경을 읽지 못해 대비를 계산하지 못했어요",
       blendModeNote: "혼합 모드({blendMode}) 때문에 실제 보이는 색이 다를 수 있어요",
+      // 혼합 모드 (11/30): 계산식이 있는 모드는 배경 픽셀마다 실제로 보이는 색을 계산해서 대비를 재요
+      blendModeUsed: "혼합 모드({label})를 반영해 실제로 보이는 색으로 쟀어요",
+      blendModeFix: "고칠 때는 혼합 모드를 '표준'으로 바꿔요. '{label}'인 채로는 색을 바꿔도 배경에 따라 결과가 달라져서예요",
+      blendModeMetric: "혼합 모드 {label} 반영",
+      blendModeLabels: {
+        "multiply": "곱하기", "screen": "스크린", "overlay": "오버레이", "darken": "어둡게 하기", "lighten": "밝게 하기",
+        "color burn": "색상 번", "linear burn": "선형 번", "darker color": "어두운 색상", "color dodge": "색상 닷지",
+        "linear dodge": "선형 닷지(추가)", "lighter color": "밝은 색상", "soft light": "소프트 라이트", "hard light": "하드 라이트",
+        "vivid light": "선명한 라이트", "linear light": "선형 라이트", "pin light": "핀 라이트", "hard mix": "하드 혼합",
+        "difference": "차이", "exclusion": "제외", "subtract": "빼기", "subtraction": "빼기", "divide": "나누기",
+        "hue": "색조", "saturation": "채도", "color": "색상", "luminosity": "광도"
+      },
       conflict: "정보 글자가 그림 위에 있어서, 그림을 가리지 않고는 기준을 넘기 어려워요. 같은 정보를 다른 곳(대체텍스트, 별도 안내문)에서도 제공해 주세요.",
       altTextNotice: "포스터 아래나 SNS 본문에 같은 정보를 글로 함께 적어 주세요.",
       // 글꼴 바꾸기 ({family} 글꼴 이름 · {weight} 굵기 · {url} 한국장애인개발원 받는 곳 · {adobeUrl} Adobe Fonts)

@@ -1606,7 +1606,11 @@
     if (!f) return "";
     switch (f.type) {
       case "size": return `${f.valuePt}pt로 키우기`;
-      case "color": return f.runs && f.runs.length ? `글자색 ${f.runs.map((r) => r.value).join(", ")}로 (해당 색만)` : `글자색 ${f.value}로 (밝기만 조절)`;
+      case "color": {
+        const mode = f.blendMode ? "혼합 모드를 '표준'으로 바꾸고 " : "";
+        if (mode && f.colorUnchanged) return "혼합 모드를 '표준'으로 (색은 그대로)";
+        return mode + (f.runs && f.runs.length ? `글자색 ${f.runs.map((r) => r.value).join(", ")}로 (해당 색만)` : `글자색 ${f.value}로 (밝기만 조절)`);
+      }
       case "backplate": return `글자 뒤에 ${f.color === "#FFFFFF" ? "흰" : "짙은"} 배경 띠 (${Math.round(f.opacity * 100)}%)`;
       case "weight": return "조금 굵게";
       case "caps": return "'모두 대문자' 끄기";

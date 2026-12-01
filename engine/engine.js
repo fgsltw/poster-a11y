@@ -201,9 +201,20 @@
     return bg.samples.map(C.hexToRgb);
   }
 
-  // 배경 샘플 하나하나와의 대비 (반투명 글자는 배경과 섞어서)
-  function contrastsFor(textRgb, bgs, alpha) {
-    return bgs.map(function (bg) { return C.contrast(alpha < 1 ? C.blend(textRgb, bg, alpha) : textRgb, bg); }).sort(function (a, b) { return a - b; });
+  // 글자 레이어의 혼합 모드 (11/30). 계산식이 있으면 그 이름, '표준'이면 null
+  function blendModeOf(l) {
+    var m = String(l.blendMode || "normal").toLowerCase();
+    if (m === "normal" || m === "pass through" || m === "dissolve") return null;
+    return C.blendModeSupported(m) ? m : null;
+  }
+  // 배경 위에 실제로 보이는 글자 색 (혼합 모드 → 불투명도 순서)
+  function seenText(textRgb, bg, alpha, mode) {
+    var top = mode ? C.blendModeColor(textRgb, bg, mode) : textRgb;
+    return alpha < 1 ? C.blend(top, bg, alpha) : top;
+  }
+  // 배경 샘플 하나하나와의 대비 (반투명 글자는 배경과 섞어서, 혼합 모드면 그 식으로)
+  function contrastsFor(textRgb, bgs, alpha, mode) {
+    return bgs.map(function (bg) { return C.contrast(seenText(textRgb, bg, alpha, mode), bg); }).sort(function (a, b) { return a - b; });
   }
 
   function percentile(sorted, p) {
@@ -217,13 +228,13 @@
   var COMPLEXITY_LABELS = { simple: "단순한 배경", moderate: "약간 복잡한 배경", busy: "복잡한 그림 배경" };
 
   // 배경 띠: 흰색·짙은색 중 나은 쪽, 정책이 허락하는 불투명도에서 (모든 글자색이) 기준을 넘는지
-  function tryBackplate(textRgbs, bgs, alpha, target, maxOpacity, P) {
+  function tryBackplate(textRgbs, bgs, alpha, target, maxOpacity, P, mode) {
     var best = null;
     P.contrast.backplate.colors.forEach(function (hex) {
       var plate = C.hexToRgb(hex);
       // 띠를 깐 뒤 글자 밑 색: PSD에 실제로 들어가는 정수 색으로 계산해요 (#46과 같은 반올림 문제)
       var under = bgs.map(function (bg) { return C.blendStored(plate, bg, maxOpacity); });
-      var worst = Math.min.apply(null, textRgbs.map(function (t) { return percentile(contrastsFor(t, under, alpha), P.contrast.worstPercentile); }));
+      var worst = Math.min.apply(null, textRgbs.map(function (t) { return percentile(contrastsFor(t, under, alpha, mode), P.contrast.worstPercentile); }));
       if (!best || worst > best.contrast) best = { color: hex, opacity: maxOpacity, contrast: worst };
     });
     best.passes = best.contrast >= target;
@@ -277,7 +288,8 @@
   function effectRoutes(l, fill, bgs, alpha, P, sim, st, gl, approx) {
     var fx = l.effects, see = sim || function (c) { return c; }, out = { outline: null, glow: null };
     var sorted = function (a) { return a.sort(function (x, y) { return x - y; }); };
-    var over = function (bg) { return see(alpha < 1 ? C.blend(fill, bg, alpha) : fill); };
+    var mode = blendModeOf(l);
+    var over = function (bg) { return see(seenText(fill, bg, alpha, mode)); };
     if (st && st.ok) {
       var s = fx.stroke, rgb = C.hexToRgb(s.color);
       if (approx && s.blendMode && ["normal", "screen", "multiply"].indexOf(s.blendMode) < 0) approx[s.blendMode] = true;
@@ -296,13 +308,29 @@
     }
     return out;
   }
+  // '표준' 혼합 모드로 본 외곽선·광선 경로 대비 (혼합 모드 글자를 고칠 때)
+  function effectRoutesNormal(l, hex, bgs, alpha, P) {
+    var E = P.contrast.effects;
+    if (!l.effects || !E) return 0;
+    var copy = {}; for (var k in l) copy[k] = l[k];
+    copy.blendMode = "normal";
+    var w = effectRoutes(copy, C.hexToRgb(hex), bgs, alpha, P, null, ringUsable(l.effects.stroke, l, E), ringUsable(l.effects.outerGlow, l, E));
+    return Math.max(w.outline || 0, w.glow || 0);
+  }
+
   // 색각이상 눈으로 본 대비도 효과를 반영해요 (checkCvdContrast)
-  function cvdWorstWithEffects(l, hex, bgs, simBgs, alpha, P, t) {
+  //   mode: 글자 혼합 모드 (고칠 색을 찾을 때는 '표준'으로 바꾼다고 보고 null)
+  function cvdWorstWithEffects(l, hex, bgs, simBgs, alpha, P, t, mode) {
     var sim = function (c) { return C.simulateCvd(c, t); };
-    var base = percentile(contrastsFor(sim(C.hexToRgb(hex)), simBgs, alpha), P.contrast.worstPercentile);
+    var text = C.hexToRgb(hex);
+    var base = mode
+      ? percentile(bgs.map(function (bg) { return C.contrast(sim(seenText(text, bg, alpha, mode)), sim(bg)); }).sort(function (a, b) { return a - b; }), P.contrast.worstPercentile)
+      : percentile(contrastsFor(sim(text), simBgs, alpha), P.contrast.worstPercentile);
     var E = P.contrast.effects;
     if (!l.effects || !E) return base;
-    var w = effectRoutes(l, C.hexToRgb(hex), bgs, alpha, P, sim, ringUsable(l.effects.stroke, l, E), ringUsable(l.effects.outerGlow, l, E));
+    var L2 = l;
+    if (!mode && blendModeOf(l)) { L2 = {}; for (var k in l) L2[k] = l[k]; L2.blendMode = "normal"; }
+    var w = effectRoutes(L2, C.hexToRgb(hex), bgs, alpha, P, sim, ringUsable(l.effects.stroke, l, E), ringUsable(l.effects.outerGlow, l, E));
     return Math.max(base, w.outline || 0, w.glow || 0);
   }
 
@@ -340,8 +368,9 @@
       return { check: "contrast", status: "warn", metric: P.messages.contrastUnreadable, detail: {}, fix: null };
     }
     var alpha = l.opacity == null ? 1 : l.opacity;
+    var mode = blendModeOf(l); // 곱하기·스크린 등: 실제로 보이는 색으로 재요
     var runs = hexes.map(function (hex) {
-      var cs = contrastsFor(C.hexToRgb(hex), bgs, alpha);
+      var cs = contrastsFor(C.hexToRgb(hex), bgs, alpha, mode);
       return { color: hex, worst: percentile(cs, P.contrast.worstPercentile), min: cs[0] };
     });
     var fxInfo = applyEffectsToContrast(l, runs, bgs, alpha, P);
@@ -367,7 +396,8 @@
       metric: "대비 " + round(worst, 1) + ":1 · 기준 " + target + ":1" + (large ? " (큰 글자)" : "") + (lowVisionContrast ? " (저시력 기준)" : "") + " · " + COMPLEXITY_LABELS[complexity] +
         (multi ? " · 글자색 " + runs.length + "가지 중 가장 낮은 색 " + worstRun.color : "") +
         (fxInfo && fxInfo.fill ? " · " + P.contrast.effects.labels[fxInfo.fill] : "") +
-        (fxInfo && fxInfo.basis ? " · " + P.contrast.effects.labels[fxInfo.basis] : ""),
+        (fxInfo && fxInfo.basis ? " · " + P.contrast.effects.labels[fxInfo.basis] : "") +
+        (mode ? " · " + fmt(P.messages.blendModeMetric, { label: P.messages.blendModeLabels[mode] || mode }) : ""),
       detail: {
         worst: round(worst, 2), min: round(worstRun.min, 2), target: target, large: large, complexity: complexity, dimLighting: dim,
         shownPt: round(shownPt, 1), sizeBasis: env.sizeBasis,
@@ -377,7 +407,9 @@
       alternative: null
     };
     var notes = [];
-    if (l.blendMode && l.blendMode !== "normal") notes.push(fmt(P.messages.blendModeNote, { blendMode: l.blendMode }));
+    var modeLabel = mode ? P.messages.blendModeLabels[mode] || mode : null;
+    if (mode) { notes.push(fmt(P.messages.blendModeUsed, { label: modeLabel })); res.detail.blendMode = mode; }
+    else if (l.blendMode && ["normal", "pass through", "dissolve"].indexOf(String(l.blendMode).toLowerCase()) < 0) notes.push(fmt(P.messages.blendModeNote, { blendMode: l.blendMode }));
     if (fxInfo) {
       res.detail.effects = { fill: fxInfo.fill, outline: fxInfo.outline, glow: fxInfo.glow, shadow: fxInfo.shadow, basis: fxInfo.basis };
       notes = notes.concat(fxInfo.notes);
@@ -397,7 +429,18 @@
     // 그레이디언트 덮기는 색 하나로 바꿀 수 없어서 색 바꾸기를 건너뛰고 배경 띠로 가요
     var gradientFill = !!(l.effects && l.effects.gradientColors);
     if (gradientFill) { allPass = false; res.detail.note = [res.detail.note, P.contrast.effects.notes.gradientFix].filter(Boolean).join(" · "); }
-    runs.forEach(function (r) {
+    // 혼합 모드 글자는 '표준'으로 바꾼다고 보고 색을 찾아요 (그 모드인 채로는 배경마다 결과가 달라서)
+    var fixRuns = runs;
+    if (mode) {
+      fixRuns = hexes.map(function (hex) {
+        var r = { color: hex, worst: percentile(contrastsFor(C.hexToRgb(hex), bgs, alpha), P.contrast.worstPercentile) };
+        var w = effectRoutesNormal(l, hex, bgs, alpha, P);
+        if (w > r.worst) r.worst = w;
+        return r;
+      });
+      res.detail.note = [res.detail.note, fmt(P.messages.blendModeFix, { label: modeLabel })].filter(Boolean).join(" · ");
+    }
+    fixRuns.forEach(function (r) {
       if (r.worst >= target) { after = Math.min(after, r.worst); return; }
       if (gradientFill) return;
       var opts = { maxShift: pol.fix.maxLightnessShift, alpha: alpha, bgRgbs: alpha < 1 ? bgs : null };
@@ -409,10 +452,16 @@
       after = Math.min(after, c.contrast);
       changes.push({ from: r.color, value: c.hex });
     });
+    // 혼합 모드만 '표준'으로 바꿔도 되면 색은 그대로 (색 바꾸기 0개)
+    if (mode && !changes.length && allPass && !gradientFill) changes = hexes.map(function (h) { return { from: h, value: h }; });
     function colorFix(strategy, passes) {
       if (!changes.length) return null;
       var f = { type: "color", value: changes[0].value, strategy: strategy, passes: passes, contrastBefore: round(worst, 2), contrastAfter: round(after, 2) };
       if (multi) f.runs = changes; // 이 색들만 바꿔요
+      if (mode) {
+        f.blendMode = "normal"; // 혼합 모드도 '표준'으로
+        if (changes.every(function (c) { return c.from.toUpperCase() === c.value.toUpperCase(); })) f.colorUnchanged = true;
+      }
       return f;
     }
     if (changes.length && allPass) {
@@ -425,8 +474,8 @@
     var plateBlockedByArt = docPurpose === "mixed" && overArt && !P.purposes.mixed.allowBackplateOverArt;
     var plateAllowed = pol.fix.allowBackplate && !plateBlockedByArt;
     if (plateAllowed) {
-      var plate = tryBackplate(hexes.map(C.hexToRgb), bgs, alpha, fixTarget, pol.fix.backplateMaxOpacity, P);
-      if (!plate.passes && fixTarget > target) plate = tryBackplate(hexes.map(C.hexToRgb), bgs, alpha, target, pol.fix.backplateMaxOpacity, P);
+      var plate = tryBackplate(hexes.map(C.hexToRgb), bgs, alpha, fixTarget, pol.fix.backplateMaxOpacity, P, mode);
+      if (!plate.passes && fixTarget > target) plate = tryBackplate(hexes.map(C.hexToRgb), bgs, alpha, target, pol.fix.backplateMaxOpacity, P, mode);
       if (plate.passes) {
         res.fix = { type: "backplate", color: plate.color, opacity: plate.opacity, paddingMm: P.contrast.backplate.paddingMm, strategy: pol.fix.strategy, passes: true, contrastBefore: round(worst, 2), contrastAfter: round(plate.contrast, 2) };
         return res;
@@ -571,7 +620,7 @@
       var simBgs = bgs.map(function (bg) { return C.simulateCvd(bg, t); });
       var worst = Infinity;
       hexes.forEach(function (h) {
-        worst = Math.min(worst, cvdWorstWithEffects(l, h, bgs, simBgs, alpha, P, t));
+        worst = Math.min(worst, cvdWorstWithEffects(l, h, bgs, simBgs, alpha, P, t, blendModeOf(l)));
       });
       if (worst < target) drops.push({ type: t, worst: round(worst, 2) });
     });
@@ -616,6 +665,7 @@
     }
     if (!best) return null;
     var f = { type: "color", value: best.changes[0].value, strategy: "cvd", passes: best.passes, contrastAfter: round(best.worst, 2) };
+    if (blendModeOf(l)) f.blendMode = "normal"; // 혼합 모드 글자는 '표준'으로 바꾼다고 보고 찾았어요
     if (hexes.length > 1) f.runs = best.changes;
     return f;
   }
@@ -1426,7 +1476,7 @@
       if (seen[key]) return;
       seen[key] = true;
       var f = { layerId: r.layerId, type: r.fix.type, reason: r.metric };
-      if (r.fix.type === "color") { f.value = r.fix.value; if (r.fix.runs) f.runs = r.fix.runs; }
+      if (r.fix.type === "color") { f.value = r.fix.value; if (r.fix.runs) f.runs = r.fix.runs; if (r.fix.blendMode) f.blendMode = r.fix.blendMode; }
       if (r.fix.type === "size") f.valuePt = r.fix.valuePt;
       if (r.fix.type === "backplate") { f.color = r.fix.color; f.opacity = r.fix.opacity; f.paddingMm = r.fix.paddingMm; }
       if (r.fix.type === "weight") f.fauxBold = true;

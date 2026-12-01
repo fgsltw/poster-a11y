@@ -29,6 +29,7 @@
 {
   "fixes": [
     { "layerId": 6, "type": "color", "value": "#524D42" },
+    { "layerId": 3, "type": "color", "value": "#333333", "blendMode": "normal" },
     { "layerId": 11, "type": "size", "valuePt": 11 },
     { "layerId": 5, "type": "backplate", "color": "#1B1A2E", "opacity": 0.85, "paddingMm": 2 }
   ]
@@ -64,6 +65,12 @@ const fixes = results.filter(r => r.fix && r.fix.passes !== false).map(r => ({ l
 | `skipped` | 못 한 수정과 이유 (레이어 없음, 텍스트 레이어 아님, 형식 오류) |
 | `warnings` | 미리보기가 부정확할 수 있는 이유 (혼합 모드, 레이어 효과, 조정 레이어, 클리핑), 그리고 **키운 글자가 포스터 밖으로 나가거나 다른 글자와 겹치는지** |
 | `previewMatchesOriginal` | 원본을 다시 합성했을 때 저장된 이미지와 같았는지. `false`면 미리보기는 참고용 |
+
+## 혼합 모드 글자 (11/30)
+
+- `color` 수정에 `"blendMode": "normal"`이 있으면, 글자 레이어의 혼합 모드(곱하기·스크린 등)를 **'표준'으로 바꾼 뒤** 색을 바꿔요. 결과 설명은 "혼합 모드 곱하기 → 표준, 글자색 → #FFFFFF"예요.
+- 색이 그대로인 수정(`value`가 지금 색과 같음)이면 혼합 모드만 바뀌어요.
+- 미리보기 다시 합성은 원래부터 혼합 모드를 그리지 않아요 (경고 표시). '표준'으로 바꾼 레이어는 미리보기와 같아요.
 
 ## 레이어 효과가 있는 글자 (v0.6)
 
