@@ -317,7 +317,8 @@
 
   // 대체텍스트 초안 (SNS·웹용). 디자이너·기획자가 다듬어서 쓰는 '초안'이에요.
   //   opts.altText (policies.altText) 가 있으면 그 순서·종류·분위기 칸으로 (11/30 팀 기본안), 없으면 예전 모양
-  function altTextDraft(layers, roles, opts) {
+  // 대체텍스트 재료: 무엇인지·제목·일시·장소·가격·접근성 (화면의 '줄글' 만들기도 이걸 써요)
+  function altTextParts(layers, roles, opts) {
     opts = opts || {};
     function pick(role) {
       return layers.filter(function (l) { return roles[l.id] && roles[l.id].role === role && l.visible !== false; }).map(function (l) {
@@ -336,6 +337,12 @@
       access: pick("access").map(clean).join(". "),
       mood: A ? opts.mood || A.moodPlaceholder : ""
     };
+    return part;
+  }
+  function altTextDraft(layers, roles, opts) {
+    opts = opts || {};
+    var A = opts.altText;
+    var part = altTextParts(layers, roles, opts);
     var order = A ? A.order : ["kind", "title", "date", "place", "price", "access"];
     if (!A) { part.date = [part.date, part.place].filter(Boolean).join(", "); part.place = ""; }
     return order.map(function (k) { return part[k]; }).filter(Boolean).join(". ").replace(/\.\./g, ".").replace(/\]\.$/, "]") + (A ? "" : ".");
@@ -417,5 +424,5 @@
     return { count: count, lengthNote: fmt(A.messages.length, { count: count }), issues: issues };
   }
 
-  return { RULES: RULES, LABELS: LABELS, matchRoles: matchRoles, classify: classify, speakDate: speakDate, labelRoleOf: labelRoleOf, speakable: speakable, altTextDraft: altTextDraft, posterKind: posterKind, checkAltText: checkAltText };
+  return { RULES: RULES, LABELS: LABELS, matchRoles: matchRoles, classify: classify, speakDate: speakDate, labelRoleOf: labelRoleOf, speakable: speakable, altTextDraft: altTextDraft, altTextParts: altTextParts, posterKind: posterKind, checkAltText: checkAltText };
 });
