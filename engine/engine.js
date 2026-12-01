@@ -1579,6 +1579,8 @@
     maxScaleInside: maxScaleInside,
     checkDocument: checkDocument,
     checkAltText: checkAltText,
+    // 색 이름 (대체텍스트 분위기 초안과 같은 이름표). 화면의 그림 분석 도우미가 써요
+    colorName: function (hex, policies) { var P = policies || DEFAULT_POLICIES; return colorName(hex, P.altText.colorNames); },
     toApplyFixes: toApplyFixes,
     suggestPurposes: suggestPurposes,
     STATUS_LABELS: STATUS_LABELS,
