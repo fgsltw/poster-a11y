@@ -44,7 +44,7 @@
     // 영어: audio description · sign language · wheelchair · captions · subtitles · braille · barrier-free · accessible · hearing loop · relaxed performance
     // 중국어·일본어: 音声ガイド·音声解説 · 手話·手语 · 車いす·轮椅 · 字幕 · 点字 · バリアフリー·无障碍 · 口述影像
     access: new RegExp(
-      "(음성해설|화면해설|수어|자막|휠체어|배리어프리|점자|쉬운\\s?글|보청)|" +
+      "(음성해설|화면해설|수어|자막|휠체어|배리어프리|점자|쉬운\\s?글|보청|문자\\s?통역|큰\\s?글씨|음성\\s?안내|안내견|보조견|장애인\\s?석|이동\\s?지원)|" +
       "(\\baudio[\\s-]?descri(bed|ption)\\b|\\bsign\\s+language\\b|\\bwheelchair|\\bcaption(s|ed|ing)?\\b|\\bsubtitle(s|d)?\\b|\\bbraille\\b|\\bbarrier[\\s-]?free\\b|\\baccessib(le|ility)\\b|\\bhearing\\s+loop\\b|\\brelaxed\\s+performance\\b|\\bBSL\\b|\\bASL\\b)|" +
       "(音声ガイド|音声解説|音声描写|手話|手语|手語|車いす|車椅子|轮椅|輪椅|字幕|点字|點字|バリアフリー|无障碍|無障礙|無障碍|口述影像|助听|補聴)",
       "i")
@@ -69,7 +69,40 @@
    *     ① 일시·장소·가격·접근성 정보가 아니고 ② 글자(숫자 말고)가 있는 것 → ③ 글자가 많은 것 → ④ 위에 있는 것
    */
   var TIE_RATIO = 0.98; // 가장 큰 글자의 98% 이상이면 '같은 크기'로 봐요
-  function classify(layers) {
+  // ---------------------------------------------------------------- 이름표 + 내용 (12/1)
+  //   "일시 | 12.3 (목) 오후 2시", "접근성 | 문자통역" 처럼 이름표만 적힌 글자 옆(같은 줄 오른쪽) 또는 바로 아래 글자는
+  //   그 정보예요. 실제 포스터에서 흔한 배치라, 내용만으로는 못 알아보는 글자(노키의 "문자통역 / 큰 글씨 안내문")도 찾아요
+  var LABEL_ROLES = [
+    { role: "date", re: /^(일시|날짜|일자|때|시간|기간|회차|when|dates?|times?|日時|日期|时间|時間)$/i },
+    { role: "place", re: /^(장소|곳|위치|오시는\s?길|venue|location|where|place|会場|会场|場所|地点|地點|場地|场地)$/i },
+    { role: "price", re: /^(가격|참가|참가비|참여|참여비|입장|입장료|관람료|요금|티켓|예매|price|prices|admission|fee|fees|tickets?|料金|票价|票價)$/i },
+    { role: "access", re: /^(접근성|편의|편의\s?시설|편의\s?서비스|접근성\s?서비스|access|accessibility|アクセシビリティ|无障碍|無障礙)$/i }
+  ];
+  function labelRoleOf(text) {
+    var t = String(text || "").trim().replace(/[\s:：·•|\-–—]+$/, "").trim();
+    if (!t) return null;
+    for (var i = 0; i < LABEL_ROLES.length; i++) if (LABEL_ROLES[i].re.test(t)) return LABEL_ROLES[i].role;
+    return null;
+  }
+  // 이름표 옆 내용 고르기 (L = policies.labelLayout): 같은 줄 오른쪽(이름표 글자 높이 × sideGap 안)
+  //   또는 바로 아래(높이 × belowGap 안, 왼쪽이 높이 × belowAlign 안이거나 가로로 겹침)
+  function labelTarget(label, layers, isLabel, L) {
+    var a = label.bounds, k = L.slackPx;
+    if (!a) return null;
+    var h = Math.max(1, a.bottom - a.top), cy = (a.top + a.bottom) / 2, best = null;
+    layers.forEach(function (l) {
+      if (l === label || isLabel(l) || !l.bounds) return;
+      var b = l.bounds, bh = Math.max(1, b.bottom - b.top), d = null;
+      var sameRow = b.top - k <= cy && b.top + Math.min(bh, h * L.firstLineH) + k >= cy; // 내용의 첫 줄이 이름표와 같은 높이
+      if (sameRow && b.left >= a.right - k && b.left - a.right <= h * L.sideGap) d = b.left - a.right;
+      else if (b.top >= a.bottom - k && b.top - a.bottom <= h * L.belowGap && (Math.abs(b.left - a.left) <= h * L.belowAlign || (b.left < a.right && b.right > a.left))) d = (b.top - a.bottom) + h; // 아래는 같은 줄보다 조금 뒤로
+      if (d != null && (!best || d < best.d)) best = { l: l, d: d };
+    });
+    return best ? best.l : null;
+  }
+
+  // L = policies.labelLayout. 없으면 이름표 짝짓기는 건너뛰어요
+  function classify(layers, L) {
     var visible = layers.filter(function (l) { return l.visible !== false && l.text && l.text.trim(); });
     var max = visible.reduce(function (m, l) { return Math.max(m, l.sizePt || 0); }, 0);
     var tied = visible.filter(function (l) { return (l.sizePt || 0) >= max * TIE_RATIO; });
@@ -91,15 +124,27 @@
       else for (var i = 0; i < ORDER.length; i++) if (m.indexOf(ORDER[i]) >= 0) { role = ORDER[i]; break; }
       out[l.id] = { role: role, matches: m };
     });
+    // 이름표 옆 글자: 내용만으로 역할을 못 찾은('그 외') 글자에만 이름표의 역할을 줘요
+    if (!L) return out;
+    var isLabel = function (l) { return !!labelRoleOf(l.text); };
+    visible.forEach(function (l) {
+      var r = labelRoleOf(l.text);
+      if (!r || l.id === titleId) return;
+      var t = labelTarget(l, visible, isLabel, L);
+      if (!t) return;
+      out[l.id].labelFor = t.id;
+      if (out[t.id] && out[t.id].role === "other") { out[t.id].role = r; out[t.id].labeledBy = l.id; }
+    });
     return out;
   }
 
   // "11.8(토) 19:30" → "11월 8일 토요일 저녁 7시 30분"
   var DAYS = { 월: "월요일", 화: "화요일", 수: "수요일", 목: "목요일", 금: "금요일", 토: "토요일", 일: "일요일" };
   var MONTH_NO = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
-  var DAY_SUFFIX = "(?:\\s*\\([월화수목금토일]\\))?";
+  // 요일: 괄호 '(토)' 또는 띄어 쓴 한 글자 '토' (12.20 토 — 12.21 일)
+  var DAY_SUFFIX = "(?:\\s*\\([월화수목금토일]\\)|\\s+[월화수목금토일](?![가-힣A-Za-z0-9]))?";
   var MD = "\\d{1,2}\\s*[./]\\s*\\d{1,2}" + DAY_SUFFIX; // 11.8(토)
-  var RANGE = "(?:\\s*[~∼〜–]\\s*|\\s+-\\s+)"; // 11.8~11.10 · 11.8 – 11.10 · 11.8 - 11.10
+  var RANGE = "(?:\\s*[~∼〜–—]\\s*|\\s+-\\s+)"; // 11.8~11.10 · 11.8 – 11.10 · 11.8 - 11.10
   var DAYS_EN = { sun: "일요일", mon: "월요일", tue: "화요일", wed: "수요일", thu: "목요일", fri: "금요일", sat: "토요일" };
   // 일본어(日月火水木金土)·중국어(一~六, 日·天) 요일
   var DAYS_CJK = { 日: "일요일", 月: "월요일", 火: "화요일", 水: "수요일", 木: "목요일", 金: "금요일", 土: "토요일",
@@ -165,6 +210,8 @@
       return pre + Number(m) + "월 " + Number(d) + "일";
     });
     s = s.replace(/\s*\(([월화수목금토일])\)/g, function (_, d) { return " " + DAYS[d]; });
+    // 띄어 쓴 한 글자 요일: "12월 20일 토" → "12월 20일 토요일" (뒤에 '부터'·'까지'가 붙어도)
+    s = s.replace(/(\d{1,2}일)\s+([월화수목금토일])(?=부터|까지|[^가-힣A-Za-z0-9]|$)/g, function (_, day, d) { return day + " " + DAYS[d]; });
     // 앞에 '저녁'·'오후' 같은 때가 이미 쓰여 있으면 그 말을 살려요 (저녁 7:30 → 저녁 7시 30분, '저녁 오전'이 되지 않게)
     s = s.replace(/(?:(새벽|아침|오전|낮|오후|저녁|밤)\s*)?(\d{1,2}):(\d{2})/g, function (_, part, h, mm) {
       if (!part) return speakTime(h, mm);
@@ -173,6 +220,9 @@
     });
     return s.replace(/\s+/g, " ").replace(/ (부터|까지)/g, "$1").trim();
   }
+
+  // 여러 줄로 쓴 항목(문자통역 / 큰 글씨 안내문)은 쉼표로 이어 읽어요 (가격·접근성 정보)
+  function listLines(t) { return String(t || "").replace(/\s*\n\s*/g, " · "); }
 
   function clean(t) {
     return String(t || "").replace(/\s*·\s*/g, ", ").replace(/\s+/g, " ").trim();
@@ -271,7 +321,8 @@
     opts = opts || {};
     function pick(role) {
       return layers.filter(function (l) { return roles[l.id] && roles[l.id].role === role && l.visible !== false; }).map(function (l) {
-        return opts.speech ? speakable(l.text, opts.speech).text : l.text; // 화면 낭독기가 읽기 좋은 글로
+        var t = role === "price" || role === "access" ? listLines(l.text) : l.text; // 줄마다 한 항목
+        return opts.speech ? speakable(t, opts.speech).text : t; // 화면 낭독기가 읽기 좋은 글로
       }).filter(Boolean);
     }
     var A = opts.altText;
@@ -366,5 +417,5 @@
     return { count: count, lengthNote: fmt(A.messages.length, { count: count }), issues: issues };
   }
 
-  return { RULES: RULES, LABELS: LABELS, matchRoles: matchRoles, classify: classify, speakDate: speakDate, speakable: speakable, altTextDraft: altTextDraft, posterKind: posterKind, checkAltText: checkAltText };
+  return { RULES: RULES, LABELS: LABELS, matchRoles: matchRoles, classify: classify, speakDate: speakDate, labelRoleOf: labelRoleOf, speakable: speakable, altTextDraft: altTextDraft, posterKind: posterKind, checkAltText: checkAltText };
 });
