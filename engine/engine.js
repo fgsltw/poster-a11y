@@ -1376,7 +1376,7 @@
     var P = policies || DEFAULT_POLICIES;
     var env = resolveEnv(envInput, P, doc);
     var layers = doc.layers.filter(function (l) { return l.visible !== false && l.text && l.text.trim(); });
-    var roles = R.classify(doc.layers);
+    var roles = R.classify(doc.layers, P.labelLayout);
     var sug = suggestPurposes(layers, roles, P);
     var docPurpose = doc.document.purpose || sug.document;
     var altText = R.altTextDraft(doc.layers, roles, { speech: P.speech, altText: P.altText, mood: moodDraft(doc, P) });
