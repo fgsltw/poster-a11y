@@ -43,6 +43,7 @@ const FILES = [
   ["web/home/before-field.jpg", "home/before-field.jpg"],
   ["web/home/after-field.jpg", "home/after-field.jpg"],
   ["web/pages.css", "pages.css"],
+  ["web/reveal.js", "reveal.js"],
   ["web/archive/noki-before.jpg", "archive/noki-before.jpg"],
   ["web/archive/noki-after.jpg", "archive/noki-after.jpg"],
   ["web/archive/record-before.jpg", "archive/record-before.jpg"],
