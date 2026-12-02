@@ -2298,7 +2298,10 @@
     S.previews.clear(); S.fixed = null; S.fixedKey = ""; S.afterCheck = null;
     // 기본으로 고르는 수정: 엔진이 '모두 적용'에 넣는 것과 같아요
     const defaults = new Set(Engine.toApplyFixes(S.check).map((f) => f.layerId + ":" + f.type));
-    S.items = S.check.results.filter((x) => x.status !== "pass");
+    // '핵심 정보를 표현 중심으로 정했어요'(keyInfoAsArt)는 고칠 게 없는 알림이라 목록·표시에 넣지 않아요 (12/2 B 요청).
+    //   같은 정보는 받기 화면의 대체텍스트 초안에 들어가고, 빠지면 대체텍스트 확인이 알려 줘요
+    const HIDDEN = new Set(["keyInfoAsArt"]);
+    S.items = S.check.results.filter((x) => x.status !== "pass" && !HIDDEN.has(x.check));
     // 하나씩 고치기: 처음엔 아무것도 넣지 않아요. 엔진이 추천하는 묶음은 '한 번에 다 고치기'로 따로 둬요
     S.chosen = new Set();
     S.autoNote = "";
