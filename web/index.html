@@ -979,6 +979,11 @@
   .alt-review li { margin: 2px 0; color: var(--text, inherit); }
   .alt-review .ok { margin: 0 0 4px; }
   .alt-review .cnt { margin: 0; }
+  /* 화면 낭독기가 실수할 수 있는 글자 (12/2: 고치기 화면에서 대체텍스트 단계로 옮김) */
+  .alt-speech { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--soft, #f4f6f8); }
+  .alt-speech .t { margin: 0 0 2px; font-weight: 700; color: var(--text, inherit); }
+  .alt-speech .lead { margin: 0 0 6px; }
+  .alt-speech small { color: var(--sub); }
   /* 파일을 끌고 들어오면 화면 전체에 '놓으면 올라가요' */
   body.dropping::after { content: "여기에 놓으면 올라가요"; position: fixed; inset: 12px; z-index: 90; display: grid; place-items: center; border: 4px dashed var(--blue); border-radius: 24px; background: rgba(232,242,255,.92); color: var(--blue); font-size: 28px; font-weight: 700; pointer-events: none; }
   .lp-why { margin: 6px 0 10px; font-size: 14px; line-height: 1.6; color: var(--ink); }
@@ -2300,7 +2305,8 @@
     const defaults = new Set(Engine.toApplyFixes(S.check).map((f) => f.layerId + ":" + f.type));
     // '핵심 정보를 표현 중심으로 정했어요'(keyInfoAsArt)는 고칠 게 없는 알림이라 목록·표시에 넣지 않아요 (12/2 B 요청).
     //   같은 정보는 받기 화면의 대체텍스트 초안에 들어가고, 빠지면 대체텍스트 확인이 알려 줘요
-    const HIDDEN = new Set(["keyInfoAsArt"]);
+    //   '화면 낭독기가 실수할 수 있는 글자'(speech)도 포스터는 그대로 두는 참고라, 대체텍스트 단계(renderAltReview)에서 보여 줘요
+    const HIDDEN = new Set(["keyInfoAsArt", "speech"]);
     S.items = S.check.results.filter((x) => x.status !== "pass" && !HIDDEN.has(x.check));
     // 하나씩 고치기: 처음엔 아무것도 넣지 않아요. 엔진이 추천하는 묶음은 '한 번에 다 고치기'로 따로 둬요
     S.chosen = new Set();
@@ -3470,7 +3476,19 @@
     const v = Engine.checkAltText($("altText").value, S.doc, S.check);
     box.innerHTML = (v.issues.length
       ? `<ul>${v.issues.map((i) => `<li>${esc(i.message)}</li>`).join("")}</ul>`
-      : `<p class="ok">기준에 맞게 썼어요.</p>`) + `<p class="cnt">${esc(v.lengthNote || "")}</p>`;
+      : `<p class="ok">기준에 맞게 썼어요.</p>`) + `<p class="cnt">${esc(v.lengthNote || "")}</p>` + speechHtml();
+  }
+  // 포스터 글자 중 화면 낭독기가 실수할 수 있는 글자 (엔진 speech 결과). 포스터 모양은 그대로, 글로 쓸 때만 바꿔요
+  function speechHtml() {
+    const sp = S.check.results.filter((x) => x.check === "speech");
+    if (!sp.length) return "";
+    return `<div class="alt-speech"><p class="t">화면 낭독기가 실수할 수 있는 글자 ${sp.length}곳</p>
+      <p class="lead">포스터 모양은 그대로 둬도 돼요. 대체텍스트·게시글 본문에는 아래처럼 써 주세요. 초안에 들어간 글은 이미 바꿔 넣었어요.</p>
+      <ul>${sp.map((x) => {
+        const l = layerOf(x.layerId), d = x.detail || {};
+        const to = d.readAs ? `“${esc(d.readAs)}”처럼` : "꾸밈 기호뿐이라 넣지 않아도 돼요";
+        return `<li>“${esc(short(l ? l.text : "", 24))}” → ${to} <small>(${esc(x.metric)})</small></li>`;
+      }).join("")}</ul></div>`;
   }
   $("altText").addEventListener("input", () => { renderAltReview(); altCount(); });
   function altCount() { const n = [...$("altText").value.trim()].length; $("altCount").textContent = n ? `${n}자` : ""; }
