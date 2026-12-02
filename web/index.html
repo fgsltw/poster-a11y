@@ -387,7 +387,18 @@
   .fixprog .pbar { flex: 1; height: 10px; background: #E8E8ED; border-radius: 5px; overflow: hidden; }
   .fixprog .pbar span { display: block; height: 100%; width: 100% !important; background: var(--pass); border-radius: 5px; transform-origin: left center; transform: scaleX(var(--p, 0)); transition: transform .3s; }
   @media (prefers-reduced-motion: reduce) { .fixprog .pbar span { transition: none; } }
-  .cond { margin-top: 10px !important; font-size: 13px !important; }
+  .cond { margin-top: 10px !important; font-size: 13px !important; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .critbtn { font-size: 13px; }
+  .crit { margin: 10px 0 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 14px; }
+  .crit fieldset { border: 0; margin: 0 0 10px; padding: 0; }
+  .crit legend { font-weight: 700; margin-bottom: 6px; padding: 0; }
+  .crit .crow { display: flex; align-items: center; gap: 6px; margin: 4px 0; cursor: pointer; }
+  .crit .copts { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 6px 24px; }
+  .crit .copts label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+  .crit fieldset:last-of-type .copts { margin-left: 0; }
+  .crit small { color: var(--sub); }
+  .crit .cnote { margin: 4px 0 10px; color: var(--sub); font-size: 13px; }
+  .crit input:disabled + * , .crit label:has(input:disabled) { opacity: .5; }
   .pinkey { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 0 0; font-size: 13px; color: var(--sub); }
   .pinkey i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; margin-right: 5px; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
   .after-box { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: var(--pass-bg); color: var(--pass); font-size: 14px; display: none; }
@@ -1382,10 +1393,13 @@
       </div>
       <p class="status" id="status" role="status"></p>
 
-      <details class="more-box" id="settingsBox">
-        <summary>부가 기능: 보는 환경·목적 바꾸기</summary>
+      <!-- 12/2: 일반 화면에서 뺐어요. 보는 사람·목적은 요약의 '목적 및 대상자 검사 기준 바꾸기'에서 바꿔요.
+           그룹마다 목적 정하기·목적을 저장한 PSD 받기(포토샵 플러그인과 이어진 기능)는 주소 끝에 ?dev 를 붙이면 보여요.
+           아래 고르기 칸들은 화면 상태를 담는 곳이라 그대로 둬요 (바꿀 글꼴은 늘 KoddiUD 온고딕) -->
+      <details class="more-box" id="settingsBox" hidden>
+        <summary>개발자용: 그룹마다 목적 정하기 · 세부 설정</summary>
         <div class="body settings">
-          <p class="note">기본은 SNS 이미지(휴대폰 화면, 35cm)예요. 바꾸면 바로 다시 검사해요.</p>
+          <p class="note">개발·시연용이에요. 바꾸면 바로 다시 검사해요.</p>
     <div class="field"><label for="viewer">누가 보나요?</label>
       <select id="viewer">
         <option value="general">일반 시력 (1.0)</option>
@@ -1834,6 +1848,8 @@
     if (go === "get") showFinish();
   }));
 
+  // 개발자용 칸(그룹마다 목적 정하기 · 목적을 저장한 PSD 받기)은 주소 끝에 ?dev 가 있을 때만 보여요
+  if (/[?&]dev(=|&|$)/.test(location.search)) $("settingsBox").hidden = false;
   const pick = (n) => document.querySelector(`input[name=${n}]:checked`).value;
   const prepViewer = () => ($("gLow").checked ? pick("viewer0") : "general");
   const prepCvd = () => $("gCvd").checked;
@@ -1853,7 +1869,7 @@
     if (m0 !== medium()) { document.querySelector(`input[name=medium][value=${m0}]`).checked = true; $("dist").value = EnginePolicies.environments[m0].distanceM; }
     syncSimAcuity(); updateSimFx();
     const usage = v("usage") || null;
-    if (usage && usage !== S.purposeInfo.document) { S.purposeInfo.document = usage; purposesChanged(); } // purposesChanged 가 다시 검사해요
+    if (usage !== curUsage) { S.purposeInfo.document = usage; purposesChanged(); } // purposesChanged 가 다시 검사해요 ('잘 모르겠어요'로 돌아가는 것도)
     else runCheck();
   }
   // 받기 버튼·상태 줄·큰 글씨·대체텍스트는 보이는 화면으로 옮겨 다녀요 (한 벌만 두고 같이 써요)
@@ -2317,14 +2333,60 @@
     $("summary").innerHTML = `${n ? `<h2 class="stat"><span class="big">${n}<small>군데</small></span><span class="lbl">잘 안 보이는 곳</span></h2>` : `<h2>고칠 곳이 없어요</h2>`}
       ${n ? `<div class="fixprog"><div class="pbar"><span id="fixBar" style="width:0%"></span></div><span id="fixCount">확인 0 / ${n} · 고침 0</span></div>
         <p class="gallnote"><span id="gallNote"></span> <button class="linkbtn" type="button" id="clearAll" hidden>넣은 수정 모두 빼기</button></p>` : `<p class="lead2">모든 검사를 통과했어요. 바로 받아도 돼요.</p>`}
-      <p class="cond">${esc(env.viewerLabel)}${env.colorVision ? " · 색각이상" : ""} · ${esc(env.mediumLabel)} 기준 <button class="linkbtn" id="openSettings">바꾸기</button></p>
+      <p class="cond">${esc(env.viewerLabel)}${env.colorVision ? " · 색각이상" : ""} · ${esc(env.mediumLabel)} 기준
+        <button class="btn small critbtn" type="button" id="openSettings" aria-expanded="false" aria-controls="critPanel">목적 및 대상자 검사 기준 바꾸기</button></p>
+      <div class="crit" id="critPanel" hidden></div>
       <div class="after-box" id="afterBox"></div>
       ${n ? `<section class="guide" id="guide" aria-labelledby="guideTitle"><div class="ghead"><span class="gcount" id="gCount"></span><ol class="gdots" id="gDots" aria-hidden="true"></ol></div>
         <div id="guideBody"></div></section>` : ""}
       ${confusableHtml()}`;
     updateAfterBox();
-    // '바꾸기'는 준비 단계로 (보는 사람·용도·쓰는 곳을 한곳에서 바꿔요)
-    $("openSettings").onclick = () => document.querySelector('#work .stepbtn[data-go="prep"]').click();
+    // 검사 기준 바꾸기: 준비 화면으로 가지 않고 그 자리에서 (12/2 B 요청)
+    $("openSettings").onclick = () => toggleCrit();
+  }
+
+  // ------------------------------------------------------------------ 목적 및 대상자 검사 기준 바꾸기 (고치기 화면 안)
+  //   지금 고른 것을 체크한 채로 보여 주고, 더하거나 빼서 [적용하기]를 누르면 다시 검사해요.
+  //   준비 화면과 같은 값을 써요: 고른 걸 준비 화면 입력에 옮기고 applyPrep() 으로 다시 검사 (두 화면이 늘 같아요)
+  function toggleCrit(open) {
+    const panel = $("critPanel"), btn = $("openSettings");
+    const on = open != null ? open : panel.hidden;
+    if (on) panel.innerHTML = critHtml();
+    panel.hidden = !on; btn.setAttribute("aria-expanded", String(on));
+    if (!on) return;
+    panel.querySelector("#critApply").onclick = applyCrit;
+    panel.querySelector("#critClose").onclick = () => { toggleCrit(false); btn.focus(); };
+    const sync = () => panel.querySelectorAll("input[name=critViewer]").forEach((r) => (r.disabled = !$("critLow").checked));
+    $("critLow").onchange = sync; sync();
+    panel.querySelector("input").focus();
+  }
+  function critHtml() {
+    const viewer = $("viewer").value, low = viewer !== "general";
+    const usage = ["info", "art"].includes(S.purposeInfo.document) ? S.purposeInfo.document : "";
+    const n = S.marks.filter(layerFixed).length; // 요약의 '고침 N'과 같은 수 (고친 곳)
+    const lv = [["low", "0.3", "저시력"], ["disability", "0.2", "시각장애"], ["severe", "0.06", "심한 시각장애"]];
+    const us = [["info", "정보 전달"], ["art", "표현 중심"], ["", "잘 모르겠어요"]];
+    return `<fieldset><legend>누가 보나요?</legend>
+        <label class="crow"><input type="checkbox" id="critLow"${low ? " checked" : ""}> <b>저시력</b></label>
+        <span class="copts">${lv.map(([v, a, t]) => `<label><input type="radio" name="critViewer" value="${v}"${(low ? viewer : "low") === v ? " checked" : ""}> ${a} <small>${t}</small></label>`).join("")}</span>
+        <label class="crow"><input type="checkbox" id="critCvd"${S.cvd !== false ? " checked" : ""}> <b>색각이상</b> <small>적·녹·청색맹 함께</small></label>
+      </fieldset>
+      <fieldset><legend>어떤 목적인가요?</legend>
+        <span class="copts">${us.map(([v, t]) => `<label><input type="radio" name="critUsage" value="${v}"${usage === v ? " checked" : ""}> ${t}</label>`).join("")}</span>
+      </fieldset>
+      <p class="cnote">적용하면 다시 검사해요.${n ? ` 넣은 수정 ${n}개는 새 기준으로 다시 골라야 해요.` : ""}</p>
+      <div class="cbtns"><button class="btn small primary" type="button" id="critApply">적용하기</button> <button class="btn small" type="button" id="critClose">닫기</button></div>`;
+  }
+  function applyCrit() {
+    const set = (n, val) => { const r = document.querySelector(`input[name=${n}][value="${val}"]`); if (r) r.checked = true; };
+    const low = $("critLow").checked;
+    $("gLow").checked = low;
+    if (low) set("viewer0", document.querySelector("input[name=critViewer]:checked").value);
+    $("gCvd").checked = $("critCvd").checked;
+    set("usage", document.querySelector("input[name=critUsage]:checked").value);
+    syncGroups(); prepSum();
+    applyPrep(); // 바뀐 게 없으면 다시 검사하지 않아요
+    toggleCrit(false);
   }
 
   // 저시력자가 헷갈리기 쉬운 글자 (참고 팁, policies.confusable): 이 포스터 글에 있는 것만, 접어서
