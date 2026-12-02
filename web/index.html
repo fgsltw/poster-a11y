@@ -2333,7 +2333,7 @@
     $("summary").innerHTML = `${n ? `<h2 class="stat"><span class="big">${n}<small>군데</small></span><span class="lbl">잘 안 보이는 곳</span></h2>` : `<h2>고칠 곳이 없어요</h2>`}
       ${n ? `<div class="fixprog"><div class="pbar"><span id="fixBar" style="width:0%"></span></div><span id="fixCount">확인 0 / ${n} · 고침 0</span></div>
         <p class="gallnote"><span id="gallNote"></span> <button class="linkbtn" type="button" id="clearAll" hidden>넣은 수정 모두 빼기</button></p>` : `<p class="lead2">모든 검사를 통과했어요. 바로 받아도 돼요.</p>`}
-      <p class="cond">${esc(env.viewerLabel)}${env.colorVision ? " · 색각이상" : ""} · ${esc(env.mediumLabel)} 기준
+      <p class="cond">${esc(env.viewerLabel)}${env.colorVision ? " · 색각이상" : ""} · ${esc(env.mediumLabel)} 기준으로 포스터 검수 중
         <button class="btn small critbtn" type="button" id="openSettings" aria-expanded="false" aria-controls="critPanel">목적 및 대상자 검사 기준 바꾸기</button></p>
       <div class="crit" id="critPanel" hidden></div>
       <div class="after-box" id="afterBox"></div>
