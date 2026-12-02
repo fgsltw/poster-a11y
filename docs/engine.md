@@ -100,7 +100,7 @@ const fixes = Engine.toApplyFixes(result);       // → A의 applyFixes(psd, fix
     - 예: `[분위기: 하늘색·흰색 배경에 흰색 글자, 밝고 시원한 색 — 확인하고 다듬은 뒤 괄호를 지워 주세요]`
     - 색을 못 읽으면(합성 이미지 없음·플러그인) 빈 칸 `moodPlaceholder`
 - **확인** `Engine.checkAltText(text, doc, check)` → `{ count, lengthNote, issues: [{ key, message }] }`. 디자이너가 고친 글도 화면에서 바로 확인해요
-  - `missing`: 포스터에 있는 제목·일시·장소(`required`)가 빠짐 / `order`: 제목 → 일시 → 장소 순서가 아님 / `mood`: 분위기 괄호(`[분위기:`)가 그대로 / `redundant`: '이미지입니다' 같은 말 / `unspoken`: 숫자로만 쓴 날짜·시간 (말로 읽은 모양 제안) / `odd`: 이상하게 읽히는 글자 (#84와 같은 규칙)
+  - `missing`: 포스터에 있는 제목·일시·장소(`required`)가 빠짐 / `order`: 제목 → 일시 → 장소 순서가 아님 / `mood`: 분위기 괄호(`[분위기:`)가 그대로 / `redundant`: '이미지입니다' 같은 말 / `unspoken`: 숫자로만 쓴 날짜·시간 (말로 읽은 모양 제안) / `odd`: 화면 낭독기가 실수할 수 있는 글자 (#84와 같은 규칙)
   - **길이는 숫자만** 보여 줘요. '125자에서 끊긴다'는 시험 결과 사실이 아니고, 짧을수록 좋다는 정도라 기준 숫자는 당사자 테스트 뒤에 정해요
 - 근거: W3C WAI Images Tutorial (글자가 든 이미지는 같은 글자, 장식은 설명 안 함, '이미지' 같은 말은 빼기, 문장부호), W3C informative images (글이 많으면 요약 + 본문), 플랫폼 제한이 있으면 중요한 정보 먼저
 
@@ -135,7 +135,7 @@ const fixes = Engine.toApplyFixes(result);       // → A의 applyFixes(psd, fix
 - **영문 전부 대문자**(6글자 이상 또는 PSD 대문자 설정)
 - 정보 글자는 주의, 예술 글자는 참고. 자동 수정은 없고 글꼴 바꾸기를 안내해요
 
-### 화면 낭독기가 이상하게 읽는 글자 (`speech`) — 항상 참고
+### 화면 낭독기가 실수할 수 있는 글자 (`speech`) — 항상 참고
 - 화면 낭독기는 글자 모양이 아니라 글자 코드를 읽어요. 그래서 아래 네 가지를 찾아요 (`roles.speakable`, 기준은 `policies.speech`)
   - **다른 문자 닮은 글자**: 영어 단어 속 키릴·그리스 글자 (`korean neш year`의 ш). PowerMapper 화면 낭독기 시험에서 98개 조합 모두 문제. 러시아어·그리스어 단어 자체는 넘겨요
   - **꾸민 영문**: 𝓗𝓮𝓵𝓵𝓸(수학 글자), Ⓐ, 🄰 → 'mathematical bold script capital h'처럼 글자 이름을 하나씩 읽어요
