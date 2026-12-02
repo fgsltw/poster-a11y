@@ -92,12 +92,6 @@
   .see-color .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
   .see-color .chip { font-size: 16px; font-weight: 700; text-align: center; padding: 9px 0; border-radius: 8px; }
   .chip.r { background: #D93025; } .chip.g { background: #1E8E3E; } .chip.r2 { background: #8F801B; } .chip.g2 { background: #837844; } /* 녹색맹 색은 엔진과 같은 모델(Machado 2009)로 계산 */
-  .see-field .mini { position: relative; width: 100%; height: 78px; background: #F4F1E8; color: var(--navy); border-radius: 8px; overflow: hidden; }
-  .see-field .mini span { position: absolute; font-size: 12px; white-space: nowrap; }
-  .see-field .p1 { left: 10px; top: 8px; font-weight: 700; font-size: 13px; } .see-field .p2 { right: 10px; top: 10px; }
-  .see-field .p3 { left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 16px; font-weight: 700; }
-  .see-field .p4 { left: 10px; bottom: 8px; } .see-field .p5 { right: 10px; bottom: 8px; }
-  .see-field .mask { inset: 0; background: radial-gradient(circle at 50% 50%, rgba(29,29,31,0) 34px, var(--navy) 37px); }
   /* 진행 순서: 흰 카드 2장 + 마지막은 남색 */
   .steps-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 64px; }
   /* 숫자로 보면 */
@@ -112,7 +106,7 @@
   .bars .v { position: absolute; left: 0; right: 0; bottom: calc(var(--h) + 8px); text-align: center; font-size: 16px; font-weight: 700; color: var(--navy); white-space: nowrap; }
   .bars .who { margin-top: 10px; font-size: 14px; font-weight: 700; color: var(--sub); line-height: 1.3; }
   .bars .who b { display: block; font-size: 22px; color: var(--navy); }
-  .stats { grid-column: 1 / -1; list-style: none; margin: 72px 0 0; padding: 48px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+  .stats { grid-column: 1 / -1; list-style: none; margin: 72px 0 0; padding: 48px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
   .stats li { display: flex; flex-direction: column; gap: 8px; }
   .stats .big { font-size: 88px; line-height: 1; font-weight: 600; letter-spacing: -0.04em; color: var(--navy); }
   .stats .big small { font-size: 32px; font-weight: 700; margin-left: 4px; color: #4A8FD9; vertical-align: super; }
@@ -128,8 +122,6 @@
   #home .see .half .lab { color: var(--navy); }
   #home .see .half.sim { background: var(--navy); color: #fff; border-top: 0; }
   #home .see .half.sim .lab { color: var(--signal); }
-  #home .see-field .mini { background: var(--paper); border: 1.5px solid rgba(29,29,31,.25); }
-  #home .see-field .half.sim .mini { border-color: transparent; }
   #home .bars .bar { background: rgba(29,29,31,.18); }
   #home .bars .bar.hl { background: var(--navy); }
   #home .stats .big small { color: var(--navy); }
@@ -301,10 +293,9 @@
   .scap { font-size: 13px; font-weight: 700; color: var(--sub); margin: 0 0 4px; text-align: center; }
   .scap span { font-weight: 400; }
   #stageAfter.heaton img { filter: grayscale(.7) brightness(.8); }
-  /* 시야 손상 겹침 (황반변성·녹내장·얼룩): 마우스 위치를 '보는 곳'으로 따라가요 */
+  /* 시야 손상 겹침 (황반변성·얼룩): 마우스 위치를 '보는 곳'으로 따라가요 */
   .simfx { position: absolute; inset: 0; pointer-events: none; display: none; --fx: 50%; --fy: 40%; --r: 80px; }
   .simfx.amd { display: block; background: radial-gradient(circle at var(--fx) var(--fy), rgba(70,70,70,.97) 0, rgba(70,70,70,.92) calc(var(--r) * .6), rgba(70,70,70,.4) calc(var(--r) * .9), transparent calc(var(--r) * 1.15)); }
-  .simfx.glaucoma { display: block; background: radial-gradient(circle at var(--fx) var(--fy), transparent 0, transparent calc(var(--r) * .85), rgba(5,5,5,.9) calc(var(--r) * 1.15), rgba(0,0,0,.97) calc(var(--r) * 1.6)); }
   .simfx.dr { display: block; }
   .simhint { margin-top: 4px; }
   .stage .busy { position: absolute; inset: 0; display: none; place-items: center; background: rgba(255,255,255,.6); font-weight: 600; }
@@ -653,7 +644,7 @@
   }
   /* 준비: 누구의 눈으로 */
   .gtip { margin: -4px 0 12px; font-size: 14px; color: var(--sub); text-align: left; }
-  .groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; text-align: left; }
+  .groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; text-align: left; }
   @media (max-width: 700px) { .groups { grid-template-columns: 1fr; } }
   .grp { border: 2px solid var(--navy); border-radius: 12px; padding: 12px 14px; background: #F2F7FF; display: flex; flex-direction: column; gap: 10px; }
   .grp.off { border-color: var(--line); background: var(--paper); }
@@ -867,7 +858,7 @@
   #home .demo .seg input:checked + span { background: #fff; color: var(--ink); font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .pair figure { margin: 0; position: relative; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
-  .pair img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: contain; background: #fff; } /* 좁은 시야 예시(A판)는 위아래가 길어서 안에 맞춰요 */
+  .pair img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: contain; background: #fff; }
   .pair .tag { position: absolute; top: 8px; padding: 3px 10px; border-radius: 980px; font-size: 13px; font-weight: 700; color: #fff; background: rgba(29,29,31,.78); }
   .pair .tag.l { left: 8px; } .pair .tag.r { left: 8px; background: var(--blue); }
   /* 고치기 화면: 지금 볼 번호 하나만 + 그 자리 밝게(주변은 살짝 어둡게) + 바로 옆 말풍선 */
@@ -908,9 +899,6 @@
   #home .see .half.sim { background: var(--sky); color: var(--ink); margin: 8px 10px 0; }
   #home .see .half.sim .lab { color: var(--blue); }
   #home .see { height: 268px; }
-  #home .see-field .mini { border: 1px solid var(--hair); }
-  #home .see-field .half.sim .mini { border-color: #C9DDF7; }
-  .see-field .mask { background: radial-gradient(circle at 50% 50%, rgba(232,242,255,0) 34px, #CBD9EE 37px); }
   /* 3단계 번호: 옅은 하늘색 원 + 파란 숫자 */
   .how .n { background: var(--sky); color: var(--blue); }
   .how::before { background: var(--blue); opacity: .15; }
@@ -946,7 +934,7 @@
   .finpair img { aspect-ratio: var(--far, 720 / 1019); object-fit: contain; background: #fff; max-height: 72vh; }
   .finpair .finbusy { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(245,245,247,.7); color: var(--ink); font-weight: 600; border-radius: 12px; }
   .finpair .finbusy[hidden] { display: none; }
-  /* 홈 '숫자로 보면' 아래 큰 숫자(7:1 · 10° · 3가지): 파랑 */
+  /* 홈 '숫자로 보면' 아래 큰 숫자(7:1 · 3가지): 파랑 */
   #home .stats .big, #home .stats .big small { color: var(--blue); }
   /* ================================================================ 사용 가이드 */
   #tour { position: fixed; inset: 0; z-index: 80; }
@@ -1078,8 +1066,8 @@
   .how { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
   .how::before { right: calc((100% - 96px) / 4 - 32px); }
   .how .kind { display: inline-block; margin: 0 0 6px; padding: 2px 10px; border-radius: 980px; background: var(--sky); color: var(--blue); font-size: 13px; font-weight: 700; }
-  .people { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  @media (max-width: 1100px) { .people { grid-template-columns: repeat(2, minmax(0, 1fr)); } .how { grid-template-columns: repeat(2, minmax(0, 1fr)); } .how::before { display: none; } }
+  .people { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 1100px) { .how { grid-template-columns: repeat(2, minmax(0, 1fr)); } .how::before { display: none; } }
   @media (max-width: 820px) { .people, .how { grid-template-columns: 1fr; } }
   .see-sr .txt { font-size: 20px; font-weight: 700; text-align: center; }
   .see-sr .txt.sm { font-size: 14px; font-weight: 600; line-height: 1.5; }
@@ -1127,7 +1115,6 @@
       <div class="eyes seg" role="radiogroup" aria-label="어떤 눈으로 볼까요">
         <label><input type="radio" name="demoEye" value="low" checked><span>저시력</span></label>
         <label><input type="radio" name="demoEye" value="cvd"><span>색각이상</span></label>
-        <label><input type="radio" name="demoEye" value="field"><span>좁은 시야</span></label>
         <label><input type="radio" name="demoEye" value="normal"><span>보통 눈</span></label>
         <label><input type="radio" name="demoEye" value="sr"><span>화면 낭독기</span></label>
       </div>
@@ -1158,7 +1145,7 @@
   </section>
 
   <section class="band eyes-sec" aria-labelledby="eyesTitle">
-    <h2 id="eyesTitle" class="rv focus">보는 사람 셋, 듣는 사람 하나<br>네 사람에게 전해요</h2>
+    <h2 id="eyesTitle" class="rv focus">보는 사람 둘, 듣는 사람 하나<br>세 사람에게 전해요</h2>
     <ul class="people">
       <li class="rv" style="--d:0.00s">
         <div class="see see-low" role="img" aria-label="예시: 보통 눈에는 ‘11월 8일 단 하루’가 또렷하지만, 시력 0.3이면 흐려서 읽기 어려워요.">
@@ -1173,13 +1160,6 @@
           <div class="half sim"><span class="lab">녹색맹으로 보면</span><div class="row"><span class="chip r2">마감</span><span class="chip g2">접수 중</span></div></div>
         </div>
         <div class="body"><span class="tag">색을 다르게 봐요</span><b>색각이상인 사람</b><p>빨강과 초록처럼 색만 다르게 강조한 정보는 구분하지 못할 수 있어요.</p></div>
-      </li>
-      <li class="rv" style="--d:0.24s">
-        <div class="see see-field" role="img" aria-label="예시: 보통 눈에는 포스터 전체가 보이지만, 시야가 10°면 가운데 ‘11월 8일’만 보이고 구석의 제목·장소·시간은 보이지 않아요.">
-          <div class="half"><span class="lab">보통 눈</span><div class="mini"><span class="p1">가을 음악회</span><span class="p2">시청 앞 광장</span><span class="p3">11월 8일</span><span class="p4">무료 입장</span><span class="p5">저녁 7시</span></div></div>
-          <div class="half sim"><span class="lab">시야 10°로 보면</span><div class="mini"><span class="p1">가을 음악회</span><span class="p2">시청 앞 광장</span><span class="p3">11월 8일</span><span class="p4">무료 입장</span><span class="p5">저녁 7시</span><span class="mask"></span></div></div>
-        </div>
-        <div class="body"><span class="tag">시야 10° 이하</span><b>시야가 좁은 사람</b><p>한 번에 보이는 범위가 좁아요. 정보가 흩어져 있으면 찾다가 놓쳐요.</p></div>
       </li>
       <li class="rv" style="--d:0.36s">
         <div class="see see-sr" role="img" aria-label="예시: 대체텍스트가 없으면 화면 낭독기는 ‘이미지’라고만 읽어요. 대체텍스트가 있으면 ‘가을 음악회, 11월 8일 저녁 7시, 시청 앞 광장’처럼 내용을 읽어 줘요.">
@@ -1200,7 +1180,6 @@
     <div class="bars rv" id="needBars" role="img" aria-label="휴대폰 화면(35cm)에서 읽기 편한 글자 높이"></div>
     <ul class="stats">
       <li class="rv" style="--d:.0s"><b class="big">7<small>:1</small></b><span>저시력자를 위한 글자·배경 대비</span><em>WCAG 1.4.6</em></li>
-      <li class="rv" style="--d:.12s"><b class="big">10<small>°</small></b><span>시각장애로 판정하는 시야</span><em>보건복지부 장애정도 판정기준</em></li>
       <li class="rv" style="--d:.24s"><b class="big">3<small>가지</small></b><span>함께 확인하는 색각이상 (적·녹·청)</span><em>Machado 외, 2009</em></li>
     </ul>
   </section>
@@ -1234,7 +1213,7 @@
       <details><summary>분위기·표현을 살린 포스터도 검사할 수 있나요?</summary>
         <p>네. 처음에 포스터 용도를 '표현 중심'으로 고르면 그림처럼 쓴 글자는 꼭 고칠 곳이 아니라 '참고'로만 알려드려요. 다만 날짜·장소 같은 꼭 필요한 정보는 대체텍스트나 큰 글씨 안내문으로 함께 전해 달라고 알려드려요.</p></details>
       <details><summary>무엇을 기준으로 검사하나요?</summary>
-        <p>글자와 배경의 대비는 웹 접근성 기준(WCAG)을 써요. 보통 4.5:1, 저시력자에게는 7:1이에요. 글자 크기는 포스터를 휴대폰 화면으로 볼 때(35cm) 눈에 보이는 크기로 재요. 포스터는 SNS로 가장 많이 보니까, 크기·거리를 따로 고르지 않아도 돼요. 색각이상은 Machado 외(2009) 모델로, 좁은 시야는 보건복지부 장애정도 판정기준(10°·5°)으로 확인해요.</p>
+        <p>글자와 배경의 대비는 웹 접근성 기준(WCAG)을 써요. 보통 4.5:1, 저시력자에게는 7:1이에요. 글자 크기는 포스터를 휴대폰 화면으로 볼 때(35cm) 눈에 보이는 크기로 재요. 포스터는 SNS로 가장 많이 보니까, 크기·거리를 따로 고르지 않아도 돼요. 색각이상은 Machado 외(2009) 모델로 확인해요.</p>
         <p>일부 기준값은 아직 정하는 중이에요. 공식 인증 도구는 아니고, 고칠 곳을 찾도록 돕는 도구예요.</p></details>
       <details><summary>어떤 파일을 올릴 수 있나요?</summary>
         <p><b>PSD</b>(포토샵), <b>PDF</b>(인디자인·일러스트레이터·피그마에서 내보낸 것), <b>AI</b>(일러스트레이터, ‘PDF 호환’으로 저장)를 올릴 수 있어요. 글자가 살아 있어야 검사할 수 있어요 — 윤곽선(아웃라인)으로 바꾸거나 이미지로 합친 글자는 읽지 못해요. PNG·JPG 같은 이미지는 글자를 읽을 수 없어서, PDF로 내보내 주세요.</p><p>PDF·AI는 검사와 고친 모습 미리보기까지 해요. 실제로 고치는 건 원래 프로그램에서 해 주세요.</p></details>
@@ -1287,13 +1266,6 @@
           <li><span class="tick" aria-hidden="true">✓</span><span class="ot"><b>녹색맹</b><small>빨강·초록이 비슷해요 (가장 흔해요)</small></span></li>
           <li><span class="tick" aria-hidden="true">✓</span><span class="ot"><b>청색맹</b><small>파랑·노랑이 비슷해요</small></span></li>
         </ul>
-      </div>
-      <div class="grp">
-        <label class="gchk"><input type="checkbox" id="gField" checked><span><b>시야가 좁은 사람</b><small>한 번에 보이는 범위가 좁아요</small></span></label>
-        <div class="olist" role="radiogroup" aria-label="시야">
-          <label class="opt"><input type="radio" name="field0" value="narrow" checked><span class="dot" aria-hidden="true"></span><span class="ot"><b>좁은 시야</b><small>10° · 국내 장애 판정 기준</small></span></label>
-          <label class="opt"><input type="radio" name="field0" value="veryNarrow"><span class="dot" aria-hidden="true"></span><span class="ot"><b>아주 좁은 시야</b><small>5° · 국내 심한 장애 기준</small></span></label>
-        </div>
       </div>
     </div>
   </fieldset>
@@ -1421,13 +1393,6 @@
         <option value="severe">심한 시각장애 (0.06)</option>
       </select>
       <button class="help" type="button" data-help="viewer" aria-label="보는 사람 설명">?</button></div>
-    <div class="field"><label for="field">시야</label>
-      <select id="field">
-        <option value="normal">보통 시야</option>
-        <option value="narrow">좁은 시야 (10°)</option>
-        <option value="veryNarrow">아주 좁은 시야 (5°)</option>
-      </select>
-      <button class="help" type="button" data-help="field" aria-label="시야 설명">?</button></div>
     <div class="field" hidden><span>어디에 쓰나요?</span>
       <div class="seg" role="radiogroup" aria-label="쓰는 곳">
         <label><input type="radio" name="medium" value="wall"><span>벽 포스터</span></label>
@@ -1655,7 +1620,6 @@
       case "weight": return "글씨가 너무 얇아요";
       case "spacing": return "줄·글자 간격이 좁아요";
       case "font": return "글꼴이 알아보기 어려워요";
-      case "field": return "핵심 정보가 흩어져 있어요";
       case "colorOnly": return "색으로만 구분한 정보가 있어요";
       case "speech": return "화면 낭독기가 이상하게 읽어요";
       case "keyInfoAsArt": return d.role ? `${josa(ROLE[d.role], "을", "를")} 표현 중심으로 정했어요` : "핵심 정보를 표현 중심으로 정했어요";
@@ -1688,7 +1652,6 @@
       case "colorOnly": return "색을 구분하기 어려운 사람은 색만 다르게 한 강조를 알아채지 못해요. 정보는 색과 함께 모양·글자로도 구분해야 해요 (WCAG 1.4.1). 적·녹·청색맹으로 보았을 때 두 색이 거의 같아지는지도 계산했어요.";
       case "cvd": return "일반 눈으로는 대비가 충분해도, 색각이상이 있으면 특정 색(예: 적색맹에게 빨강)이 어둡게 보여 배경과 구분이 안 될 수 있어요. 적·녹·청색맹으로 보았을 때의 대비를 다시 계산했어요.";
       case "speech": return "화면 낭독기는 글자 모양이 아니라 글자 코드를 읽어요. 영어 단어 속 키릴 글자(ш)나 꾸민 영문(𝓗)은 글자 이름을 하나씩 읽고, 장식 기호는 이름을 읽거나 건너뛰고, 한 글자씩 띄어 쓴 단어(S A L E)는 철자를 하나씩 읽어요 (WCAG 실패 사례 F32). 포스터 모양은 그대로 두고, 대체텍스트와 본문에는 읽기 좋은 글을 써 주세요.";
-      case "field": return "시야가 좁은 사람(녹내장 등)은 포스터를 한눈에 훑지 못하고 조금씩 옮겨 가며 봐요. 일시·장소·가격·접근성 정보가 한곳에 모여 있어야 찾기 쉬워요 (근접성의 원칙). 시야 10°·5°는 한국 시각장애 판정 기준이에요.";
     }
     return "";
   }
@@ -1718,7 +1681,6 @@
         if (runs.length <= 1) return "강조한 부분을 " + how(runs[0] || {}) + " (모양으로도 구분)";
         return `강조한 부분 ${runs.length}곳을 서로 다른 모양으로: ` + runs.map(how).join(" / ") + " (강조끼리도 구분)";
       }
-      case "infoStrip": return `흩어진 핵심 정보를 모은 '핵심 정보 띠' 넣기 (${String(f.text).split(/\n/).length}줄, ${f.sizePt}pt)`;
       case "spacing": return [f.lineHeight != null ? `줄 간격 ${f.lineHeight}배` : "", f.letterSpacingEm != null ? `자간 ${f.letterSpacingEm}em` : ""].filter(Boolean).join(", ");
     }
     return f.type;
@@ -1737,7 +1699,6 @@
     dlPng: "<h4>PNG 이미지로 받기</h4>고친 모습을 그대로 담은 이미지예요. 화질 손실이 없어서 웹이나 발표 자료에 좋아요.<div class='row'>크기를 키운 글자는 미리보기처럼 조금 흐릴 수 있어요. 깔끔한 결과는 PSD를 포토샵에서 열어 저장하세요.</div>",
     dlJpg: "<h4>JPG 이미지로 받기</h4>파일이 작아서 SNS에 바로 올리기 좋아요.<div class='row'>크기를 키운 글자는 미리보기처럼 조금 흐릴 수 있어요.</div>",
     viewer: "<h4>누가 보나요?</h4>보는 사람의 시력(좋은 눈, 안경을 쓴 시력)에 맞춰 기준을 정해요.<div class='row'><b>저시력 0.3</b>: WHO가 중등도 시각손상으로 보는 시작점(6/18)</div><div class='row'><b>시각장애 0.2</b>: 한국 장애정도판정기준 '심하지 않은 장애'</div><div class='row'><b>심한 시각장애 0.06</b>: 같은 기준의 '심한 장애'</div><div class='row'>저시력을 고르면 글자는 '겨우 보이는 크기의 2배', 정보 글자 대비는 7:1(WCAG AAA)로 봐요.</div>",
-    field: "<h4>시야</h4>시야가 좁으면 한 번에 보이는 범위가 작아요.<div class='row'><b>좁음 10°</b>: 두 눈의 시야가 각각 모든 방향에서 10도 이하 = 시각장애(심하지 않은 장애)</div><div class='row'><b>아주 좁음 5°</b>: 5도 이하 = 심한 장애</div><div class='row'>관람 거리에서 한 번에 보이는 지름 안에 핵심 정보가 모여 있는지 검사하고, 녹내장 미리보기도 이 범위로 보여줘요.</div>",
     heat: "<h4>정보 전달 지도</h4>중요한 정보가 어디에 있고 얼마나 알아보기 쉬운지 색으로 보여줘요.<div class='row'><b>빨강</b>: 중요한데 잘 안 보여요 (먼저 검토) · <b>주황</b>: 확인 · <b>초록</b>: 괜찮아요 (잘 보이거나 덜 중요한 정보)</div><div class='row'>실제 사람의 시선을 잰 것이 아니라, 글자 크기·대비·위치·정보 중요도(일시·장소가 가장 중요)를 조합한 <b>검토 우선순위</b>예요.</div><div class='row'>'고친 모습'을 고르면 고친 뒤의 지도가 보여요.</div>",
     largePrint: "<h4>큰 글씨 안내문</h4>A4 세로, 300ppi로 만들어요. 줄 간격은 글자 크기의 1.5배예요.<div class='row'>저시력자는 검은 바탕에 노랑·흰 글씨를 더 편하게 느끼는 경우가 많아요. 받는 분께 맞는 색을 고르세요.</div><div class='row'>PDF는 그림으로 된 PDF예요. 화면낭독기용으로는 대체텍스트를 함께 주세요.</div>",
     sim: "<h4>다른 눈으로 보기</h4>근거가 있는 것만 보여줘요. 저시력: 시력의 정의와 거리로 계산한 흐림. 색각이상: Machado 외(2009) 모델. 판정은 검사 결과가 해요."
@@ -1843,7 +1804,6 @@
   const DEMO = {
     low: { note: "시력 0.3인 사람이 휴대폰 화면(35cm)으로 본 모습이에요. 원본은 일시·장소·참가 글자가 작고 옅어서 흐려 보여요. 고치면 글자가 커지고 진해져서 읽혀요.", before: "원본 포스터를 시력 0.3인 사람이 휴대폰으로 본 모습. 일시·장소·참가 글자가 작고 옅어서 흐려 보여요.", after: "고친 포스터를 시력 0.3인 사람이 휴대폰으로 본 모습. 일시·장소·참가 글자가 커지고 진해져서 읽혀요." },
     cvd: { note: "적색맹인 사람이 본 모습이에요. 원본은 주황 ‘무료’가 옆의 회색 글자와 색만 달라서, 적색맹이면 비슷하게 보여요. 고치면 ‘무료’가 굵게, 밑줄로 달라 보여요.", before: "원본 포스터를 적색맹인 사람이 본 모습. 무료가 옆 글자와 비슷한 색으로 보여 눈에 띄지 않아요.", after: "고친 포스터를 적색맹인 사람이 본 모습. 무료가 굵게 밑줄로 바뀌어 눈에 띄어요." },
-    field: { note: "시야가 10°인 사람이 2m에서 볼 때 한 번에 보이는 범위예요 (흩어진 정보를 담은 다른 예시). 원본은 일시와 장소가 떨어져 있어 장소가 안 보여요. 고치면 일시·장소·가격을 모은 ‘핵심 정보 띠’가 한눈에 들어와요.", before: "예시 포스터를 시야 10°로 본 모습. 위쪽 일시를 보면 아래쪽 장소가 보이지 않아요.", after: "고친 포스터를 시야 10°로 본 모습. 일시·장소·가격을 한데 모은 핵심 정보 띠가 한 번에 보여요." },
     normal: { note: "보통 눈으로 보면 디자인은 그대로예요. 정보 글자의 크기·진하기·굵기만 바뀌었어요.", before: "원본 포스터", after: "고친 포스터. 일시·장소·참가 글자가 커지고 진해졌어요." },
     sr: { note: "화면 낭독기로 포스터를 ‘듣는’ 사람에게 들리는 말이에요. 대체텍스트가 없으면 그림이라는 것밖에 몰라요. 대체텍스트를 만들면 일시·장소·접근성과 그림의 모습까지 들려요.", before: "원본 포스터", after: "고친 포스터", tags: ["대체텍스트 없이", "대체텍스트와 함께"] }
   };
@@ -1875,10 +1835,9 @@
 
   const pick = (n) => document.querySelector(`input[name=${n}]:checked`).value;
   const prepViewer = () => ($("gLow").checked ? pick("viewer0") : "general");
-  const prepField = () => ($("gField").checked ? pick("field0") : "normal");
   const prepCvd = () => $("gCvd").checked;
   function syncGroups() {
-    [["gLow", "viewer0"], ["gField", "field0"]].forEach(([g, n]) => document.querySelectorAll(`input[name=${n}]`).forEach((r) => (r.disabled = !$(g).checked)));
+    [["gLow", "viewer0"]].forEach(([g, n]) => document.querySelectorAll(`input[name=${n}]`).forEach((r) => (r.disabled = !$(g).checked)));
     document.querySelectorAll(".grp").forEach((el) => el.classList.toggle("off", !el.querySelector(".gchk input").checked));
   }
   // 준비 화면에서 바꾼 것을 지금 파일에 반영 (다시 검사)
@@ -1887,8 +1846,8 @@
     if (!S.doc) return;
     const v = (n) => document.querySelector(`input[name=${n}]:checked`).value;
     const curUsage = ["info", "art"].includes(S.purposeInfo.document) ? S.purposeInfo.document : null;
-    if (prepViewer() === $("viewer").value && prepField() === $("field").value && prepCvd() === (S.cvd !== false) && v("medium0") === medium() && (v("usage") || null) === curUsage) return;
-    $("viewer").value = prepViewer(); $("field").value = prepField(); S.cvd = prepCvd();
+    if (prepViewer() === $("viewer").value && prepCvd() === (S.cvd !== false) && v("medium0") === medium() && (v("usage") || null) === curUsage) return;
+    $("viewer").value = prepViewer(); S.cvd = prepCvd();
     const m0 = v("medium0");
     if (m0 !== medium()) { document.querySelector(`input[name=medium][value=${m0}]`).checked = true; $("dist").value = EnginePolicies.environments[m0].distanceM; }
     syncSimAcuity(); updateSimFx();
@@ -1902,7 +1861,6 @@
     if (S.doc) {
       const set = (n, val) => { const r = document.querySelector(`input[name=${n}][value="${val}"]`); if (r) r.checked = true; };
       $("gLow").checked = $("viewer").value !== "general"; if ($("gLow").checked) set("viewer0", $("viewer").value);
-      $("gField").checked = $("field").value !== "normal"; if ($("gField").checked) set("field0", $("field").value);
       $("gCvd").checked = S.cvd !== false;
       syncGroups(); set("medium0", medium());
       set("usage", ["info", "art"].includes(S.purposeInfo.document) ? S.purposeInfo.document : "");
@@ -2056,17 +2014,16 @@
     const who = [];
     if ($("gLow").checked) who.push(VIEWER_TEXT[pick("viewer0")]);
     if ($("gCvd").checked) who.push("색각이상");
-    if ($("gField").checked) who.push(`시야 ${pick("field0") === "narrow" ? "10°" : "5°"}`);
     $("prepSum").innerHTML = (who.length ? `<b>${who.join(" · ")}</b>인 사람의 눈으로` : "<b>일반 눈</b>으로만") +
       ` <b>${mt}(${dist})</b>${mj} 본다고 보고, <b>${USAGE_TEXT[pick("usage")]}</b>으로 검사해요.`;
   }
-  document.querySelectorAll("input[name=usage], input[name=viewer0], input[name=medium0], input[name=field0], .gchk input").forEach((r) => r.addEventListener("change", () => { syncGroups(); prepSum(); }));
+  document.querySelectorAll("input[name=usage], input[name=viewer0], input[name=medium0], .gchk input").forEach((r) => r.addEventListener("change", () => { syncGroups(); prepSum(); }));
   syncGroups();
   prepSum();
 
   // ------------------------------------------------------------------ 마무리 화면
   const FIN_EYES = [
-    ["normal", "보통 눈"], ["acuity", "저시력"], ["protan", "적색맹"], ["deutan", "녹색맹"], ["tritan", "청색맹"], ["tunnel", "시야 좁음"]
+    ["normal", "보통 눈"], ["acuity", "저시력"], ["protan", "적색맹"], ["deutan", "녹색맹"], ["tritan", "청색맹"]
   ];
   let finEye = "acuity", finToken = 0;
   const finCache = new Map();
@@ -2076,7 +2033,7 @@
       normal: null,
       acuity: { acuity, distanceM: dist },
       cataract: { acuity: Math.min(acuity, 0.3), distanceM: dist, contrastLoss: 0.45, yellowing: 0.7 },
-      protan: { colorVision: "protan" }, deutan: { colorVision: "deutan" }, tritan: { colorVision: "tritan" }, tunnel: null, dark: { lighting: "dim" }
+      protan: { colorVision: "protan" }, deutan: { colorVision: "deutan" }, tritan: { colorVision: "tritan" }, dark: { lighting: "dim" }
     }[eye];
   }
   function finCaption(eye) {
@@ -2088,32 +2045,8 @@
       protan: "적색맹(빨강을 잘 못 느껴요)으로 본 모습이에요. 색각이상 연구 모델(Machado 외, 2009)로 계산했어요.",
       deutan: "녹색맹(초록을 잘 못 느껴요)으로 본 모습이에요. 가장 흔한 색각이상이에요. Machado 외(2009) 모델로 계산했어요.",
       tritan: "청색맹(파랑·노랑을 잘 못 느껴요)으로 본 모습이에요. Machado 외(2009) 모델로 계산했어요.",
-      tunnel: (() => { const f = fieldInfo(); return f ? `시야가 ${f.deg}°로 좁으면 한 번에 밝은 원만큼만 보여요 (지름 약 ${Math.round(f.viewMm / 10)}cm). 보건복지부 장애 판정 기준의 시야 각도와 보는 거리로 계산한 범위예요.` : ""; })(),
       dark: "어두운 곳에서 본 모습이에요."
     }[eye];
-  }
-  function fieldInfo() {
-    const r = S.check && S.check.results.find((x) => x.check === "field");
-    if (r && r.detail && r.detail.viewPx) return { deg: r.detail.fieldDeg, viewMm: r.detail.viewMm, viewPx: r.detail.viewPx, clusters: r.detail.clusters || [] };
-    const deg = EnginePolicies.visualField.levels.narrow.deg, dist = parseFloat($("dist").value) || 2;
-    const env = EnginePolicies.environments[medium()] || {};
-    const mmPerPx = env.screenWidthMm ? env.screenWidthMm / S.doc.document.widthPx : 25.4 / S.doc.document.ppi;
-    const viewMm = 2 * dist * 1000 * Math.tan((deg * Math.PI) / 180);
-    return { deg, viewMm, viewPx: viewMm / mmPerPx, clusters: [] };
-  }
-  // 좁은 시야: 핵심 정보 묶음(가장 큰 것) 가운데를 보고 있을 때, 원 밖은 거의 안 보여요
-  function tunnelView(img) {
-    const f = fieldInfo(), k = img.width / S.doc.document.widthPx;
-    const cl = f.clusters.slice().sort((a, b) => b.ids.length - a.ids.length)[0];
-    const cx = cl ? ((cl.box.left + cl.box.right) / 2) * k : img.width / 2, cy = cl ? ((cl.box.top + cl.box.bottom) / 2) * k : img.height / 2;
-    const r = Math.max(8, (f.viewPx / 2) * k), d = img.data;
-    for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) {
-      const t = Math.min(1, Math.max(0, (Math.hypot(x - cx, y - cy) - r) / (r * 0.25))); // 원 가장자리는 부드럽게
-      if (!t) continue;
-      const i = (y * img.width + x) * 4, keep = 1 - t * 0.92;
-      d[i] *= keep; d[i + 1] *= keep; d[i + 2] *= keep;
-    }
-    return img;
   }
   function finUrl(img) { // (toUrl 은 아래에 이미 있어서 이름을 따로 써요)
     const c = document.createElement("canvas");
@@ -2147,11 +2080,11 @@
       try {
         const fixes = chosenFixes();
         const after = fixes.length ? ensureFixed().psd.imageData : S.psd.imageData;
-        const key = finEye + "|" + $("viewer").value + "|" + $("field").value + "|" + $("dist").value + "|" + JSON.stringify(fixes);
+        const key = finEye + "|" + $("viewer").value + "|" + $("dist").value + "|" + JSON.stringify(fixes);
         let urls = finCache.get(key);
         if (!urls) {
           const o = finOptions(finEye), ppi = S.doc.document.ppi;
-          const sim = finEye === "tunnel" ? (img) => finUrl(tunnelView(Simulate.downscale(img, 900).image)) : (img) => finUrl(o ? Simulate.simulate(img, Object.assign({ ppi, maxWidth: 900 }, o)).image : Simulate.downscale(img, 900).image);
+          const sim = (img) => finUrl(o ? Simulate.simulate(img, Object.assign({ ppi, maxWidth: 900 }, o)).image : Simulate.downscale(img, 900).image);
           urls = [sim(S.psd.imageData), sim(after)];
           if (finCache.size > 12) finCache.clear();
           finCache.set(key, urls);
@@ -2179,7 +2112,7 @@
   input.onchange = () => input.files[0] && load(input.files[0]);
   $("another").onclick = () => { input.value = ""; input.click(); };
   document.querySelectorAll("[data-sample]").forEach((b) => (b.onclick = async () => {
-    // 샘플마다 어울리는 쓰는 곳 (색·시야 샘플은 벽에 붙이는 큰 현수막)
+    // 샘플마다 어울리는 쓰는 곳 (색 샘플은 벽에 붙이는 큰 현수막)
     ["medium", "usage"].forEach((k) => { const v = b.dataset[k]; const r = v && document.querySelector(`input[name=${k === "medium" ? "medium0" : "usage"}][value=${v}]`); if (r) r.checked = true; });
     prepSum();
     $("startStatus").textContent = "샘플을 불러오는 중…";
@@ -2226,7 +2159,6 @@
       S.purposeInfo = PurposeStore.readFromPsd(psd) || PurposeStore.empty();
       // 시작 화면에서 고른 용도가 있으면 그걸로 (PSD에 저장된 목적보다 우선)
       $("viewer").value = prepViewer();
-      $("field").value = prepField();
       S.cvd = prepCvd();
       const m0 = document.querySelector("input[name=medium0]:checked").value;
       document.querySelector(`input[name=medium][value=${m0}]`).checked = true;
@@ -2271,12 +2203,11 @@
   $("dist").onchange = () => { runCheck(); updateSimFx(); };
   $("dim").onchange = runCheck;
   $("viewer").onchange = () => { syncSimAcuity(); runCheck(); };
-  $("field").onchange = () => { updateSimFx(); runCheck(); };
   $("fontChoice").onchange = () => runCheck();
   // 지금 고른 보는 환경
   const envNow = () => ({
     medium: medium(), distanceM: parseFloat($("dist").value) || undefined, lighting: $("dim").checked ? "dim" : "normal",
-    viewer: $("viewer").value, field: $("field").value, colorVision: S.cvd !== false,
+    viewer: $("viewer").value, colorVision: S.cvd !== false,
     fontInstalled: replaceFontInstalled(),
     fontChoice: $("fontChoice").value, platform: platformNow()
   });
@@ -2356,7 +2287,7 @@
     // 고치는 순서: '참고'만 있는 글자는 맨 뒤, 그 안에서는 정보 전달 지도 점수(중요한데 안 보이는 순)가 높은 것부터
     const pr = new Map(((S.check && S.check.priority) || []).map((x) => [x.layerId, x.score]));
     const grp = (m) => (m.worst === "advisory" ? 1 : 0);
-    // 글자 하나가 아니라 포스터 전체에 대한 항목(시야·정보 배치·위계)은 '포스터 전체' 한 단계로 묶어요
+    // 글자 하나가 아니라 포스터 전체에 대한 항목(정보 배치·위계)은 '포스터 전체' 한 단계로 묶어요
     const docItems = S.items.filter((x) => x.layerId == null);
     if (docItems.length) {
       const worst = docItems.reduce((w, x) => (ORDER[x.status] < ORDER[w] ? x.status : w), "advisory");
@@ -2372,10 +2303,9 @@
   // '포스터 전체' 단계 제목 옆 작은 설명: 들어 있는 항목 종류대로
   function docTopics(m) {
     const t = [];
-    if (m.items.some((x) => x.check === "field")) t.push("시야");
     if (m.items.some((x) => x.check === "hierarchy")) t.push("정보 배치");
     if (m.items.some((x) => x.check === "keyInfoAsArt")) t.push("핵심 정보 목적");
-    return t.join(" · ") || "시야 · 정보 배치";
+    return t.join(" · ") || "정보 배치";
   }
   const markOf = (id) => S.marks.find((m) => m.layer.id === id);
 
@@ -2386,7 +2316,7 @@
     $("summary").innerHTML = `${n ? `<h2 class="stat"><span class="big">${n}<small>군데</small></span><span class="lbl">잘 안 보이는 곳</span></h2>` : `<h2>고칠 곳이 없어요</h2>`}
       ${n ? `<div class="fixprog"><div class="pbar"><span id="fixBar" style="width:0%"></span></div><span id="fixCount">확인 0 / ${n} · 고침 0</span></div>
         <p class="gallnote"><span id="gallNote"></span> <button class="linkbtn" type="button" id="clearAll" hidden>넣은 수정 모두 빼기</button></p>` : `<p class="lead2">모든 검사를 통과했어요. 바로 받아도 돼요.</p>`}
-      <p class="cond">${esc(env.viewerLabel)}${env.colorVision ? " · 색각이상" : ""}${env.fieldDeg ? ` · ${esc(env.fieldLabel)}` : ""} · ${esc(env.mediumLabel)} 기준 <button class="linkbtn" id="openSettings">바꾸기</button></p>
+      <p class="cond">${esc(env.viewerLabel)}${env.colorVision ? " · 색각이상" : ""} · ${esc(env.mediumLabel)} 기준 <button class="linkbtn" id="openSettings">바꾸기</button></p>
       <div class="after-box" id="afterBox"></div>
       ${n ? `<section class="guide" id="guide" aria-labelledby="guideTitle"><div class="ghead"><span class="gcount" id="gCount"></span><ol class="gdots" id="gDots" aria-hidden="true"></ol></div>
         <div id="guideBody"></div></section>` : ""}
@@ -2543,7 +2473,7 @@
     const chosen = new Set(), custom = new Map(), slots = new Set();
     let fitted = 0, skipped = 0;
     S.items.forEach((x, i) => {
-      if (!x.fix || (x.layerId == null && x.fix.type !== "infoStrip") || x.status === "advisory" || x.status === "pass") return;
+      if (!x.fix || x.layerId == null || x.status === "advisory" || x.status === "pass") return;
       const f = applyFixOf(i);
       if (!f || slots.has(slotOf(f))) return;
       if (f.type === "size" && x.fix.layoutWarning) {
@@ -2786,9 +2716,8 @@
   //   fix     : 자동 수정을 적용해서 (기준에 못 미치는 수정도 '가장 나은 수정'으로)
   //   font    : 같은 글을 읽기 쉬운 글꼴로 다시 써서 (예시)
   //   handout : 큰 글씨 안내문 첫 쪽
-  //   field   : 포스터 위에 '한 번에 보이는 범위' 원
   //   none    : 배치를 바꿔야 하는 항목 — 지금 모습 + 고치는 방법
-  // 핵심 정보 띠 미리보기 글자 (여러 줄). psd-apply 가 새 글자 레이어 그림으로 써요
+  // 미리보기 글자 그림 (여러 줄). psd-apply 가 글꼴 바꾸기·대소문자 미리보기 그림으로 써요
   // o: { cssFamilies, weight } — 글꼴 바꾸기 미리보기 (그 글꼴을 먼저 쓰고, 없으면 기본 고딕)
   function renderStripText(text, px, color, fontName, o) {
     const lines = String(text).split(/\r?\n|\r/);
@@ -2819,7 +2748,6 @@
       return f ? Object.assign({ kind: "fix", fix: f }, extra || {}) : null;
     };
     const sizeOf = (id) => S.check.results.find((y) => y.layerId === id && y.check === "size" && y.fix);
-    if (x.check === "field") return x.fix ? asFix(x, { label: "핵심 정보 띠를 넣은 모습" }) : { kind: "field", detail: d };
     if (x.alternative && x.alternative.type === "largePrint") return { kind: "handout", layerId: x.layerId, label: "큰 글씨 안내문으로 함께 제공한 모습" };
     if (x.check === "cvd" || x.check === "colorOnly") {
       const type = x.check === "cvd" ? d.drops[0].type : (d.lostFor && d.lostFor[0]) || "deutan";
@@ -2878,7 +2806,7 @@
       return { kind: "fix", fix: { layerId: x.layerId, type: "weight", fauxBold: true }, label: "굵게 하면 (참고)" };
     return { kind: "none", layerIds: x.layerId != null ? [x.layerId] : [], note: "자동으로 고칠 수 없는 항목이에요. 디자인에서 직접 조정해 주세요." };
   }
-  const cmpLabel = (x) => (["none", "field", "cvd"].includes((previewSpecOf(x) || {}).kind) ? "지금 모습 보기" : "고친 모습 비교");
+  const cmpLabel = (x) => (["none", "cvd"].includes((previewSpecOf(x) || {}).kind) ? "지금 모습 보기" : "고친 모습 비교");
 
   function fig(src, cap) { return `<figure><img src="${src}" alt="${esc(cap)}"><figcaption>${esc(cap)}</figcaption></figure>`; }
   // '고친 뒤' 그림: 누르면 이 수정을 적용 목록에 넣고 빼요
@@ -2968,7 +2896,6 @@
         note: l ? null : "포스터 옆에 큰 글씨 안내문을 함께 붙여 주세요."
       };
     }
-    if (spec.kind === "field") return previewField(spec.detail);
     if (spec.kind === "cvd") {
       // 같은 부분을 일반 눈 / 색각이상 눈으로 나란히
       const l = layerOf(spec.layerId);
@@ -2985,7 +2912,6 @@
   function previewFix(spec) {
     const fix = spec.fix;
     const l = layerOf(fix.layerId);
-    if (fix.type === "infoStrip") return previewStrip(fix);
     const r = PsdApply.applyFixes(S.psd, [fix], Object.assign({ quick: true }, APPLY_OPTS));
     if (r.skipped.length) return { note: "적용하지 못했어요: " + r.skipped[0].reason };
     const fl = PsdApply.findLayer(r.psd.children, fix.layerId).layer;
@@ -3035,40 +2961,6 @@
     const ox2 = ox - Math.floor(rect.left), oy2 = oy - Math.floor(rect.top);
     lines.forEach((t, i) => g.fillText(t, ox2, oy2 + i * size * 1.25));
     return { before: toUrl(before, 560), after: canvasUrl(c, 560), afterCaption: spec.capsOnly ? "대소문자로 (예시)" : "읽기 쉬운 글꼴로 (예시)" };
-  }
-
-  // 포스터 위에 '한 번에 보이는 범위' 원을 그려요
-  function previewStrip(fix) {
-    const r = PsdApply.applyFixes(S.psd, [fix], Object.assign({ quick: true }, APPLY_OPTS));
-    if (r.skipped.length) return { note: "만들지 못했어요: " + r.skipped[0].reason };
-    const f = fieldInfo(), half = Math.round(f.viewPx / 2), d = S.doc.document;
-    const cx = fix.left + (fix.widthPx || 0) / 2, cy = fix.top;
-    const rect = { left: Math.max(0, Math.round(cx - half)), top: Math.max(0, Math.round(cy - half)), right: Math.min(d.widthPx, Math.round(cx + half)), bottom: Math.min(d.heightPx, Math.round(cy + half)) };
-    return { before: crop(S.psd, rect), beforeCaption: "지금 (한 번에 보이는 범위)", after: crop(r.psd, rect), afterCaption: "핵심 정보 띠를 넣은 뒤" };
-  }
-  function previewField(d) {
-    const img = S.psd.imageData, maxW = 420;
-    const full = document.createElement("canvas");
-    full.width = img.width; full.height = img.height;
-    full.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(img.data), img.width, img.height), 0, 0);
-    const k = Math.min(1, maxW / img.width);
-    const c = document.createElement("canvas");
-    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-    const g = c.getContext("2d");
-    g.drawImage(full, 0, 0, c.width, c.height);
-    g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(0, 0, c.width, c.height);
-    (d.clusters || []).forEach((cl, i) => {
-      const cx = ((cl.box.left + cl.box.right) / 2) * k, cy = ((cl.box.top + cl.box.bottom) / 2) * k, r = (d.viewPx / 2) * k;
-      g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2);
-      g.fillStyle = "rgba(255,212,0,.18)"; g.fill();
-      g.lineWidth = 4; g.strokeStyle = "#2997FF"; g.stroke();
-      g.fillStyle = "#2997FF"; g.font = `700 ${Math.max(16, Math.round(c.width / 18))}px ${PLAIN_FONT}`;
-      g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(i + 1), cx, cy);
-    });
-    return {
-      before: c.toDataURL("image/jpeg", 0.85), beforeCaption: `노란 원 = 한 번에 보이는 범위 (지름 약 ${Math.round(d.viewMm / 10)}cm)`,
-      note: `핵심 정보가 원 ${d.clusterCount}개로 나뉘어 있어요. 일시·장소·가격·접근성 정보를 원 하나 안에 모으면 시선을 옮기지 않고 한눈에 볼 수 있어요.`
-    };
   }
 
   function canvasUrl(c, maxW) {
@@ -3398,7 +3290,6 @@
     return {
       acuity: { acuity, distanceM: dist },
       amd: { acuity: Math.min(acuity, 0.2), distanceM: dist },
-      glaucoma: { acuity: Math.max(acuity, 0.5), distanceM: dist },
       cataract: { acuity: Math.min(acuity, 0.3), distanceM: dist, contrastLoss: 0.45, yellowing: 0.7 },
       dr: { acuity: Math.min(acuity, 0.3), distanceM: dist, contrastLoss: 0.2 },
       dark: { lighting: "dim" },
@@ -3408,7 +3299,6 @@
   const SIM_HINTS = {
     acuity: () => `시력 ${viewerAcuity()}인 사람이 ${parseFloat($("dist").value) || 2}m에서 본 모습이에요.`,
     amd: () => "황반변성: 보고 있는 가운데가 가려져요. 마우스를 움직여 보세요. 핵심 정보가 한곳에만 있으면 놓치기 쉬워요.",
-    glaucoma: () => `녹내장: 보고 있는 곳 주변 ${(EnginePolicies.visualField.levels[$("field").value] || {}).deg || 10}°만 보여요 (관람 거리 ${parseFloat($("dist").value) || 2}m 기준). 마우스를 움직여 보세요. 정보가 흩어져 있으면 찾기 어려워요.`,
     cataract: () => "백내장: 뿌옇고 누렇게 보여요. 파란색·보라색 글자와 옅은 색 대비가 특히 약해져요.",
     dr: () => "당뇨망막병증: 군데군데 얼룩이 져서 글자 일부가 가려져요.",
     dark: () => "어두운 조명에서 본 모습이에요."
@@ -3435,10 +3325,10 @@
   }
   function updateSimFx() {
     const v = $("sim").value, fx = $("simfx");
-    // 녹내장: 고른 시야(없으면 10°) / 황반변성: 가운데 약 5° 가림
-    const deg = v === "glaucoma" ? ((EnginePolicies.visualField.levels[$("field").value] || {}).deg || 10) : 5;
+    // 황반변성: 가운데 약 5° 가림
+    const deg = 5;
     fx.style.setProperty("--r", Math.max(6, fieldRadiusPx(deg)) + "px");
-    fx.className = "simfx" + (["amd", "glaucoma", "dr"].includes(v) ? " " + v : "");
+    fx.className = "simfx" + (["amd", "dr"].includes(v) ? " " + v : "");
     fx.style.background = v === "dr" ? blotches() : "";
     const h = SIM_HINTS[v];
     $("simhint").hidden = !h;
@@ -3446,7 +3336,7 @@
   }
   // 마우스(손가락) 위치 = 보고 있는 곳
   function followGaze(e) {
-    if (!["amd", "glaucoma"].includes($("sim").value)) return;
+    if ($("sim").value !== "amd") return;
     const p = e.touches ? e.touches[0] : e;
     const r = $("stage").getBoundingClientRect();
     $("simfx").style.setProperty("--fx", ((p.clientX - r.left) / r.width) * 100 + "%");

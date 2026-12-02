@@ -45,7 +45,7 @@ test("모두 고치고 다시 검사하면 '색만 다른 강조'가 남지 않�
     for (const env of [{ medium: "sns", viewer: "low" }, { medium: "wall" }]) {
       const psd = read(name, "info");
       const before = E.checkDocument(extractFromPsd(psd, { fileName: name }), env);
-      const fixes = E.toApplyFixes(before).filter((f) => f.type !== "infoStrip");
+      const fixes = E.toApplyFixes(before);
       const r = applyFixes(psd, fixes);
       assert.equal(r.skipped.length, 0, `${name} ${env.medium}: ${JSON.stringify(r.skipped.map((s) => s.reason))}`);
       const back = agPsd.readPsd(agPsd.writePsdBuffer(r.psd, WRITE_OPTIONS), { useImageData: true });

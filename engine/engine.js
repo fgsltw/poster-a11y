@@ -77,10 +77,6 @@
       viewer: policies.viewers && policies.viewers[env.viewer] ? env.viewer : "general",
       viewerLabel: policies.viewers ? (policies.viewers[env.viewer] || policies.viewers.general).label : "일반 시력",
       acuity: policies.viewers && policies.viewers[env.viewer] ? policies.viewers[env.viewer].acuity : null,
-      // 시야: 보통 / 좁음(10°) / 아주 좁음(5°)
-      field: policies.visualField && policies.visualField.levels[env.field] ? env.field : "normal",
-      fieldLabel: policies.visualField ? (policies.visualField.levels[env.field] || policies.visualField.levels.normal).label : "보통 시야",
-      fieldDeg: policies.visualField && policies.visualField.levels[env.field] ? policies.visualField.levels[env.field].deg : null,
       // 색각이상(적·녹·청색맹)인 사람도 보나요 (기본: 예)
       colorVision: env.colorVision !== false,
       // SNS: 휴대폰 화면 너비에 맞춰 보이는 크기
@@ -1181,101 +1177,9 @@
     return out;
   }
 
-  // ---------------------------------------------------------------- 시야가 좁은 사람: 핵심 정보가 한눈에 들어오나
-  //   관람 거리에서 한 번에 보이는 지름 = 2 × 거리 × tan(시야 반지름)
-  //   핵심 정보(일시·장소·가격·접근성)를 그 지름 안에 몇 묶음으로 나눠 봐야 하는지 = 시선을 옮기는 횟수
-  function checkField(doc, roles, env, docPurpose, P) {
-    var VF = P.visualField;
-    if (!VF || !env.fieldDeg) return [];
-    var mmPerPx = env.displayScaleMmPerPx || 25.4 / doc.document.ppi;
-    var viewMm = 2 * env.distanceM * 1000 * Math.tan((env.fieldDeg * Math.PI) / 180);
-    var viewPx = viewMm / mmPerPx;
-    var items = doc.layers.filter(function (l) {
-      return l.visible !== false && l.bounds && VF.roles.indexOf(roles[l.id] && roles[l.id].role) >= 0;
-    }).sort(function (a, b) { return a.bounds.top - b.bounds.top || a.bounds.left - b.bounds.left; });
-    if (items.length < 2) return [];
-
-    // 위에서부터 묶어요: 묶음 상자의 대각선이 한 번에 보이는 지름 안이면 같은 묶음
-    var clusters = [];
-    items.forEach(function (l) {
-      var b = l.bounds, placed = false;
-      for (var i = 0; i < clusters.length && !placed; i++) {
-        var c = clusters[i];
-        var u = { left: Math.min(c.box.left, b.left), top: Math.min(c.box.top, b.top), right: Math.max(c.box.right, b.right), bottom: Math.max(c.box.bottom, b.bottom) };
-        if (Math.hypot(u.right - u.left, u.bottom - u.top) <= viewPx) { c.box = u; c.ids.push(l.id); placed = true; }
-      }
-      if (!placed) clusters.push({ box: { left: b.left, top: b.top, right: b.right, bottom: b.bottom }, ids: [l.id] });
-    });
-    var n = clusters.length;
-    // 이미 '핵심 정보 띠'처럼 모든 핵심 정보를 한 레이어에 담은 글자가 있으면 한눈에 보여요
-    var norm = function (t) { return String(t || "").replace(/\s+/g, ""); };
-    //   (그 띠도 일시 글자처럼 핵심 정보로 분류될 수 있어서, 자기 자신을 뺀 나머지를 다 담았는지 봐요)
-    var gathered = n > 1 && doc.layers.some(function (l) {
-      if (l.visible === false || !l.text) return false;
-      var t = norm(l.text), others = items.filter(function (k) { return k !== l; });
-      return others.length >= 2 && others.every(function (k) { return t.indexOf(norm(k.text)) >= 0; });
-    });
-    if (gathered) n = 1;
-    var bad = docPurpose === "art" ? "advisory" : n >= 3 ? "fail" : "warn";
-    var whole = items.reduce(function (u, l) {
-      var b = l.bounds;
-      return { left: Math.min(u.left, b.left), top: Math.min(u.top, b.top), right: Math.max(u.right, b.right), bottom: Math.max(u.bottom, b.bottom) };
-    }, { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity });
-    return [{
-      layerId: null,
-      check: "field",
-      status: n === 1 ? "pass" : bad,
-      metric: env.fieldLabel + " · " + env.distanceM + "m에서 한 번에 보이는 지름 약 " + Math.round(viewMm / 10) + "cm · 핵심 정보가 " + n + "군데" + (n === 1 ? " (한눈에 보여요)" : "로 흩어져 있어요"),
-      message: n === 1 ? (gathered ? P.messages.fieldGathered : undefined) : fmt(P.messages.fieldScattered, { cm: Math.round(viewMm / 10), count: n }),
-      fix: n === 1 ? null : infoStripFix(doc, roles, items, clusters, viewPx, VF),
-      alternative: n === 1 ? null : { type: "largePrint", notice: P.messages.fieldLargePrintNotice },
-      detail: {
-        fieldDeg: env.fieldDeg, viewMm: round(viewMm), viewPx: round(viewPx), clusterCount: n,
-        clusters: clusters.map(function (c) { return { box: c.box, ids: c.ids }; }),
-        spreadMm: round(Math.hypot(whole.right - whole.left, whole.bottom - whole.top) * mmPerPx),
-        layerIds: items.map(function (l) { return l.id; })
-      }
-    }];
-  }
-
   // ---------------------------------------------------------------- 정보 전달 지도 (검토 우선순위)
   //   글자마다: 중요도(역할) × (1 − 식별 쉬움). 식별 쉬움 = min(크기, 대비) × 위치
   //   판정(통과·실패)이 아니라 '어디부터 고칠지' 보여주는 지도예요.
-  // 핵심 정보 띠: 일시 → 장소 → 가격 → 접근성 순서로 글을 모아, 한 번에 보이는 지름 안에 들어가게 줄을 나눠요.
-  //   자리는 일시가 있는 묶음 바로 아래 (모자라면 위). 검은 글자 + 흰 판 (대비 기준을 늘 넘어요)
-  function infoStripFix(doc, roles, items, clusters, viewPx, VF) {
-    var S = VF.strip, W = doc.document.widthPx, H = doc.document.heightPx, ppi = doc.document.ppi || 72;
-    var order = VF.roles;
-    var keys = items.slice().sort(function (a, b) { return order.indexOf(roles[a.id].role) - order.indexOf(roles[b.id].role); });
-    var px = Math.max.apply(null, keys.map(function (l) { return (l.sizePt || 12) * ppi / 72; }));
-    var est = function (t) { var w = 0; for (var i = 0; i < t.length; i++) w += /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\u4E00-\u9FFF]/.test(t[i]) ? S.wideChar : S.narrowChar; return w * px; };
-    var maxW = Math.min(viewPx * S.maxWidthOfView, W * 0.9);
-    // 글이 길면 글자 크기를 조금 줄이지 않고 줄을 나눠요 (크기는 핵심 정보 중 가장 큰 글자)
-    var lines = [], cur = "";
-    keys.forEach(function (l) {
-      var t = String(l.text).replace(/\s+/g, " ").trim();
-      var next = cur ? cur + S.separator + t : t;
-      if (cur && est(next) > maxW) { lines.push(cur); cur = t; } else cur = next;
-    });
-    if (cur) lines.push(cur);
-    if (lines.length > S.maxLines) lines = [lines.slice(0, S.maxLines - 1).join(S.separator)].concat(lines.slice(S.maxLines - 1));
-    var lineH = px * 1.35, pad = (S.paddingMm / 25.4) * ppi;
-    var width = Math.max.apply(null, lines.map(est)), height = lineH * lines.length;
-    var dateId = keys.filter(function (l) { return roles[l.id].role === "date"; }).map(function (l) { return l.id; })[0];
-    var anchor = clusters.filter(function (c) { return dateId != null && c.ids.indexOf(dateId) >= 0; })[0] ||
-      clusters.slice().sort(function (a, b) { return b.ids.length - a.ids.length; })[0];
-    var x = Math.max(pad, Math.min(W - width - pad, anchor.box.left));
-    var y = anchor.box.bottom + px * S.gap + pad;
-    if (y + height + pad > H) y = Math.max(pad, anchor.box.top - px * S.gap - pad - height);
-    var font = (keys[0].font && keys[0].font.postScriptName) || null;
-    return {
-      type: "infoStrip", text: lines.join("\n"), lines: lines, sizePt: round(px * 72 / ppi, 1),
-      left: Math.round(x), top: Math.round(y), widthPx: Math.round(width), heightPx: Math.round(height),
-      color: S.color, plate: S.plate, plateOpacity: S.plateOpacity, paddingMm: S.paddingMm, fontName: font,
-      sourceIds: keys.map(function (l) { return l.id; }), strategy: "gather", passes: true
-    };
-  }
-
   function clamp01(n) { return Math.max(0, Math.min(1, n)); }
   function priorityMap(doc, roles, perLayer, P) {
     var M = P.priorityMap;
@@ -1413,7 +1317,6 @@
     results = results.concat(checkLayout(doc, layers, perLayer, P));
     results = results.concat(checkHierarchy(doc, roles, perLayer, docPurpose, P));
     results = results.concat(checkGrouping(doc, roles, docPurpose, P));
-    results = results.concat(checkField(doc, roles, env, docPurpose, P));
     results.forEach(function (r) { r.statusLabel = STATUS_LABELS[r.status]; });
     results.sort(function (a, b) { return STATUS_ORDER[a.status] - STATUS_ORDER[b.status]; });
 
@@ -1457,7 +1360,7 @@
     opts = opts || {};
     var seen = {}, out = [];
     result.results.forEach(function (r) {
-      if (!r.fix || (r.layerId == null && r.fix.type !== "infoStrip")) return;
+      if (!r.fix || r.layerId == null) return;
       if (r.fix.passes === false && !opts.includeFailing) return;
       if (r.status === "pass") return;
       if (r.status === "advisory" && !opts.includeAdvisory) return;
@@ -1473,7 +1376,6 @@
       if (r.fix.type === "caps") f.caps = r.fix.caps;
       if (r.fix.type === "font") ["family", "postScriptName", "weight", "weightLabel", "cssFamilies", "upright", "installed"].forEach(function (k) { f[k] = r.fix[k]; });
       if (r.fix.type === "emphasis") f.runs = r.fix.runs;
-      if (r.fix.type === "infoStrip") ["text", "sizePt", "left", "top", "color", "plate", "plateOpacity", "paddingMm", "fontName", "sourceIds"].forEach(function (k) { f[k] = r.fix[k]; });
       if (r.fix.type === "spacing") {
         if (r.fix.lineHeight != null) f.lineHeight = r.fix.lineHeight;
         if (r.fix.letterSpacingEm != null) f.letterSpacingEm = r.fix.letterSpacingEm;

@@ -1,6 +1,6 @@
 // 대표 샘플 '노키' (samples/sample-noki.psd): 홈 비교 그림과 '샘플로 해보기'에 써요.
 //   팀 포스터(글자가 그림으로 바뀐 PSD)에 텍스트 정보를 붙인 파일이에요 (tools/make-noki-psd.js).
-//   앱 기본 설정(SNS · 저시력 0.3 · 좁은 시야 · 색각이상)으로 검사·자동 수정이 빠짐없이 돼야 해요.
+//   앱 기본 설정(SNS · 저시력 0.3 · 색각이상)으로 검사·자동 수정이 빠짐없이 돼야 해요.
 //   npm test
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -16,7 +16,7 @@ agPsd.initializeCanvas(() => { throw new Error("no canvas"); }, (w, h) => ({ wid
 
 const file = path.join(__dirname, "..", "samples", "sample-noki.psd");
 const read = () => agPsd.readPsd(fs.readFileSync(file), { useImageData: true });
-const ENV = { medium: "sns", viewer: "low", field: "narrow", colorVision: true };
+const ENV = { medium: "sns", viewer: "low", colorVision: true };
 function check() {
   const doc = extractFromPsd(read(), { fileName: "sample-noki.psd" });
   const info = PurposeStore.empty();
