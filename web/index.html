@@ -1189,7 +1189,7 @@
   <section class="band nums" aria-labelledby="numsTitle">
     <div class="nums-head rv">
       <h2 id="numsTitle" class="focus">휴대폰으로 보는 SNS 이미지,<br>시력에 따라 이만큼 커야 읽혀요</h2>
-      <p class="sub2">휴대폰 화면을 35cm에서 볼 때, 화면 위 글자 높이예요. 시력표 글자(5′)를 시력으로 나누고, 편하게 읽는 여유 2배를 곱해 계산했어요.</p>
+      <p class="sub2">휴대폰 화면을 35cm에서 볼 때, 화면 위 글자 높이예요. 시력표 글자(5′)를 시력으로 나누고 편하게 읽는 여유 2배를 곱했어요. 다만 시력이 좋아도 15′(약 1.5mm)보다 작게는 잡지 않아요 — 클리어 뷰가 검사할 때 쓰는 기준과 같아요.</p>
     </div>
     <div class="bars rv" id="needBars" role="img" aria-label="휴대폰 화면(35cm)에서 읽기 편한 글자 높이"></div>
     <ul class="stats">
@@ -1769,14 +1769,12 @@
   setTopH(); window.addEventListener("resize", setTopH);
 
   // ------------------------------------------------------------------ 홈: 숫자로 보면 (휴대폰 화면 35cm에서 읽기 편한 글자 높이)
-  //   글자 높이 = 2 × 거리 × tan(각도/2), 각도 = 5′ ÷ 시력 × 여유(policies.lowVisionReading.acuityReserve)
+  //   검사 엔진의 통과 기준과 같은 값 (Engine.sizeArcmin: 일반 15′, 저시력 이상 5′ ÷ 시력 × 여유 2배)
   //   거리는 기본 쓰는 곳(SNS 이미지)의 보는 거리 (policies.environments.sns.distanceM)
   (function needBars() {
-    const reserve = (EnginePolicies.lowVisionReading || {}).acuityReserve || 2;
-    const d = (((EnginePolicies.environments || {}).sns || {}).distanceM || 0.35) * 1000;
+    const dm = ((EnginePolicies.environments || {}).sns || {}).distanceM || 0.35, d = dm * 1000;
     const rows = [[1.0, "보통 시력"], [0.3, "저시력"], [0.2, "시각장애"], [0.06, "심한 시각장애"]].map(([v, who]) => {
-      const rad = ((5 / v) * reserve / 60) * (Math.PI / 180);
-      return { v, who, mm: 2 * d * Math.tan(rad / 2) };
+      return { v, who, mm: Engine.mmForArcmin(Engine.sizeArcmin(v >= 1 ? null : v).pass, dm) };
     });
     const max = Math.max(...rows.map((r) => r.mm));
     $("needBars").innerHTML = rows.map((r, i) => {

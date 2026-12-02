@@ -137,18 +137,8 @@
 
     // 주최·후원 같은 부가 정보는 덜 엄격하게, 저시력 기준은 정책에 따라 판정에 넣거나 참고로만
     var secondary = (S.secondaryRoles || []).indexOf(role) >= 0;
-    var lowVisionArcmin = S.readableArcminAt1_0 / S.lowVisionAcuity;
-    var passArcmin = secondary ? S.secondaryPassArcmin : S.lowVisionRequired ? Math.max(S.passArcmin, lowVisionArcmin) : S.passArcmin;
-    var warnArcmin = S.warnArcmin;
-
-    // 보는 사람이 저시력이면: 겨우 보이는 크기(5′ ÷ 시력) × 여유(2배)를 통과 기준으로
-    var V = env.acuity, LVR = P.lowVisionReading;
-    if (V && LVR) {
-      var threshold = S.readableArcminAt1_0 / V;
-      passArcmin = secondary ? Math.max(S.secondaryPassArcmin, threshold) : Math.max(S.passArcmin, threshold * LVR.acuityReserve);
-      warnArcmin = Math.max(S.warnArcmin, threshold);
-      lowVisionArcmin = threshold;
-    }
+    var T = sizeArcmin(env.acuity, secondary, P), V = env.acuity, LVR = P.lowVisionReading;
+    var passArcmin = T.pass, warnArcmin = T.warn, lowVisionArcmin = T.lowVision;
 
     var status = angle >= passArcmin ? "pass" : secondary ? "advisory" : angle >= warnArcmin ? "warn" : "fail";
     if (status !== "pass" && pol.judge === "advisory") status = "advisory";
@@ -1568,6 +1558,28 @@
     return fmt(A.moodFormat, { colors: colors, tone: tone, hint: hint });
   }
 
+  // 글자 크기 기준 각도(′): 판정(checkSize)·홈 화면 막대·접근성 가이드가 같은 값을 쓰도록 한 곳에서 계산해요
+  //   acuity: 보는 사람 시력 (없으면 일반 시력), secondary: 주최·후원 같은 부가 정보
+  //   - 일반 시력: 통과 passArcmin(15′), 주의 warnArcmin(10′)
+  //   - 저시력 이상: 통과 = max(15′, 5′ ÷ 시력 × 여유 2배), 주의 = max(10′, 5′ ÷ 시력)
+  function sizeArcmin(acuity, secondary, policies) {
+    var P = policies || DEFAULT_POLICIES, S = P.size, LVR = P.lowVisionReading;
+    var lowVision = S.readableArcminAt1_0 / S.lowVisionAcuity;
+    var pass = secondary ? S.secondaryPassArcmin : S.lowVisionRequired ? Math.max(S.passArcmin, lowVision) : S.passArcmin;
+    var warn = S.warnArcmin;
+    if (acuity && LVR) {
+      var threshold = S.readableArcminAt1_0 / acuity; // 겨우 보이는 크기
+      pass = secondary ? Math.max(S.secondaryPassArcmin, threshold) : Math.max(S.passArcmin, threshold * LVR.acuityReserve);
+      warn = Math.max(S.warnArcmin, threshold);
+      lowVision = threshold;
+    }
+    return { pass: pass, warn: warn, lowVision: lowVision };
+  }
+  // 각도(′) → 거리(m)에서의 글자 높이(mm). 판정과 같은 식 (각도 = atan(높이 ÷ 거리))
+  function mmForArcmin(arcmin, distanceM) {
+    return Math.tan(arcmin * ARCMIN) * distanceM * 1000;
+  }
+
   // 대체텍스트 확인 (디자이너가 고친 글도). check: checkDocument 결과 (roles), doc: 레이어 데이터
   function checkAltText(text, doc, check, policies) {
     var P = policies || DEFAULT_POLICIES;
@@ -1579,6 +1591,8 @@
     maxScaleInside: maxScaleInside,
     checkDocument: checkDocument,
     checkAltText: checkAltText,
+    sizeArcmin: sizeArcmin,
+    mmForArcmin: mmForArcmin,
     // 색 이름 (대체텍스트 분위기 초안과 같은 이름표). 화면의 그림 분석 도우미가 써요
     colorName: function (hex, policies) { var P = policies || DEFAULT_POLICIES; return colorName(hex, P.altText.colorNames); },
     toApplyFixes: toApplyFixes,

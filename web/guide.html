@@ -49,10 +49,11 @@
         <p class="std">휴대폰 화면(35cm)에서 시력 0.3인 사람이 편하게 읽으려면 글자 높이 약 3.4mm</p>
         <dl>
           <dt>왜</dt><dd>포스터는 대부분 SNS에서 휴대폰으로 봐요. 시력이 낮을수록 같은 거리에서 더 큰 글자가 필요해요.</dd>
-          <dt>기준</dt><dd>시력표 글자(5′)를 시력으로 나누고, 편하게 읽는 여유 2배를 곱해요.
-            <div class="chips"><span class="chip">시력 1.0 → 1.0mm</span><span class="chip">0.3 → 3.4mm</span><span class="chip">0.2 → 5.1mm</span><span class="chip">0.06 → 17mm</span></div></dd>
+          <dt>기준</dt><dd>시력표 글자(5′)를 시력으로 나누고, 편하게 읽는 여유 2배를 곱해요. 다만 시력이 좋아도 글자 높이가 15′(35cm에서 약 1.5mm)보다 작으면 읽는 속도가 떨어지기 시작해서, 이보다 작게는 잡지 않아요. 주최·후원·저작권처럼 덜 중요한 글자는 10′(약 1.0mm)까지 괜찮아요.
+            <!-- 숫자는 검사 엔진(Engine.sizeArcmin)과 같아요. 바꾸면 test/guide-numbers.test.js 가 알려 줘요 -->
+            <div class="chips"><span class="chip">시력 1.0 → 1.5mm</span><span class="chip">0.3 → 3.4mm</span><span class="chip">0.2 → 5.1mm</span><span class="chip">0.06 → 17mm</span><span class="chip">부가 정보 → 1.0mm</span></div></dd>
           <dt>이렇게</dt><dd>일시·장소·가격처럼 꼭 필요한 정보부터 크게 써요. 작은 글자로 꼭 써야 하면, 같은 정보를 대체텍스트나 큰 글씨 안내문에도 넣어요.</dd>
-          <dt>근거</dt><dd class="src">시력의 정의(5′ 시표), 저시력 읽기 여유 — <a href="https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html">WCAG 1.4.4 이해하기</a></dd>
+          <dt>근거</dt><dd class="src">시력의 정의(5′ 시표), 저시력 읽기 여유 · 빠르게 읽히는 글자 크기는 약 0.2°(12′)부터 — <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3428264/">Legge &amp; Bigelow, 2011</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html">WCAG 1.4.4 이해하기</a></dd>
         </dl>
       </section>
 
