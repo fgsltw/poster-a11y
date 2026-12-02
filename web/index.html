@@ -979,7 +979,7 @@
   .alt-review li { margin: 2px 0; color: var(--text, inherit); }
   .alt-review .ok { margin: 0 0 4px; }
   .alt-review .cnt { margin: 0; }
-  /* 화면 낭독기가 이상하게 읽는 글자 (12/2: 고치기 화면에서 대체텍스트 단계로 옮김) */
+  /* 화면 낭독기가 실수할 수 있는 글자 (12/2: 고치기 화면에서 대체텍스트 단계로 옮김) */
   .alt-speech { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--soft, #f4f6f8); }
   .alt-speech .t { margin: 0 0 2px; font-weight: 700; color: var(--text, inherit); }
   .alt-speech .lead { margin: 0 0 6px; }
@@ -1648,7 +1648,7 @@
       case "font": return "글꼴이 알아보기 어려워요";
       case "field": return "핵심 정보가 흩어져 있어요";
       case "colorOnly": return "색으로만 구분한 정보가 있어요";
-      case "speech": return "화면 낭독기가 이상하게 읽어요";
+      case "speech": return "화면 낭독기가 실수할 수 있어요";
       case "keyInfoAsArt": return d.role ? `${josa(ROLE[d.role], "을", "를")} 표현 중심으로 정했어요` : "핵심 정보를 표현 중심으로 정했어요";
       case "cvd": return "색각이상이면 잘 안 보여요";
       case "layout": return /지금/.test(x.metric) ? "글자가 겹치거나 잘려 있어요" : "키우면 겹치거나 잘려요";
@@ -2305,7 +2305,7 @@
     const defaults = new Set(Engine.toApplyFixes(S.check).map((f) => f.layerId + ":" + f.type));
     // '핵심 정보를 표현 중심으로 정했어요'(keyInfoAsArt)는 고칠 게 없는 알림이라 목록·표시에 넣지 않아요 (12/2 B 요청).
     //   같은 정보는 받기 화면의 대체텍스트 초안에 들어가고, 빠지면 대체텍스트 확인이 알려 줘요
-    //   '화면 낭독기가 이상하게 읽는 글자'(speech)도 포스터는 그대로 두는 참고라, 대체텍스트 단계(renderAltReview)에서 보여 줘요
+    //   '화면 낭독기가 실수할 수 있는 글자'(speech)도 포스터는 그대로 두는 참고라, 대체텍스트 단계(renderAltReview)에서 보여 줘요
     const HIDDEN = new Set(["keyInfoAsArt", "speech"]);
     S.items = S.check.results.filter((x) => x.status !== "pass" && !HIDDEN.has(x.check));
     // 하나씩 고치기: 처음엔 아무것도 넣지 않아요. 엔진이 추천하는 묶음은 '한 번에 다 고치기'로 따로 둬요
@@ -3478,7 +3478,7 @@
       ? `<ul>${v.issues.map((i) => `<li>${esc(i.message)}</li>`).join("")}</ul>`
       : `<p class="ok">기준에 맞게 썼어요.</p>`) + `<p class="cnt">${esc(v.lengthNote || "")}</p>` + speechHtml();
   }
-  // 포스터 글자 중 화면 낭독기가 이상하게 읽는 글자 (엔진 speech 결과). 포스터 모양은 그대로, 글로 쓸 때만 바꿔요
+  // 포스터 글자 중 화면 낭독기가 실수할 수 있는 글자 (엔진 speech 결과). 포스터 모양은 그대로, 글로 쓸 때만 바꿔요
   function speechHtml() {
     const sp = S.check.results.filter((x) => x.check === "speech");
     if (!sp.length) return "";
