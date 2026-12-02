@@ -15,7 +15,7 @@ agPsd.initializeCanvas(() => { throw new Error("no canvas"); }, (w, h) => ({ wid
 
 const file = path.join(__dirname, "..", "samples", "sample-record.psd");
 const read = () => agPsd.readPsd(fs.readFileSync(file), { useImageData: true });
-const ENV = { medium: "wall", distanceM: 2, viewer: "low", field: "narrow" };
+const ENV = { medium: "wall", distanceM: 2, viewer: "low" };
 const check = () => {
   const doc = extractFromPsd(read(), { fileName: "sample-record.psd" });
   const info = PurposeStore.empty();

@@ -409,40 +409,6 @@
     }).join(" / ");
   }
 
-  // ------------------------------------------------------------ 핵심 정보 띠 (좁은 시야)
-  //   흩어진 핵심 정보를 모은 새 글자 레이어 + 흰 판을 맨 위에 넣어요. 원래 글자는 그대로 둬요.
-  //   opts.renderText(text, px, colorHex, fontName) → { width, height, data } 가 있으면 미리보기 그림을 그려요
-  //   (포토샵에서는 invalidateTextLayers 로 글자를 새로 그려요 — 여러 줄 처리는 확인 필요)
-  function applyInfoStrip(psd, fix, ppi, newId, isCmyk, opts) {
-    var px = LD.ptToPx(fix.sizePt, ppi);
-    var pad = Math.round(((fix.paddingMm == null ? 2 : fix.paddingMm) / MM_PER_INCH) * ppi);
-    var color = prepareColor(fix.color || "#111111", isCmyk);
-    var plateRgb = LD.hexToRgb(fix.plate || "#FFFFFF");
-    if (isCmyk) { var pc = LD.cmykPercent(LD.rgbToCmyk(plateRgb.r, plateRgb.g, plateRgb.b)); plateRgb = LD.cmykToRgb(pc.c / 100, pc.m / 100, pc.y / 100, pc.k / 100); }
-    var lines = String(fix.text).split(/\r?\n|\r/), lineH = Math.round(px * 1.35);
-    var img = opts && opts.renderText ? opts.renderText(fix.text, px, LD.toHex(color.rgb.r, color.rgb.g, color.rgb.b), fix.fontName) : null;
-    var w = img ? img.width : Math.round(fix.widthPx || px * 10), h = img ? img.height : lineH * lines.length;
-    var left = fix.left, top = fix.top;
-    var textLayer = {
-      id: newId + 1,
-      name: "핵심 정보 띠 (접근성)",
-      left: left, top: top, right: left + w, bottom: top + h,
-      opacity: 1, blendMode: "normal",
-      imageData: img || { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) },
-      text: {
-        text: lines.join("\r"), // 포토샵 문단 나눔은 \r (여러 줄 표시는 포토샵에서 확인 필요)
-        transform: [1, 0, 0, 1, left, top + Math.round(px * 1.05)],
-        style: { font: { name: fix.fontName || "MalgunGothic" }, fontSize: px, fillColor: color.fill, fauxBold: false, leading: lineH, autoLeading: false }
-      }
-    };
-    var pl = left - pad, pt = top - pad, pw = w + pad * 2, ph = h + pad * 2, data = new Uint8ClampedArray(pw * ph * 4);
-    for (var i = 0; i < pw * ph; i++) { data[i * 4] = plateRgb.r; data[i * 4 + 1] = plateRgb.g; data[i * 4 + 2] = plateRgb.b; data[i * 4 + 3] = 255; }
-    var plate = { id: newId, name: "핵심 정보 띠 판 (접근성)", left: pl, top: pt, right: pl + pw, bottom: pt + ph, opacity: fix.plateOpacity == null ? 0.95 : fix.plateOpacity, blendMode: "normal", imageData: { width: pw, height: ph, data: data } };
-    psd.children = psd.children || [];
-    psd.children.push(plate, textLayer); // ag-psd 목록 끝 = 맨 위
-    return { message: "핵심 정보 띠 추가 (" + lines.length + "줄, " + LD.round(fix.sizePt, 1) + "pt" + (img ? "" : ", 미리보기 그림 없음") + ")", layerId: textLayer.id, plateId: plate.id };
-  }
-
   // 양선형 보간으로 크기를 바꿔요 (프리멀티플라이드로 계산해서 가장자리 색 번짐을 막아요)
   function resample(img, scale) {
     var nw = Math.max(1, Math.round(img.width * scale));
@@ -878,24 +844,16 @@
 
     var nextId = maxId(psd.children || []) + 1;
     var sizedIds = [], changedIds = {}, spacingNote = false;
-    // 배경 띠는 레이어 순서를 바꾸니까 맨 마지막에, 핵심 정보 띠는 맨 위에 새로 넣으니까 그다음에 처리해요
-    var late = { backplate: 1, infoStrip: 2 };
+    // 배경 띠는 레이어 순서를 바꾸니까 맨 마지막에 처리해요
+    var late = { backplate: 1 };
     // 강조(굵게·밑줄)는 원래 글자색으로 구간을 찾으니까, 글자색을 바꾸기 전에 먼저 처리해요
     //   (같은 글자에 글자색 수정이 함께 있으면, 색이 먼저 바뀌어 강조할 구간을 못 찾았어요)
     var ordered = fixes.filter(function (f) { return f.type === "emphasis"; })
       .concat(fixes.filter(function (f) { return !late[f.type] && f.type !== "emphasis"; }))
-      .concat(fixes.filter(function (f) { return f.type === "backplate"; }), fixes.filter(function (f) { return f.type === "infoStrip"; }));
+      .concat(fixes.filter(function (f) { return f.type === "backplate"; }));
 
     for (var i = 0; i < ordered.length; i++) {
       var f = ordered[i];
-      if (f.type === "infoStrip") {
-        try {
-          var s = applyInfoStrip(psd, f, ppi, nextId, psd.colorMode === 4, opts);
-          nextId += 2;
-          applied.push({ fix: f, message: s.message, createdLayerId: s.layerId });
-        } catch (e) { skipped.push({ fix: f, reason: e.message }); }
-        continue;
-      }
       var found = findLayer(psd.children || [], f.layerId);
       if (!found) { skipped.push({ fix: f, reason: "레이어를 찾지 못했어요." }); continue; }
       if (!found.layer.text) { skipped.push({ fix: f, reason: "텍스트 레이어가 아니에요." }); continue; }
