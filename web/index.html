@@ -2382,7 +2382,7 @@
       return where.length ? { r, where } : null;
     }).filter(Boolean);
     if (!found.length) return "";
-    return `<details class="conf"><summary>헷갈리기 쉬운 글자 ${found.length}가지 <span>참고</span></summary>
+    return `<details class="conf"><summary>저시력자가 헷갈릴 수 있는 글자 ${found.length}가지 <span>참고</span></summary>
       <p class="conf-lead">저시력자가 흐리게 보면 헷갈리기 쉬운 글자예요. 서체는 바꾸지 않아도 돼요 — 이 글자가 든 정보만 조금 더 또렷하게 챙겨 주세요.</p>
       <ul>${found.map(({ r, where }) => `<li><b>${esc(r.label)}</b> <span class="conf-ex">“${esc(short(where[0], 18))}”${where.length > 1 ? ` 외 ${where.length - 1}곳` : ""}</span><p>${esc(r.tip)}</p></li>`).join("")}</ul></details>`;
   }
