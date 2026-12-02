@@ -69,8 +69,9 @@
   .band-navy .eyebrow { color: var(--signal); }
   .band-navy .sub2, .band-navy .checks p { color: #D2D2D7; }
   .why { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px; align-items: center; }
+  .why .sub2 { word-break: keep-all; }
   .checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 28px; }
-  .checks li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; }
+  .checks li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; word-break: keep-all; } /* 한글 낱말 중간에서 줄이 끊기지 않게 */
   .checks b, .people b, .how b { display: block; font-size: 20px; font-weight: 700; margin-bottom: 4px; }
   .checks p, .how p { margin: 0; font-size: 15px; line-height: 1.6; }
   /* 누구의 눈: 어떻게 보이는지 예시 카드 3장 (예시는 그림 역할, 설명은 aria-label) */
@@ -1141,18 +1142,18 @@
   <!-- 홈 설명 B안: 남색 띠(누구를 위해) → 흰 바탕(누구의 눈) → 회색 띠(진행 순서) -->
   <section class="band band-navy why" aria-labelledby="whyTitle">
     <div class="rv">
-      <h2 id="whyTitle" class="focus">접근성, 어디서부터 고칠지<br>몰라도 괜찮아요</h2>
-      <p class="sub2">포스터·홍보 이미지를 만드는 누구나 쓸 수 있어요. 무엇을 어떻게 고쳐야 할지 몰라도 괜찮아요.</p>
+      <h2 id="whyTitle" class="focus">접근성 기준을 몰라도<br>바로 시작할 수 있어요</h2>
+      <p class="sub2">디자이너, 기획자, 행사 담당자 누구든 포스터나 홍보 이미지를 만든다면 쓸 수 있어요.</p>
     </div>
     <ul class="checks">
       <li class="rv" style="--d:0.12s"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#2997FF"/><path d="M12 20.5l5.5 5.5L28 15" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <div><b>기준은 도구가 재요</b><p>글자 크기·대비 같은 기준(WCAG)을 대신 재고, 결과는 쉬운 말로 알려드려요.</p></div></li>
+        <div><b>기준 확인은 클리어뷰가 해요</b><p>글자 크기와 색 대비를 국제 접근성 기준(WCAG)으로 검사하고, 결과는 어려운 용어 없이 알려 드려요.</p></div></li>
       <li class="rv" style="--d:0.24s"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#2997FF"/><path d="M12 20.5l5.5 5.5L28 15" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <div><b>고친 모습을 먼저 봐요</b><p>원본 옆에 고친 모습을 놓고, 디자인이 어떻게 바뀌는지 보고 골라요.</p></div></li>
+        <div><b>고치기 전에 미리 봐요</b><p>원본과 고친 모습을 나란히 놓고 무엇이 달라지는지 확인할 수 있어요.</p></div></li>
       <li class="rv" style="--d:0.36s"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#2997FF"/><path d="M12 20.5l5.5 5.5L28 15" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <div><b>디자인은 최대한 지켜요</b><p>밝기·크기·배경 띠처럼 작은 변화로 고쳐요. 원본 파일은 건드리지 않아요.</p></div></li>
+        <div><b>디자인 분위기는 지키고 필요한 곳만 고쳐요</b><p>읽기 어려운 글자만 밝기·크기·대비를 조금씩 다듬어요. 원본 파일은 그대로 남아요.</p></div></li>
       <li class="rv" style="--d:0.48s"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#2997FF"/><path d="M12 20.5l5.5 5.5L28 15" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <div><b>그림도 말로 옮겨요</b><p>질문에 답하고 자동으로 찾은 답을 고르면, 화면 낭독기로 들을 대체텍스트가 한 문단으로 만들어져요.</p></div></li>
+        <div><b>화면 낭독기로도 쉽게 포스터를 들을 수 있도록 대체텍스트를 만들어요</b><p>몇 가지 질문에 답하면 화면 낭독기가 읽어 줄 대체텍스트를 한 문단으로 만들어 드려요.</p></div></li>
     </ul>
   </section>
 
