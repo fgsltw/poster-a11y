@@ -3482,7 +3482,7 @@
   function speechHtml() {
     const sp = S.check.results.filter((x) => x.check === "speech");
     if (!sp.length) return "";
-    return `<div class="alt-speech"><p class="t">화면 낭독기가 이상하게 읽는 글자 ${sp.length}곳</p>
+    return `<div class="alt-speech"><p class="t">화면 낭독기가 실수할 수 있는 글자 ${sp.length}곳</p>
       <p class="lead">포스터 모양은 그대로 둬도 돼요. 대체텍스트·게시글 본문에는 아래처럼 써 주세요. 초안에 들어간 글은 이미 바꿔 넣었어요.</p>
       <ul>${sp.map((x) => {
         const l = layerOf(x.layerId), d = x.detail || {};
