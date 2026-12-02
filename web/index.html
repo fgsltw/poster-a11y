@@ -1916,8 +1916,8 @@
     SETS.fix = { key: "clearview.tour.v1", btn: "tourOpen", ok: () => S.marks && S.marks.length && !$("work").hidden, steps: [
       { t: "고칠 곳을 하나씩 짚어 드려요", b: "올린 포스터에서 잘 안 보이는 곳을 찾았어요. 이 화면에서 어떻게 고치는지 다섯 가지만 알려 드릴게요.", note: "지금은 설명만 보여줘요. 포스터를 실제로 고치지 않아요.", sel: () => document.querySelector("#work .viewer") },
       { t: "지금 볼 곳과 말풍선", b: "포스터에는 지금 볼 곳의 번호만 떠요. 말풍선에 어떤 글자가 왜 잘 안 보이는지 짧게 적혀 있어요.", sel: () => $("bubble") },
-      { t: "고치거나 건너뛰기", b: "‘이렇게 고칠게요’를 누르면 그 곳을 고치고 다음 곳으로 가요. 고치고 싶지 않으면 ‘건너뛰기’를 눌러요. ‘← 이전’을 누르면 앞 곳으로 돌아가요.", sel: () => $("bubbleActs") },
-      { t: "지금 / 고친 뒤 비교", b: "오른쪽에서 원래 모습과 고친 모습을 나란히 봐요. ‘고친 뒤’ 그림을 누르면 그 수정만 골라서 넣을 수 있어요.", sel: () => document.querySelector("#guideBody .pitem") || $("guide") },
+      { t: "고치거나 건너뛰기", b: "‘이렇게 고칠게요’를 누르면 그 곳을 고치고 다음 곳으로 가요. 고치고 싶지 않으면 ‘건너뛰기’를 눌러요.", sel: () => $("bubbleActs") },
+      { t: "지금 / 고친 뒤 비교", b: "오른쪽에서 원래 모습과 고친 모습을 나란히 봐요. ‘고친 뒤’ 그림을 누르면 그 수정만 골라서 넣을 수 있어요. 고른 뒤에는 목록 아래 버튼으로 다음 곳이나 앞 곳(← 이전)으로 가요.", sel: () => document.querySelector("#guideBody .pitem") || $("guide") },
       { t: "얼마나 확인했는지", b: "막대는 확인한 곳만큼 차요. 점을 누르면 그 곳으로 바로 가요.", sel: () => document.querySelector("#summary .fixprog") },
       { t: "한 번에 고치거나 다음으로", b: "‘자동으로 모두 고치기’는 고칠 수 있는 곳을 한 번에 고쳐요. 다 봤으면 ‘다음: 대체텍스트’로 넘어가 대체텍스트를 쓰고, 그다음 고친 파일을 받아요.", note: "이 가이드는 위 ‘사용 가이드’를 누르면 언제든 다시 볼 수 있어요.", sel: () => document.querySelector("#work .baracts") }
     ] };
@@ -2499,7 +2499,8 @@
       if (on) el.classList.add("seen");
     });
     document.querySelectorAll(".mark.coach").forEach((c) => c.classList.remove("coach"));
-    $("guideBody").innerHTML = popHtml(m, "guideTitle");
+    // 오른쪽 목록 맨 아래에도 말풍선과 같은 버튼 (오른쪽에서 고른 뒤 그 자리에서 넘어가게)
+    $("guideBody").innerHTML = popHtml(m, "guideTitle") + `<div class="bacts gacts" id="guideActs" role="group" aria-label="이 곳 고치기"></div>`;
     $("guideLive").textContent = `${k + 1}번째 곳 (전체 ${S.marks.length}곳): “${short(m.layer.text, 20)}”`;
     renderGuideActs();
     placeBubble();
@@ -2592,43 +2593,60 @@
     $("bTitle").textContent = m.doc ? "포스터 전체" : `“${short(m.layer.text, 22)}”`;
     $("bIssues").innerHTML = m.items.slice(0, 3).map((x) => `<li>${esc(titleOf(x))}</li>`).join("");
     const qi = quickFixItems(m.layer.id), fixed = layerFixed(m), rest = restFixItems(m.layer.id);
-    // 아래: '주 버튼 하나 + 글자 버튼'. 고치면 바로 다음 곳으로 넘어가요
-    //   고칠 수 있으면: [이렇게 고칠게요] 건너뛰기
+    // 말풍선: '주 버튼 하나 + 글자 버튼'. 고치면 바로 다음 곳으로 넘어가요
+    //   고칠 수 있으면: [이렇게 고칠게요] 건너뛰기  ·  고쳤으면: ✓ 고쳤어요 [다음] 빼기  ·  못 고치면: 안내 [다음]
+    // 오른쪽 목록 아래 (오른쪽에서 '고친 뒤' 그림을 고른 뒤 그 자리에서 넘어가게): 위와 같고, 더해서
     //   일부만 고쳤으면: 3개 중 1개 고쳤어요 [이대로 다음] 나머지 2개도 고치기 · 빼기 (일부러 하나만 고칠 수도 있어서 다음이 주 버튼)
-    //   다 고쳤으면: ✓ 고쳤어요 [다음] 빼기  ·  못 고치면: 안내 [다음]
     //   첫 곳이 아니면 늘 '← 이전'
     const go = last ? "finish" : "next", goText = last ? "대체텍스트로 →" : "다음 →";
-    const prev = k > 0 ? `<button class="linkbtn" type="button" data-g="prev">← 이전</button>` : "";
-    let html;
+    const note = `<p class="gstate">${m.doc ? (m.items.every((x) => x.check === "keyInfoAsArt") ? "같은 정보를 대체텍스트나 안내문에도 넣어 주세요." : "배치는 자동으로 바꿀 수 없어요. 오른쪽 그림을 참고해 주세요.") : "자동으로 고치기 어려워요. 오른쪽 ‘고친 뒤’ 그림을 눌러 골라 주세요."}</p><button class="btn primary" type="button" data-g="${go}">${goText}</button>`;
+    const doneHtml = `<p class="gstate ok">✓ 고쳤어요</p><button class="btn primary" type="button" data-g="${go}">${goText}</button><button class="linkbtn" type="button" data-g="undo">빼기</button>`;
+    const fixHtml = `<button class="btn primary" type="button" data-g="fix">이렇게 고칠게요</button><button class="linkbtn" type="button" data-g="${go}">건너뛰기</button>`;
+    const bubbleHtml = fixed ? doneHtml : qi.length ? fixHtml : note;
+    let panelHtml;
     if (fixed && rest.length) {
       const total = fixSlotCount(m.layer.id, qi), done = total - rest.length;
-      html = `<p class="gstate">${total}개 중 ${done}개 고쳤어요</p><button class="btn primary" type="button" data-g="${go}">이대로 ${goText}</button><button class="linkbtn" type="button" data-g="rest">나머지 ${rest.length}개도 고치기</button><button class="linkbtn" type="button" data-g="undo">빼기</button>`;
-    }
-    else if (fixed) html = `<p class="gstate ok">✓ 고쳤어요</p><button class="btn primary" type="button" data-g="${go}">${goText}</button><button class="linkbtn" type="button" data-g="undo">빼기</button>`;
-    else if (qi.length) html = `<button class="btn primary" type="button" data-g="fix">이렇게 고칠게요</button><button class="linkbtn" type="button" data-g="${go}">건너뛰기</button>`;
-    else html = `<p class="gstate">${m.doc ? (m.items.every((x) => x.check === "keyInfoAsArt") ? "같은 정보를 대체텍스트나 안내문에도 넣어 주세요." : "배치는 자동으로 바꿀 수 없어요. 오른쪽 그림을 참고해 주세요.") : "자동으로 고치기 어려워요. 오른쪽 ‘고친 뒤’ 그림을 눌러 골라 주세요."}</p><button class="btn primary" type="button" data-g="${go}">${goText}</button>`;
-    html += prev;
-    $("bubbleActs").innerHTML = html;
-    $("bubbleActs").querySelectorAll("[data-g]").forEach((b) => (b.onclick = () => {
+      panelHtml = `<p class="gstate">${total}개 중 ${done}개 고쳤어요</p><button class="btn primary" type="button" data-g="${go}">이대로 ${goText}</button><button class="linkbtn" type="button" data-g="rest">나머지 ${rest.length}개도 고치기</button><button class="linkbtn" type="button" data-g="undo">빼기</button>`;
+    } else panelHtml = bubbleHtml;
+    if (k > 0) panelHtml += `<button class="linkbtn" type="button" data-g="prev">← 이전</button>`;
+    $("bubbleActs").innerHTML = bubbleHtml;
+    if ($("guideActs")) $("guideActs").innerHTML = panelHtml;
+    const boxes = [$("bubbleActs"), $("guideActs")].filter(Boolean);
+    boxes.forEach((box) => box.querySelectorAll("[data-g]").forEach((b) => (b.onclick = () => {
+      const fromPanel = box.id === "guideActs";
       const g = b.dataset.g;
       if (g === "fix" || g === "rest" || g === "next" || g === "finish") S.done.add(m.layer.id);
       if (g === "fix" || g === "rest") {
         if (g === "fix") quickFix(m.layer.id); else fixRest(m.layer.id);
         if (last) document.querySelector('#work .stepbtn[data-go="alt"]').click(); else goStep(k + 1);
-        focusGuide(); return;
+        focusGuide(fromPanel); return;
       }
       if (g === "undo") {
         m.items.forEach((x) => { const i = S.items.indexOf(x), f = applyFixOf(i); dropCustom(f); if (f && isApplied(f)) S.chosen.forEach((j) => { if (fixKey(applyFixOf(j) || {}) === fixKey(f)) S.chosen.delete(j); }); });
         $("status").textContent = `“${short(m.layer.text, 16)}”의 수정을 뺐어요.`;
-        refreshApplied(); focusGuide(); return;
+        refreshApplied(); focusGuide(fromPanel); return;
       }
       if (g === "next") goStep(k + 1);
       if (g === "prev") goStep(k - 1);
       if (g === "finish") { document.querySelector('#work .stepbtn[data-go="alt"]').click(); return; }
-      focusGuide();
-    }));
+      focusGuide(fromPanel);
+    })));
   }
-  function focusGuide() { updatePins(); const b = $("bubbleActs").querySelector(".btn.primary"); if (b) b.focus({ preventScroll: true }); }
+  // 버튼을 누른 쪽(말풍선 / 오른쪽 목록)의 주 버튼으로 초점. 오른쪽 목록에서 다른 곳으로 넘어가면 목록을 맨 위로 올려요
+  function focusGuide(fromPanel) {
+    updatePins();
+    if (fromPanel) {
+      for (let el = $("guideBody"); el && el !== document.body; el = el.parentElement) {
+        const oy = getComputedStyle(el).overflowY;
+        if ((oy === "auto" || oy === "scroll") && el.scrollHeight > el.clientHeight) { el.scrollTop = 0; break; }
+      }
+      const t = $("guideTitle");
+      if (t && t.getBoundingClientRect().top < 0) $("guide").scrollIntoView({ block: "start" });
+    }
+    const b = $(fromPanel ? "guideActs" : "bubbleActs");
+    const p = b && b.querySelector(".btn.primary");
+    if (p) p.focus({ preventScroll: true });
+  }
 
   // 번호끼리 겹치지 않게: 위에서부터 글자 영역 왼쪽 끝 → 오른쪽 끝 → (둘 다 막히면) 왼쪽에서 아래로 밀기
   function placePins() {
