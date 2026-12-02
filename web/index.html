@@ -2499,7 +2499,8 @@
       if (on) el.classList.add("seen");
     });
     document.querySelectorAll(".mark.coach").forEach((c) => c.classList.remove("coach"));
-    $("guideBody").innerHTML = popHtml(m, "guideTitle");
+    // 오른쪽 목록 맨 아래에도 말풍선과 같은 버튼 (오른쪽에서 고른 뒤 그 자리에서 넘어가게)
+    $("guideBody").innerHTML = popHtml(m, "guideTitle") + `<div class="bacts gacts" id="guideActs" role="group" aria-label="이 곳 고치기"></div>`;
     $("guideLive").textContent = `${k + 1}번째 곳 (전체 ${S.marks.length}곳): “${short(m.layer.text, 20)}”`;
     renderGuideActs();
     placeBubble();
@@ -2608,27 +2609,43 @@
     else if (qi.length) html = `<button class="btn primary" type="button" data-g="fix">이렇게 고칠게요</button><button class="linkbtn" type="button" data-g="${go}">건너뛰기</button>`;
     else html = `<p class="gstate">${m.doc ? (m.items.every((x) => x.check === "keyInfoAsArt") ? "같은 정보를 대체텍스트나 안내문에도 넣어 주세요." : "배치는 자동으로 바꿀 수 없어요. 오른쪽 그림을 참고해 주세요.") : "자동으로 고치기 어려워요. 오른쪽 ‘고친 뒤’ 그림을 눌러 골라 주세요."}</p><button class="btn primary" type="button" data-g="${go}">${goText}</button>`;
     html += prev;
-    $("bubbleActs").innerHTML = html;
-    $("bubbleActs").querySelectorAll("[data-g]").forEach((b) => (b.onclick = () => {
+    const boxes = [$("bubbleActs"), $("guideActs")].filter(Boolean);
+    boxes.forEach((box) => (box.innerHTML = html));
+    boxes.forEach((box) => box.querySelectorAll("[data-g]").forEach((b) => (b.onclick = () => {
+      const fromPanel = box.id === "guideActs";
       const g = b.dataset.g;
       if (g === "fix" || g === "rest" || g === "next" || g === "finish") S.done.add(m.layer.id);
       if (g === "fix" || g === "rest") {
         if (g === "fix") quickFix(m.layer.id); else fixRest(m.layer.id);
         if (last) document.querySelector('#work .stepbtn[data-go="alt"]').click(); else goStep(k + 1);
-        focusGuide(); return;
+        focusGuide(fromPanel); return;
       }
       if (g === "undo") {
         m.items.forEach((x) => { const i = S.items.indexOf(x), f = applyFixOf(i); dropCustom(f); if (f && isApplied(f)) S.chosen.forEach((j) => { if (fixKey(applyFixOf(j) || {}) === fixKey(f)) S.chosen.delete(j); }); });
         $("status").textContent = `“${short(m.layer.text, 16)}”의 수정을 뺐어요.`;
-        refreshApplied(); focusGuide(); return;
+        refreshApplied(); focusGuide(fromPanel); return;
       }
       if (g === "next") goStep(k + 1);
       if (g === "prev") goStep(k - 1);
       if (g === "finish") { document.querySelector('#work .stepbtn[data-go="alt"]').click(); return; }
-      focusGuide();
-    }));
+      focusGuide(fromPanel);
+    })));
   }
-  function focusGuide() { updatePins(); const b = $("bubbleActs").querySelector(".btn.primary"); if (b) b.focus({ preventScroll: true }); }
+  // 버튼을 누른 쪽(말풍선 / 오른쪽 목록)의 주 버튼으로 초점. 오른쪽 목록에서 다른 곳으로 넘어가면 목록을 맨 위로 올려요
+  function focusGuide(fromPanel) {
+    updatePins();
+    if (fromPanel) {
+      for (let el = $("guideBody"); el && el !== document.body; el = el.parentElement) {
+        const oy = getComputedStyle(el).overflowY;
+        if ((oy === "auto" || oy === "scroll") && el.scrollHeight > el.clientHeight) { el.scrollTop = 0; break; }
+      }
+      const t = $("guideTitle");
+      if (t && t.getBoundingClientRect().top < 0) $("guide").scrollIntoView({ block: "start" });
+    }
+    const b = $(fromPanel ? "guideActs" : "bubbleActs");
+    const p = b && b.querySelector(".btn.primary");
+    if (p) p.focus({ preventScroll: true });
+  }
 
   // 번호끼리 겹치지 않게: 위에서부터 글자 영역 왼쪽 끝 → 오른쪽 끝 → (둘 다 막히면) 왼쪽에서 아래로 밀기
   function placePins() {
