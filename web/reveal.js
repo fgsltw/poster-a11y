@@ -1,11 +1,14 @@
-// 가이드·사례 모음: 스크롤해서 화면에 들어오는 항목을 하나씩 떠오르게 해요 (홈 화면과 같은 느낌)
+// 가이드·사례 모음·from Team NOKI: 스크롤해서 화면에 들어오는 항목을 하나씩 떠오르게 해요 (홈 화면과 같은 느낌)
 //   같은 때 들어온 항목끼리는 조금씩 늦게 떠서 '하나씩' 보여요
 //   움직임 줄이기 설정이면 은은하게 나타나기만, 스크립트가 없거나 오래된 브라우저면 처음부터 다 보여요
 (function () {
+  // 휴대폰에서 메뉴가 넘치면 지금 보고 있는 탭이 보이게 옆으로 밀어 둬요
+  var cur = document.querySelector(".topnav [aria-current]");
+  if (cur && cur.parentNode.scrollWidth > cur.parentNode.clientWidth) cur.parentNode.scrollLeft = cur.offsetLeft - cur.parentNode.offsetLeft - 16;
   if (!("IntersectionObserver" in window)) return;
   var SEL = [
     ".rule h2", ".rule .std", ".rule dt", ".rule dd", ".rule > p:not(.std)", ".conf-list li", ".rule .cta",
-    ".card", ".note"
+    ".card", ".note", ".scene > div", ".scene .win", ".letter"
   ].join(",");
   var root = document.documentElement;
   root.classList.add(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "calm" : "motion");
