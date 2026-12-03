@@ -120,9 +120,13 @@
     layers.forEach(function (l) {
       var m = matchRoles(l.text || "");
       var role = "other";
+      // 이름표 낱말만 있는 글자('Venue', '장소', 'Dates')는 정보가 아니라 이름표예요 (12/3, 1.psd)
+      //   'Venue'가 장소 규칙(venue)에 걸려 '장소'가 되면, '장소가 작아요'에서 이름표를 내용보다 크게 키웠어요
+      var labelOf = labelRoleOf(l.text);
       if (l.id === titleId) role = "title";
-      else for (var i = 0; i < ORDER.length; i++) if (m.indexOf(ORDER[i]) >= 0) { role = ORDER[i]; break; }
-      out[l.id] = { role: role, matches: m };
+      else if (!labelOf) for (var i = 0; i < ORDER.length; i++) if (m.indexOf(ORDER[i]) >= 0) { role = ORDER[i]; break; }
+      out[l.id] = { role: role, matches: labelOf ? [] : m };
+      if (labelOf && l.id !== titleId) out[l.id].labelRole = labelOf;
     });
     // 이름표 옆 글자: 내용만으로 역할을 못 찾은('그 외') 글자에만 이름표의 역할을 줘요
     if (!L) return out;
