@@ -920,21 +920,23 @@
   }
 
   // ---------------------------------------------------------------- ① 글자 굵기
-  function checkWeight(l, pol, P, env, doc) {
+  function checkWeight(l, pol, P, env, doc, role) {
     var w = l.font && l.font.weightGuess;
     if (P.weight.thinWeights.indexOf(w) < 0) return null; // 얇은 글꼴일 때만 결과를 만들어요
     var shownPt = effectivePt(l, env, doc);
     var big = shownPt >= P.weight.okAbovePt;
-    var status = big ? "pass" : pol.judge === "advisory" ? "advisory" : "warn";
+    // 주최·후원 같은 부가 정보는 '참고'로만 (weight.secondaryAdvisory)
+    var secondary = !!(P.weight.secondaryAdvisory && (P.size.secondaryRoles || []).indexOf(role) >= 0);
+    var status = big ? "pass" : pol.judge === "advisory" || secondary ? "advisory" : "warn";
     var res = {
       check: "weight",
       status: status,
       metric: "얇은 글꼴 (" + (l.font.name || "이름 없음") + ") · " + round(shownPt, 1) + "pt" + (env.sizeBasis === "screen" ? " (화면에 보이는 크기)" : "") + (big ? " — 충분히 커서 괜찮아요" : ""),
-      detail: { weightGuess: w, fontName: l.font.name, okAbovePt: P.weight.okAbovePt, shownPt: round(shownPt, 1), sizeBasis: env.sizeBasis },
+      detail: { weightGuess: w, fontName: l.font.name, okAbovePt: P.weight.okAbovePt, shownPt: round(shownPt, 1), sizeBasis: env.sizeBasis, secondary: secondary },
       fix: null
     };
     if (status !== "pass") {
-      res.message = pol.messages.weight;
+      res.message = secondary && pol.judge !== "advisory" ? P.messages.weightSecondary : pol.messages.weight;
       if (pol.fix.allowWeight) res.fix = { type: "weight", fauxBold: true, strategy: pol.fix.strategy, passes: true };
     }
     return res;
@@ -1411,7 +1413,7 @@
       }
       var font = checkFont(l, pol, P, env);
       if (font) results.push(Object.assign({}, common, font));
-      var weight = checkWeight(l, pol, P, env, doc);
+      var weight = checkWeight(l, pol, P, env, doc, roles[l.id].role);
       if (weight) results.push(Object.assign({}, common, weight));
       var spacing = checkSpacing(l, pol, P, env, doc);
       if (spacing) results.push(Object.assign({}, common, spacing));

@@ -140,3 +140,37 @@ test("4) 예전 형식(value만 있는 색 수정)은 글자 전체를 바꾼다
   const runs = findLayer(out.psd.children, 6).layer.text.styleRuns;
   for (const r of runs) assert.equal(r.style.fillColor.r, 0x22);
 });
+
+// 부가 정보의 얇은 글씨도 '참고'로 (12/4 B 결정, 1.psd: 얇은 글꼴 글자 9개가 모두 '주의'라 한꺼번에 굵어졌어요)
+function thinDoc() {
+  const d = fresh();
+  for (const id of [6, 11]) {
+    const l = d.layers.find((x) => x.id === id);
+    l.font = Object.assign({}, l.font, { weightGuess: "light", name: "IBMPlexSansKR-Light" });
+  }
+  return d;
+}
+
+test("1) 주최·후원(그 외)의 얇은 글씨는 '참고', 핵심 정보는 그대로 '주의'", () => {
+  const r = E.checkDocument(thinDoc(), { medium: "wall" });
+  const w11 = find(r, 11, "weight"), w6 = find(r, 6, "weight");
+  assert.equal(r.roles[11], "other");
+  assert.equal(w11.status, "advisory");
+  assert.equal(w11.detail.secondary, true);
+  assert.equal(w11.message, P.messages.weightSecondary);
+  assert.equal(w6.status, "warn");
+  assert.equal(w6.detail.secondary, false);
+});
+
+test("1) 부가 정보의 굵게 수정은 기본으로 안 넣고, 하나씩은 넣을 수 있어요", () => {
+  const r = E.checkDocument(thinDoc(), { medium: "wall" });
+  assert.ok(!E.toApplyFixes(r).some((f) => f.layerId === 11 && f.type === "weight"));
+  assert.ok(E.toApplyFixes(r).some((f) => f.layerId === 6 && f.type === "weight"), "핵심 정보는 그대로 들어가요");
+  assert.ok(E.toApplyFixes(r, { includeAdvisory: true }).some((f) => f.layerId === 11 && f.type === "weight"));
+});
+
+test("1) weight.secondaryAdvisory를 끄면 부가 정보도 예전처럼 '주의'", () => {
+  const p = JSON.parse(JSON.stringify(P));
+  p.weight.secondaryAdvisory = false;
+  assert.equal(find(E.checkDocument(thinDoc(), { medium: "wall" }, p), 11, "weight").status, "warn");
+});

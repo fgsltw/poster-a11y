@@ -146,6 +146,7 @@ const fixes = Engine.toApplyFixes(result);       // → A의 applyFixes(psd, fix
 ### 글자 굵기 (`weight`) — 기준 ① 텍스트 가독성
 - 글꼴 이름이 Thin·Light·ExtraLight 등이면 **얇은 글씨**로 봐요 (`font.weightGuess`)
 - 36pt 이상이면 통과 (큰 제목에 얇은 글꼴은 흔해요). 이 크기도 대비의 '큰 글자'와 같이 쓰는 곳별 기준(SNS는 화면에 보이는 크기)으로 재요. 그보다 작으면 정보 글자는 **주의** + 굵게(`weight`) 제안, 예술 글자는 **참고**
+- **부가 정보**(주최·후원 같은 '그 외' 글자, `size.secondaryRoles`)는 얇아도 **참고** (`weight.secondaryAdvisory`, 12/4 B 결정). 글자 크기처럼 핵심 정보보다 덜 엄격하게 봐요. '참고'라서 자동으로 굵게 바꾸지 않고 하나씩은 넣을 수 있어요. `detail.secondary`, 문구 `weightSecondary`. 1.psd: 얇은 글꼴 글자 9개 중 '주의'는 일시·장소·관람 정보 4개만
 - 보통 굵기 글자는 결과를 만들지 않아요
 
 ### 텍스트 간격 (`spacing`) — 기준 ④ (WCAG 1.4.12)
