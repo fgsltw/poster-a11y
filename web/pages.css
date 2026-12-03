@@ -26,6 +26,8 @@ h1 { font-size: 48px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
 .lead { font-size: 19px; line-height: 1.75; color: #3A3A3C; max-width: 760px; margin: 0 0 40px; }
 /* 넓은 화면에서만 쉼표 뒤 줄바꿈 (좁은 화면은 자연스럽게) */
 @media (max-width: 720px) { .lead .wide-br { display: none; } }
+/* 한 문장씩 한 줄로 (포스터 예시 둘러보기): 긴 첫 문장이 한 줄에 들어가게 폭을 넓혀요. 좁은 화면에서도 문장마다 새 줄에서 시작해요 */
+.lead.lines { max-width: none; word-break: keep-all; }
 @media (max-width: 600px) { h1 { font-size: 32px; } .wrap { padding: 32px 16px 64px; } .top { padding: 12px 16px; } }
 
 /* 가이드 */
