@@ -239,17 +239,17 @@ test("고쳐도 기준을 못 넘으면 '이 색으로 바꾸면 기준을 넘�
 
 test("일시·장소가 작을 때: 예술 글자는 '참고', 정보 글자는 '주의'", () => {
   const hier = (r, id) => r.results.find((x) => x.layerId === id && x.check === "hierarchy");
-  // 일시(6)는 글자 중 작은 편이에요
+  // 일시(6)는 글자 중 작은 편이에요. 전단(40cm)에서는 글자 크기 검사는 통과해서 정보 계층 항목으로 알려요
   const art = fresh();
   art.document.purpose = "art";
-  const a = hier(E.checkDocument(art, { medium: "wall" }), 6);
+  const a = hier(E.checkDocument(art, { medium: "flyer" }), 6);
   assert.equal(a.detail.smallerThanMedian, true);
   assert.equal(a.status, "advisory");
   assert.equal(a.purpose, "art");
 
   const info = fresh();
   info.document.purpose = "info";
-  const i = hier(E.checkDocument(info, { medium: "wall" }), 6);
+  const i = hier(E.checkDocument(info, { medium: "flyer" }), 6);
   assert.equal(i.status, "warn");
   assert.equal(i.purpose, "info");
 
@@ -259,10 +259,24 @@ test("일시·장소가 작을 때: 예술 글자는 '참고', 정보 글자는 
   const date = mixed.layers.find((l) => l.id === 6);
   date.purpose = "art";
   date.purposeSource = "layer";
-  const m = hier(E.checkDocument(mixed, { medium: "wall" }), 6);
+  const m = hier(E.checkDocument(mixed, { medium: "flyer" }), 6);
   assert.equal(m.status, "advisory");
   assert.equal(m.purposeSource, "layer");
 });
+// 글자 크기 검사가 이미 '작다'고 알리면 정보 계층 '장소가 작아요'는 따로 안 띄워요 (12/4, 5.psd: 크기를 두 번 정하게 됐어요)
+test("일시·장소가 작다는 건 글자 크기 항목 하나에서 알려요 (중복 없음)", () => {
+  const d = fresh();
+  d.document.purpose = "info";
+  const r = E.checkDocument(d, { medium: "sns" });
+  const size = r.results.find((x) => x.layerId === 6 && x.check === "size");
+  const hier = r.results.find((x) => x.layerId === 6 && x.check === "hierarchy");
+  assert.notEqual(size.status, "pass");
+  assert.equal(hier.status, "pass");
+  assert.equal(hier.detail.coveredBySize, true);
+  assert.equal(size.detail.keyInfoSmall, "date");
+  assert.match(size.message, /일시 정보라서 다른 글자보다 눈에 잘 띄어야 해요/);
+});
+
 
 test("핵심 정보를 예술로 정하면: 문서 전체가 예술이면 알림 하나로 묶는다", () => {
   const d = fresh();
