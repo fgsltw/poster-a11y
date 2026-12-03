@@ -2902,6 +2902,8 @@
     const s = S.doc.layers.filter((l) => l.visible !== false && l.text && l.text.trim()).map((l) => l.sizePt || 0).sort((a, b) => a - b);
     return s[Math.floor(s.length / 2)] || 12;
   }
+  // 키우기 상한(엔진 size.growCap)에 걸린 크기 수정의 미리보기 이름
+  const CAP_LABEL = { scale: "분위기를 지키는 만큼 키운 모습", rank: "분위기를 지키는 만큼 키운 모습", container: "버튼·띠 안에 들어가는 만큼 키운 모습", edge: "가장자리 여백 안에서 키운 모습" };
   function previewSpecOf(x) {
     const d = x.detail || {};
     const asFix = (r, extra) => {
@@ -2933,7 +2935,7 @@
     if (x.check === "hierarchy") {
       if (d.role && x.layerId != null) {
         const sr = sizeOf(x.layerId);
-        if (sr) return asFix(sr, sr.fix.capped ? { label: sr.fix.cappedBy === "container" ? "버튼·띠 안에 들어가는 만큼 키운 모습" : "분위기를 지키는 만큼 키운 모습", caption: `추천 ${sr.fix.wantPt}pt 대신 ${sr.fix.valuePt}pt` } : { label: "키운 모습" });
+        if (sr) return asFix(sr, sr.fix.capped ? { label: CAP_LABEL[sr.fix.cappedBy] || CAP_LABEL.scale, caption: `추천 ${sr.fix.wantPt}pt 대신 ${sr.fix.valuePt}pt` } : { label: "키운 모습" });
         // 크기 검사에 수정이 없으면 중간 크기까지. 이때도 키우기 상한(크기 순서·배율)을 넘지 않아요
         const l = S.doc.layers.find((y) => y.id === x.layerId);
         const cap = l && Engine.growCapOf(l, S.doc, EnginePolicies);
@@ -2943,10 +2945,10 @@
         return { kind: "fix", fix: { layerId: x.layerId, type: "size", valuePt }, label: valuePt < want ? "분위기를 지키는 만큼 키운 모습" : "중간 크기로 키운 모습" };
       }
       if (d.titleRatio != null) {
-        // 포스터 밖으로 안 나가는 만큼만 키워요 (가장자리에서 포스터 너비의 2% 띄우기)
+        // 포스터 밖으로 안 나가는 만큼만 키워요 (가장자리 여백: 엔진과 같은 Engine.safeMarginPx, 짧은 변의 4%)
         const tl = S.doc.layers.find((l) => l.id === x.layerId);
         const want = halfUp(d.median * EnginePolicies.hierarchy.titleRatioMin);
-        const fit = tl ? Math.floor((tl.sizePt || 0) * Engine.maxScaleInside(tl, S.doc, S.doc.document.widthPx * 0.02) * 2) / 2 : want;
+        const fit = tl ? Math.floor((tl.sizePt || 0) * Engine.maxScaleInside(tl, S.doc, Engine.safeMarginPx(S.doc)) * 2) / 2 : want;
         if (tl && fit <= (tl.sizePt || 0) + 0.5)
           return { kind: "none", layerIds: [x.layerId], note: "포스터 안에서 제목을 더 키울 자리가 없어요. 다른 글자를 조금 줄이거나 제목 자리를 넓혀 주세요." };
         const valuePt = Math.min(want, fit);
@@ -2969,7 +2971,7 @@
     const ratio = x.check === "contrast" && x.fix && x.fix.contrastBefore != null && x.fix.contrastAfter != null
       ? `대비 ${r1(x.fix.contrastBefore)}:1 → ${r1(x.fix.contrastAfter)}:1` : "";
     if (x.check === "size" && x.fix && x.fix.capped)
-      return asFix(x, { label: x.fix.cappedBy === "container" ? "버튼·띠 안에 들어가는 만큼 키운 모습" : "분위기를 지키는 만큼 키운 모습", caption: `추천 ${x.fix.wantPt}pt 대신 ${x.fix.valuePt}pt · 기준에는 못 미쳐요` });
+      return asFix(x, { label: CAP_LABEL[x.fix.cappedBy] || CAP_LABEL.scale, caption: `추천 ${x.fix.wantPt}pt 대신 ${x.fix.valuePt}pt · 기준에는 못 미쳐요` });
     if (x.fix && x.layerId != null) return asFix(x, x.fix.passes === false ? { label: "가장 나은 수정", caption: [ratio, "기준에는 못 미쳐요"].filter(Boolean).join(" · ") } : { label: "이 항목을 고친 모습", caption: ratio });
     // 예술 글자처럼 자동 수정을 넣지 않는 항목도, 고치면 어떻게 되는지는 참고로 보여줘요
     if (x.check === "size" && x.layerId != null && d.recommendedPt && !d.tooBig)

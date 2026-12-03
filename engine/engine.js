@@ -150,6 +150,21 @@
       var pt = floorHalf(size * G.keepBelowRatio);
       if (pt < cap.pt) cap = { pt: pt, by: "rank", scale: scale, name: short(o.text) };
     });
+    // ④ 포스터 가장자리 여백 안에 남는 만큼 (edgeMarginRatio). 쪽마다 정책 여백과 원래 거리 중 작은 쪽
+    var b0 = l.bounds, Wd = doc.document && doc.document.widthPx, Hd = doc.document && doc.document.heightPx;
+    if (G.edgeMarginRatio && b0 && Wd && Hd) {
+      var m = safeMarginPx(doc, P);
+      var side = {
+        left: Math.min(m, Math.max(0, b0.left)), top: Math.min(m, Math.max(0, b0.top)),
+        right: Math.min(m, Math.max(0, Wd - b0.right)), bottom: Math.min(m, Math.max(0, Hd - b0.bottom))
+      };
+      var fe = maxScaleInside(l, doc, side);
+      if (fe !== Infinity) {
+        var withoutEdge = Math.max(cap.pt, me);
+        var ept = Math.max(me, floorHalf(me * fe));
+        if (ept < withoutEdge) cap = { pt: ept, by: "edge", scale: scale, name: null, marginPx: Math.round(m), withoutEdgePt: withoutEdge };
+      }
+    }
     // ③ 글자를 감싼 버튼·띠 안에 들어가는 만큼 (데이터 v0.8 background.container)
     var box = l.background && l.background.container, b = l.bounds;
     if (box && b && G.containerSidePad != null) {
@@ -169,7 +184,7 @@
       if (b.top < o.y) f = Math.min(f, lim(b.top, o.y, box.top + pad.top));
       if (b.bottom > o.y) f = Math.min(f, lim(b.bottom, o.y, box.bottom - pad.bottom));
       if (f !== Infinity) {
-        var withoutContainer = Math.max(cap.pt, me);
+        var withoutContainer = cap.by === "edge" ? cap.withoutEdgePt : Math.max(cap.pt, me);
         var cpt = Math.max(me, floorHalf(me * f));
         if (cpt < withoutContainer) cap = { pt: cpt, by: "container", scale: scale, name: null, container: box, pad: pad, withoutContainerPt: withoutContainer };
       }
@@ -255,6 +270,12 @@
             res.detail.growCap.containerGrow = g;
             res.detail.growCap.targetPt = targetPt;
             msg = fmt(noRoom ? P.messages.sizeCappedContainerNoRoom : P.messages.sizeCappedContainer, { pt: cap.pt, targetPt: targetPt, grow: grow });
+          } else if (cap.by === "edge") {
+            // 가장자리가 없었다면 키웠을 크기(다른 상한까지)를 목표로, 안쪽으로 옮기라고 알려요
+            var edgeTarget = Math.min(recommendedPt, cap.withoutEdgePt);
+            res.detail.growCap.marginPx = cap.marginPx;
+            res.detail.growCap.targetPt = edgeTarget;
+            msg = fmt(noRoom ? P.messages.sizeCappedEdgeNoRoom : P.messages.sizeCappedEdge, { pt: cap.pt, targetPt: edgeTarget });
           } else {
             msg = noRoom ? fmt(P.messages.sizeCappedNoRoom, { reason: reason }) : fmt(P.messages.sizeCapped, { pt: cap.pt, wantPt: recommendedPt, reason: reason });
           }
@@ -935,16 +956,24 @@
 
   // 글자 기준점(origin)을 중심으로 키울 때 포스터 밖으로 안 나가는 최대 배율 (psd-apply 의 키우기와 같은 방식)
   //   margin: 포스터 가장자리에서 띄울 px
+  //   margin: 숫자(네 쪽 같게) 또는 { left, top, right, bottom } (쪽마다)
   function maxScaleInside(l, doc, margin) {
-    var b = l.bounds, W = doc.document.widthPx, H = doc.document.heightPx, m = margin || 0;
+    var b = l.bounds, W = doc.document.widthPx, H = doc.document.heightPx;
+    var m = typeof margin === "object" && margin ? margin : { left: margin || 0, top: margin || 0, right: margin || 0, bottom: margin || 0 };
     if (!b || !W || !H) return Infinity;
     var ox = l.origin ? l.origin.x : b.left, oy = l.origin ? l.origin.y : b.bottom;
     var f = Infinity;
-    if (b.left < ox) f = Math.min(f, (ox - m) / (ox - b.left));
-    if (b.right > ox) f = Math.min(f, (W - m - ox) / (b.right - ox));
-    if (b.top < oy) f = Math.min(f, (oy - m) / (oy - b.top));
-    if (b.bottom > oy) f = Math.min(f, (H - m - oy) / (b.bottom - oy));
+    if (b.left < ox) f = Math.min(f, (ox - m.left) / (ox - b.left));
+    if (b.right > ox) f = Math.min(f, (W - m.right - ox) / (b.right - ox));
+    if (b.top < oy) f = Math.min(f, (oy - m.top) / (oy - b.top));
+    if (b.bottom > oy) f = Math.min(f, (H - m.bottom - oy) / (b.bottom - oy));
     return Math.max(0, f);
+  }
+  // 포스터 가장자리 여백(px) = 짧은 변 × size.growCap.edgeMarginRatio. 화면의 제목 키우기도 같은 값을 써요
+  function safeMarginPx(doc, P) {
+    P = P || DEFAULT_POLICIES;
+    var G = P.size.growCap, W = doc.document.widthPx, H = doc.document.heightPx;
+    return G && G.edgeMarginRatio && W && H ? Math.min(W, H) * G.edgeMarginRatio : 0;
   }
 
   // 원래 굵기 → regular / bold / extraBold
@@ -1653,6 +1682,7 @@
 
   return {
     maxScaleInside: maxScaleInside,
+    safeMarginPx: safeMarginPx,
     growCapOf: growCapOf,
     isDefaultFix: isDefaultFix,
     checkDocument: checkDocument,

@@ -59,6 +59,7 @@ const fixes = Engine.toApplyFixes(result);       // → A의 applyFixes(psd, fix
   - 상한에 걸리면 `fix.capped: true`, `fix.passes: false`, `fix.wantPt`(추천), `detail.growCap`. 문구는 '분위기를 지키려고 n pt까지만 … 대체텍스트나 큰 글씨 안내문에도'. **기준에 못 미쳐도 '모두 추가'에 들어가요**
   - 지금보다 키울 자리가 없으면 수정 없이 `sizeCappedNoRoom` 문구만. `growCap: null`이면 예전처럼 추천 크기 그대로
   - ③ **글자를 감싼 버튼·띠** (12/4, 데이터 v0.8 `background.container`): 그 안에 여백을 두고 들어가는 만큼만 키워요. 여백은 도형 높이 × `containerSidePad`(좌우 0.35, 알약 양 끝이 둥글어서)·`containerTopPad`(위아래 0.15), 원래 여백이 더 좁으면 원래 여백까지만. 글자는 기준점(`origin`)을 중심으로 커진다고 보고 쪽마다 넘지 않는 배율을 구해요. 걸리면 `fix.cappedBy: "container"`, 문구 '버튼·띠 안에서는 15pt까지 … 18.5pt로 키우려면 버튼·띠를 가로 20% 키운 뒤 글자를 키워 주세요' (`detail.growCap.containerGrow`, `targetPt` = 버튼이 없었다면 키웠을 크기). **도형은 자동으로 바꾸지 않아요** (3.psd처럼 버튼과 QR이 한 레이어에 합쳐져 있기도 해서)
+  - ④ **포스터 가장자리 여백** (12/4, 4.psd): 키운 글자가 가장자리에서 짧은 변 × `edgeMarginRatio`(0.04, 1080px → 43px, A3 인쇄 약 12mm) 안쪽에 남게 해요. 근거: 인쇄소 권장 재단 안전 여백 3~5mm보다 넉넉하게, 휴대폰에서도 가장자리 글자는 읽기 어려워요 (임시값 ③). 원래 그보다 붙어 있던 쪽은 원래 거리까지만. 걸리면 `fix.cappedBy: "edge"`, 문구 '포스터 가장자리에 너무 붙지 않게 20pt까지만 … 22.5pt로 키우려면 글자를 안쪽으로 옮긴 뒤 키워 주세요'. `Engine.safeMarginPx(doc)`를 화면의 제목 키우기도 같이 써요 (예전 너비의 2%)
   - `Engine.growCapOf(layer, doc, policies, secondary)`: 화면의 '장소가 작아요' 중간 크기 수정도 이 상한을 써요
 - **저시력(0.3):** 기본은 통과한 글자에 '참고'로만 적어요 (`lowVisionRequired: false`). `true`로 바꾸면 통과 기준과 추천 크기가 저시력 기준(약 16.7′)까지 올라가요
 - SNS는 휴대폰 화면(너비 65mm, 35cm 거리)에 보이는 크기로 계산해요
