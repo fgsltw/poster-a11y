@@ -1251,6 +1251,45 @@
         fix: null
       }));
     });
+
+    // 자동 수정이 없는 글자(예술 글자 등)의 참고 그림 크기(detail.previewPt)도 다른 글자와 겹치지 않는 만큼만 (12/4)
+    //   정보 글자의 '겹치지 않는 최대 크기'와 같은 기준(겹침·줄 사이)으로, 다른 글자는 실제로 고친 크기(fitted)로 봐요.
+    //   원래부터 겹쳐 있던 글자(5.psd 'Twenty artists…'와 세로 제목)는 디자인 그대로라 따지지 않아요
+    layers.forEach(function (l) {
+      var sizeRes = perLayer[l.id] && perLayer[l.id].size;
+      if (!sizeRes || sizeRes.fix || !sizeRes.detail || !(sizeRes.detail.previewPt > (l.sizePt || 0)) || !l.sizePt) return;
+      var start = scaledBox(l, 1);
+      if (!start) return;
+      var already = {};
+      layers.forEach(function (o) { if (o.id !== l.id && fitted[o.id] && overlaps(start, fitted[o.id], L.overlapTolerancePx)) already[o.id] = true; });
+      var blockers = [];
+      var okAt = function (factor) {
+        var b = scaledBox(l, factor), em = (l.sizePx || 0) * factor, hit = null;
+        if (overflowOf(b, W, H, 0)) return false;
+        layers.some(function (o) {
+          if (o.id === l.id || !fitted[o.id] || already[o.id]) return false;
+          if (overlaps(b, fitted[o.id], L.overlapTolerancePx) || tooClose(b, em, fitted[o.id], emFitted[o.id], origGap(l, o))) { hit = o; return true; }
+          return false;
+        });
+        if (hit && blockers.indexOf(hit) < 0) blockers.push(hit);
+        return !hit;
+      };
+      var max = sizeRes.detail.previewPt / l.sizePt;
+      if (okAt(max)) return;
+      blockers = [];
+      var f = 1;
+      for (var k = 0; k < L.fitMaxRounds; k++) {
+        var next = Math.min(max, f * L.fitStep);
+        if (!okAt(next)) break;
+        f = next;
+      }
+      var pt = Math.floor(l.sizePt * f * 2) / 2;
+      var d = sizeRes.detail;
+      d.previewLayout = { wantPt: d.previewPt, blockedBy: blockers.map(function (o) { return o.id; }), note: blockers.length ? describeProblem({ hits: blockers, overflow: null }) : null };
+      if (pt <= l.sizePt + 0.25) { d.previewPt = l.sizePt; d.previewNoRoom = true; }
+      else d.previewPt = pt;
+      d.previewCappedBy = "layout";
+    });
     return out;
   }
 

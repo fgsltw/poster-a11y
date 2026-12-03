@@ -2922,7 +2922,7 @@
     return s[Math.floor(s.length / 2)] || 12;
   }
   // 키우기 상한(엔진 size.growCap)에 걸린 크기 수정의 미리보기 이름
-  const CAP_LABEL = { scale: "분위기를 지키는 만큼 키운 모습", rank: "분위기를 지키는 만큼 키운 모습", container: "버튼·띠 안에 들어가는 만큼 키운 모습", edge: "가장자리 여백 안에서 키운 모습" };
+  const CAP_LABEL = { scale: "분위기를 지키는 만큼 키운 모습", rank: "분위기를 지키는 만큼 키운 모습", container: "버튼·띠 안에 들어가는 만큼 키운 모습", edge: "가장자리 여백 안에서 키운 모습", layout: "겹치지 않는 만큼 키운 모습" };
   function previewSpecOf(x) {
     const d = x.detail || {};
     const asFix = (r, extra) => {
@@ -2995,6 +2995,9 @@
     // 예술 글자처럼 자동 수정을 넣지 않는 항목도, 고치면 어떻게 되는지는 참고로 보여줘요
     // 자동 수정이 없는 글자(예술 글자 등): 엔진이 상한(분위기·버튼·가장자리) 안에서 정한 previewPt로 (12/4, 5.psd)
     if (x.check === "size" && x.layerId != null && d.recommendedPt && !d.tooBig) {
+      // 키우면 다른 글자와 겹쳐서 키울 자리가 없으면 그림 대신 안내 (엔진 checkLayout, 12/4)
+      if (d.previewNoRoom)
+        return { kind: "none", layerIds: [x.layerId].concat((d.previewLayout && d.previewLayout.blockedBy) || []), note: "키우면 다른 글자와 겹쳐서 이 자리에서는 더 키우기 어려워요. 위치를 옮긴 뒤 키워 주세요." };
       const pt = d.previewPt || d.recommendedPt;
       return { kind: "fix", fix: { layerId: x.layerId, type: "size", valuePt: pt },
         label: d.previewCappedBy ? (CAP_LABEL[d.previewCappedBy] || CAP_LABEL.scale) + " (참고)" : "추천 크기로 키우면 (참고)",
