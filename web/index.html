@@ -37,6 +37,8 @@
 
   /* 홈 화면 */
   .home { max-width: 1040px; margin: 0 auto; padding: 40px 16px 56px; }
+  /* 12/3 팀 피드백: 홈 화면 한글은 낱말 중간에서 줄이 끊기지 않게 (아주 긴 낱말만 넘칠 때 끊어요) */
+  #home { word-break: keep-all; overflow-wrap: break-word; }
   .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 40px; align-items: center; }
   @media (max-width: 820px) { .hero { grid-template-columns: 1fr; gap: 24px; } }
   @media (max-width: 600px) { .hero h1 { font-size: 26px; } .home { padding-top: 24px; } }
@@ -110,7 +112,7 @@
   .stats { grid-column: 1 / -1; list-style: none; margin: 72px 0 0; padding: 48px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
   .stats li { display: flex; flex-direction: column; gap: 8px; }
   .stats .big { font-size: 88px; line-height: 1; font-weight: 600; letter-spacing: -0.04em; color: var(--navy); }
-  .stats .big small { font-size: 32px; font-weight: 700; margin-left: 4px; color: #4A8FD9; vertical-align: super; }
+  .stats .big small { font-size: 32px; font-weight: 700; margin-left: 8px; letter-spacing: 0; color: #4A8FD9; vertical-align: super; } /* 큰 숫자의 좁은 자간(-0.04em)이 ':1'까지 붙여서 겹쳐 보였어요 */
   .stats span { font-size: 17px; font-weight: 600; color: var(--ink); }
   .stats em { font-style: normal; font-size: 13px; color: var(--sub); }
   /* 스크롤해서 보이면 떠올라요. 자바스크립트가 켜 주고, 움직임 줄이기 설정이면 처음부터 그대로 보여요 */
@@ -1079,7 +1081,10 @@
   /* 보이는 정보 + 들리는 정보 (12/1 문제 정의) */
   .how { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
   .how::before { right: calc((100% - 96px) / 4 - 32px); }
-  .how .kind { display: inline-block; margin: 0 0 6px; padding: 2px 10px; border-radius: 980px; background: var(--sky); color: var(--blue); font-size: 13px; font-weight: 700; }
+  .how .kind { display: inline-block; margin: 0; padding: 2px 10px; border-radius: 980px; background: var(--sky); color: var(--blue); font-size: 13px; font-weight: 700; white-space: nowrap; }
+  /* 제목 옆에 '보이는 정보'·'들리는 정보'를 붙여서, 네 단계 설명이 같은 높이에서 시작해요 */
+  .how .ttl { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 4px; }
+  .how .ttl b { margin-bottom: 0; }
   .people { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   @media (max-width: 1100px) { .how { grid-template-columns: repeat(2, minmax(0, 1fr)); } .how::before { display: none; } }
   @media (max-width: 820px) { .people, .how { grid-template-columns: 1fr; } }
@@ -1206,8 +1211,8 @@
     </div>
     <ol class="how">
       <li class="rv" style="--d:0s"><span class="n" aria-hidden="true">1</span><b>준비</b><p>포스터 용도와 보는 사람을 고르고 파일을 올려요.</p></li>
-      <li class="rv" style="--d:.12s"><span class="n" aria-hidden="true">2</span><b>고치기</b><small class="kind">보이는 정보</small><p>잘 안 보이는 글자를 알려드려요. 고친 모습을 원본 옆에서 보고 골라요.</p></li>
-      <li class="rv" style="--d:.24s"><span class="n" aria-hidden="true">3</span><b>대체텍스트</b><small class="kind">들리는 정보</small><p>질문에 답하고 자동으로 찾은 답을 고르면 그림을 말로 옮긴 글이 만들어져요.</p></li>
+      <li class="rv" style="--d:.12s"><span class="n" aria-hidden="true">2</span><div class="ttl"><b>고치기</b><small class="kind">보이는 정보</small></div><p>잘 안 보이는 글자를 알려드려요. 고친 모습을 원본 옆에서 보고 골라요.</p></li>
+      <li class="rv" style="--d:.24s"><span class="n" aria-hidden="true">3</span><div class="ttl"><b>대체텍스트</b><small class="kind">들리는 정보</small></div><p>질문에 답하고 자동으로 찾은 답을 고르면 그림을 말로 옮긴 글이 만들어져요.</p></li>
       <li class="rv" style="--d:.36s"><span class="n" aria-hidden="true">4</span><b>받기</b><p>고친 포스터, 대체텍스트, 큰 글씨 안내문을 함께 받아요.</p></li>
     </ol>
     <div class="steps-cta rv" style="--d:.48s"><button class="btn primary" type="button" id="goStart2">내 포스터 확인하기</button></div>
