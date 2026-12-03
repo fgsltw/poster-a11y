@@ -75,3 +75,38 @@ test("레코드: 기간이 '부터 … 까지'로 읽혀요", () => {
   const r = E.checkDocument(load("sample-record.psd"), { medium: "sns" });
   assert.match(r.altTextDraft, /12월 20일 토요일부터 12월 21일 일요일까지, 오후 6시/);
 });
+
+// 이름표 낱말만 있는 글자는 이름표예요 (12/3, 1.psd): 'Venue'가 장소 규칙(venue)에 걸려 '장소'가 되던 문제
+test("이름표 낱말만 있는 글자는 장소·일시가 아니라 이름표예요 (Venue·Dates·장소 모두 같게)", () => {
+  const layers = [TITLE,
+    L(2, "Dates", 100, 1000, 160, 1015), L(3, "2027. 1. 15 - 3. 28", 100, 1040, 380, 1064, 16),
+    L(4, "Venue", 800, 1000, 860, 1015), L(5, "시립현대미술관 3층 제5전시실", 800, 1040, 1200, 1070, 16),
+    L(6, "장소", 100, 1200, 140, 1215)];
+  const c = R.classify(layers, P.labelLayout);
+  for (const id of [2, 4, 6]) {
+    assert.equal(c[id].role, "other", `${layers.find((l) => l.id === id).text}`);
+    assert.deepEqual(c[id].matches, []);
+  }
+  assert.equal(c[4].labelRole, "place");
+  assert.equal(c[2].labelRole, "date");
+  assert.equal(c[3].role, "date");
+  assert.equal(c[5].role, "place");
+});
+
+test("'Venue: 노들섬'처럼 내용이 붙어 있으면 그대로 장소예요", () => {
+  const c = R.classify([TITLE, L(2, "Venue: 노들섬", 100, 1000, 300, 1020)], P.labelLayout);
+  assert.equal(c[2].role, "place");
+});
+
+test("이름표는 '장소가 작아요' 대상이 아니고, 대체텍스트에도 넣지 않아요", () => {
+  const doc = load("sample-poster.psd");
+  const place = doc.layers.find((l) => R.classify(doc.layers, P.labelLayout)[l.id].role === "place");
+  const b = place.bounds;
+  // 장소 글자 위에 아주 작은 'Venue' 이름표
+  doc.layers.push({ id: 900, name: "Venue", text: "Venue", visible: true, sizePt: 6, sizePx: 25, color: place.color, font: place.font,
+    bounds: { left: b.left, top: b.top - 40, right: b.left + 60, bottom: b.top - 25 }, background: place.background });
+  const r = E.checkDocument(doc, { medium: "wall" });
+  assert.equal(r.roles[900], "other");
+  assert.ok(!r.results.some((x) => x.layerId === 900 && x.check === "hierarchy" && x.detail && x.detail.role), "'장소가 작아요'에 안 나와요");
+  assert.doesNotMatch(r.altTextDraft, /Venue/);
+});
