@@ -135,3 +135,29 @@ test("PSD의 글자 구간 스타일을 레이어 데이터로 읽는다 (v0.5)"
   assert.equal(l.styleRuns[1].underline, true);
   assert.equal(l.styleRuns[0].text, "11.8(토)");
 });
+
+// 12/3: 색각이상 유형을 따로 고를 수 있어요 (기본은 세 가지 모두)
+const readColor = () => extractFromPsd(agPsd.readPsd(fs.readFileSync(path.join(__dirname, "..", "samples", "sample-color.psd")), { useImageData: true }), { fileName: "sample-color.psd" });
+const cvdChecks = (r) => r.results.filter((x) => x.check === "cvd" || x.check === "colorOnly");
+test("색각이상 유형 고르기: true와 세 가지 모두 고른 결과가 같아요", () => {
+  const d = readColor();
+  const all = E.checkDocument(d, { medium: "sns", viewer: "low", colorVision: true });
+  const three = E.checkDocument(d, { medium: "sns", viewer: "low", colorVision: ["protan", "deutan", "tritan"] });
+  assert.deepEqual(all.environment.cvdTypes, ["protan", "deutan", "tritan"]);
+  assert.deepEqual(cvdChecks(three).map((x) => x.layerId + x.check), cvdChecks(all).map((x) => x.layerId + x.check));
+  assert.ok(cvdChecks(all).length >= 2, "샘플에 적색맹 대비·녹색맹 색 구분 문제가 있어요");
+});
+test("색각이상 유형 고르기: 고른 유형의 문제만 나와요", () => {
+  const d = readColor();
+  const types = (r) => cvdChecks(r).flatMap((x) => (x.check === "cvd" ? x.detail.drops.map((p) => p.type) : x.detail.pairs.flatMap((p) => p.lostFor)));
+  const protan = E.checkDocument(d, { medium: "sns", viewer: "low", colorVision: ["protan"] });
+  assert.deepEqual(protan.environment.cvdTypes, ["protan"]);
+  assert.ok(types(protan).length > 0 && types(protan).every((t) => t === "protan"));
+  const tritan = E.checkDocument(d, { medium: "sns", viewer: "low", colorVision: ["tritan"] });
+  // 청색맹으로는 두 색이 구분돼요: 대비 문제는 없고, 색으로만 구분한 강조는 WCAG 1.4.1 '참고'로만 남아요
+  assert.equal(tritan.results.filter((x) => x.check === "cvd").length, 0);
+  assert.ok(tritan.results.filter((x) => x.check === "colorOnly").every((x) => x.status === "advisory" && x.detail.pairs.every((p) => !p.lostFor.length)));
+  const none = E.checkDocument(d, { medium: "sns", viewer: "low", colorVision: [] });
+  assert.equal(none.environment.colorVision, false, "하나도 안 고르면 끈 것과 같아요");
+  assert.equal(cvdChecks(none).length, 0);
+});

@@ -658,6 +658,8 @@
     .pstep .usage legend, .pstep .steplabel { font-size: 19px; min-height: 36px; }
     #drop { padding: 32px 16px; }
   }
+  /* 준비 화면도 한글은 낱말 단위로 줄바꿈 (12/3 팀 피드백) */
+  .start { word-break: keep-all; overflow-wrap: break-word; }
   /* 준비: 누구의 눈으로 */
   .gtip { margin: -4px 0 12px; font-size: 14px; color: var(--sub); text-align: left; }
   .groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; text-align: left; }
@@ -822,7 +824,11 @@
   /* 고른 것은 노란색으로 (흰 바탕 위 포인트): 켠 묶음은 아주 옅은 노랑, 고른 칸은 옅은 노랑 + 남색 테두리 */
   .grp:not(.off) { background: #F5F9FF; border-color: rgba(29,29,31,.35); }
   .olist .opt:has(input:checked) { background: #DCEBFF; }
-  .grp:not(.off) .olist li:not(.opt) { background: #DCEBFF; border-color: var(--navy); } /* 색각이상: 켜면 세 가지 모두 함께 봐요 */
+  /* 색각이상 유형: 체크 상자 (기본은 세 가지 모두 켜요. 12/3 팀 피드백) */
+  .olist .chk .box { width: 18px; height: 18px; border-radius: 4px; border: 2px solid var(--navy); flex: none; display: grid; place-items: center; background: var(--paper); }
+  .olist .chk input:checked ~ .box { background: var(--navy); }
+  .olist .chk input:checked ~ .box::after { content: "✓"; color: #fff; font-size: 12px; font-weight: 700; line-height: 1; }
+  .gwarn { margin: 0; padding: 8px 10px; border-radius: 8px; background: #FFF4E5; color: #8A4B00; font-size: 13px; font-weight: 600; line-height: 1.45; }
   .start .use input:checked + span { background: #DCEBFF; }
   .start .use input:checked + span b::before { content: "✓ "; }
   .pstep .prepsum { background: none; border-radius: 0; padding: 2px 0 2px 16px; border-left: 3px solid var(--signal); }
@@ -851,7 +857,7 @@
   .baracts .autotop:hover { background: var(--sky); border-color: var(--link); }
   .linkbtn, a.linkbtn { color: var(--link); }
   /* 고른 것: 옅은 하늘색 + 파란 테두리 */
-  .start .use input:checked + span, .olist .opt:has(input:checked), .grp:not(.off) .olist li:not(.opt) { background: var(--sky); border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+  .start .use input:checked + span, .olist .opt:has(input:checked) { background: var(--sky); border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
   .grp:not(.off) { background: #F7FAFF; border-color: #C9DDF7; }
   .seg input:checked + span { background: var(--ink); color: #fff; }
   .demo .seg input:checked + span { background: #fff; color: var(--ink); }
@@ -1257,7 +1263,7 @@
   <div class="pstep"><span class="pstep-n" aria-hidden="true">1</span><div class="pbody">
   <fieldset class="usage">
     <legend>어떤 목적의 포스터인가요?</legend>
-    <p class="gtip">두 목적 모두 클리어 뷰의 같은 접근성 기준으로 판단해요. 달라지는 건 알리는 방법이에요.</p>
+    <p class="gtip">내 포스터와 가장 가까운 것을 하나 골라 주세요. 두 목적 모두 클리어 뷰의 같은 접근성 기준으로 판단해요. 달라지는 건 알리는 방법이에요.</p>
     <div class="uses">
       <label class="use"><input type="radio" name="usage" value="info">
         <span><b>정보 전달이 주 목적인 포스터 <button class="help" type="button" data-help="usageInfo" aria-label="정보 전달 목적 설명">?</button></b><small>날짜·장소 같은 필수 정보를 저시력자·색각이상자가 정확히 읽을 수 있는지 검사해요. 기준에 못 미치면 '고쳐야 해요'로 알리고, 무엇을 고칠지 직접 고를 수 있어요.</small></span></label>
@@ -1270,7 +1276,7 @@
   <div class="pstep"><span class="pstep-n" aria-hidden="true">2</span><div class="pbody">
   <fieldset class="usage viewers">
     <legend>누구의 눈으로 확인할까요? <button class="help" type="button" data-help="viewer" aria-label="보는 사람 설명">?</button></legend>
-    <p class="gtip">셋 다 켜 두는 걸 추천해요. 끄면 그 사람을 위한 검사는 빼요.</p>
+    <p class="gtip">아래 저시력과 색각이상, 두 가지 모두 켜 두는 걸 추천해요. 하나를 끄면 그 눈으로 하는 검사는 빼요.</p>
     <div class="groups">
       <div class="grp">
         <label class="gchk"><input type="checkbox" id="gLow" checked><span><b>저시력</b><small>안경을 써도 잘 안 보여요</small></span></label>
@@ -1282,11 +1288,13 @@
       </div>
       <div class="grp">
         <label class="gchk"><input type="checkbox" id="gCvd" checked><span><b>색각이상</b><small>색을 잘 구분하지 못해요</small></span></label>
-        <ul class="olist static" aria-label="함께 확인하는 색각이상">
-          <li><span class="tick" aria-hidden="true">✓</span><span class="ot"><b>적색맹</b><small>빨강이 어둡게 보여요</small></span></li>
-          <li><span class="tick" aria-hidden="true">✓</span><span class="ot"><b>녹색맹</b><small>빨강·초록이 비슷해요 (가장 흔해요)</small></span></li>
-          <li><span class="tick" aria-hidden="true">✓</span><span class="ot"><b>청색맹</b><small>파랑·노랑이 비슷해요</small></span></li>
-        </ul>
+        <p class="gnote">포스터는 보는 사람을 고를 수 없어서, 세 가지 모두 켜 두는 걸 추천해요.</p>
+        <div class="olist" role="group" aria-label="확인할 색각이상">
+          <label class="opt chk"><input type="checkbox" name="cvdType" value="protan" checked><span class="box" aria-hidden="true"></span><span class="ot"><b>적색맹</b><small>빨강이 어둡게 보여요</small></span></label>
+          <label class="opt chk"><input type="checkbox" name="cvdType" value="deutan" checked><span class="box" aria-hidden="true"></span><span class="ot"><b>녹색맹</b><small>빨강·초록이 비슷해요 (가장 흔해요)</small></span></label>
+          <label class="opt chk"><input type="checkbox" name="cvdType" value="tritan" checked><span class="box" aria-hidden="true"></span><span class="ot"><b>청색맹</b><small>파랑·노랑이 비슷해요</small></span></label>
+        </div>
+        <p class="gwarn" id="cvdWarn" role="status" hidden></p>
       </div>
     </div>
   </fieldset>
@@ -1673,8 +1681,8 @@
       case "layout": return "추천 크기로 키웠을 때 다른 글자와 겹치거나 포스터 밖으로 나가는지 미리 계산했어요.";
       case "hierarchy": return "제목·일시·장소 같은 핵심 정보가 잘 보이고, 함께 읽는 정보가 가까이 있는지 봐요.";
       case "keyInfoAsArt": return "일시·장소·가격·접근성 정보는 관람에 꼭 필요해요. 표현 중심으로 정하면 기준에 못 미쳐도 '참고'로만 알려 드리니까, 저시력자나 화면 낭독기 사용자도 알 수 있게 같은 정보를 글로도 함께 제공해 주세요.";
-      case "colorOnly": return "색을 구분하기 어려운 사람은 색만 다르게 한 강조를 알아채지 못해요. 정보는 색과 함께 모양·글자로도 구분해야 해요 (WCAG 1.4.1). 적·녹·청색맹으로 보았을 때 두 색이 거의 같아지는지도 계산했어요.";
-      case "cvd": return "일반 눈으로는 대비가 충분해도, 색각이상이 있으면 특정 색(예: 적색맹에게 빨강)이 어둡게 보여 배경과 구분이 안 될 수 있어요. 적·녹·청색맹으로 보았을 때의 대비를 다시 계산했어요.";
+      case "colorOnly": return `색을 구분하기 어려운 사람은 색만 다르게 한 강조를 알아채지 못해요. 정보는 색과 함께 모양·글자로도 구분해야 해요 (WCAG 1.4.1). ${cvdNamesNow()}으로 보았을 때 두 색이 거의 같아지는지도 계산했어요.`;
+      case "cvd": return `일반 눈으로는 대비가 충분해도, 색각이상이 있으면 특정 색(예: 적색맹에게 빨강)이 어둡게 보여 배경과 구분이 안 될 수 있어요. ${cvdNamesNow()}으로 보았을 때의 대비를 다시 계산했어요.`;
       case "speech": return "화면 낭독기는 글자 모양이 아니라 글자 코드를 읽어요. 영어 단어 속 키릴 글자(ш)나 꾸민 영문(𝓗)은 글자 이름을 하나씩 읽고, 장식 기호는 이름을 읽거나 건너뛰고, 한 글자씩 띄어 쓴 단어(S A L E)는 철자를 하나씩 읽어요 (WCAG 실패 사례 F32). 포스터 모양은 그대로 두고, 대체텍스트와 본문에는 읽기 좋은 글을 써 주세요.";
     }
     return "";
@@ -1861,10 +1869,37 @@
   if (/[?&]dev(=|&|$)/.test(location.search)) $("settingsBox").hidden = false;
   const pick = (n) => document.querySelector(`input[name=${n}]:checked`).value;
   const prepViewer = () => ($("gLow").checked ? pick("viewer0") : "general");
-  const prepCvd = () => $("gCvd").checked;
+  const CVD_ALL = EnginePolicies.colorVision.types; // protan, deutan, tritan
+  const CVD_NAME = EnginePolicies.colorVision.labels;
+  // 안내 문구용 이름: 세 가지 모두면 '적·녹·청색맹', 일부면 '적색맹·녹색맹'
+  const cvdNamesNow = () => { const t = cvdTypesNow(); return t.length === CVD_ALL.length || !t.length ? "적·녹·청색맹" : t.map((x) => CVD_NAME[x]).join("·"); };
+  // 준비 화면에서 고른 색각이상 유형 (색각이상을 끄면 없음)
+  const prepCvdTypes = () => ($("gCvd").checked ? [...document.querySelectorAll("input[name=cvdType]:checked")].map((x) => x.value) : []);
+  const prepCvd = () => prepCvdTypes().length > 0;
+  const cvdTypesNow = () => (S.cvd === false ? [] : Array.isArray(S.cvdTypes) ? S.cvdTypes : CVD_ALL.slice());
+  // 엔진에 넘길 값: 세 가지 모두면 true, 일부면 유형 목록, 없으면 false
+  const cvdEnv = () => { const t = cvdTypesNow(); return t.length === CVD_ALL.length ? true : t.length ? t : false; };
+  // 끈 유형 안내: "녹색맹인 사람은 확인하지 않아요"
+  function cvdWarnText(types) {
+    const off = CVD_ALL.filter((t) => !types.includes(t));
+    return off.length && types.length ? `${off.map((t) => CVD_NAME[t]).join("·")}인 사람은 확인하지 않아요.` : "";
+  }
+  function syncCvd() {
+    const boxes = [...document.querySelectorAll("input[name=cvdType]")];
+    // 색각이상을 켰는데 하나도 안 골랐으면 세 가지 모두 켜요. 셋 다 끄면 색각이상도 꺼요
+    if ($("gCvd").checked && !boxes.some((x) => x.checked)) boxes.forEach((x) => (x.checked = true));
+    boxes.forEach((x) => (x.disabled = !$("gCvd").checked));
+    const t = cvdWarnText(prepCvdTypes());
+    $("cvdWarn").textContent = t; $("cvdWarn").hidden = !t;
+  }
+  document.querySelectorAll("input[name=cvdType]").forEach((x) => x.addEventListener("change", () => {
+    if (![...document.querySelectorAll("input[name=cvdType]")].some((y) => y.checked)) { $("gCvd").checked = false; }
+    syncGroups(); prepSum();
+  }));
   function syncGroups() {
     [["gLow", "viewer0"]].forEach(([g, n]) => document.querySelectorAll(`input[name=${n}]`).forEach((r) => (r.disabled = !$(g).checked)));
     document.querySelectorAll(".grp").forEach((el) => el.classList.toggle("off", !el.querySelector(".gchk input").checked));
+    syncCvd();
   }
   // 준비 화면에서 바꾼 것을 지금 파일에 반영 (다시 검사)
   // 바뀐 게 없으면 다시 검사하지 않아요 (다시 검사하면 넣은 수정이 처음으로 돌아가요)
@@ -1872,8 +1907,8 @@
     if (!S.doc) return;
     const v = (n) => document.querySelector(`input[name=${n}]:checked`).value;
     const curUsage = ["info", "art"].includes(S.purposeInfo.document) ? S.purposeInfo.document : null;
-    if (prepViewer() === $("viewer").value && prepCvd() === (S.cvd !== false) && v("medium0") === medium() && (v("usage") || null) === curUsage) return;
-    $("viewer").value = prepViewer(); S.cvd = prepCvd();
+    if (prepViewer() === $("viewer").value && prepCvdTypes().join() === cvdTypesNow().join() && v("medium0") === medium() && (v("usage") || null) === curUsage) return;
+    $("viewer").value = prepViewer(); S.cvd = prepCvd(); S.cvdTypes = prepCvdTypes();
     const m0 = v("medium0");
     if (m0 !== medium()) { document.querySelector(`input[name=medium][value=${m0}]`).checked = true; $("dist").value = EnginePolicies.environments[m0].distanceM; }
     syncSimAcuity(); updateSimFx();
@@ -1888,6 +1923,7 @@
       const set = (n, val) => { const r = document.querySelector(`input[name=${n}][value="${val}"]`); if (r) r.checked = true; };
       $("gLow").checked = $("viewer").value !== "general"; if ($("gLow").checked) set("viewer0", $("viewer").value);
       $("gCvd").checked = S.cvd !== false;
+      document.querySelectorAll("input[name=cvdType]").forEach((x) => (x.checked = !$("gCvd").checked || cvdTypesNow().includes(x.value)));
       syncGroups(); set("medium0", medium());
       set("usage", ["info", "art"].includes(S.purposeInfo.document) ? S.purposeInfo.document : "");
       prepSum();
@@ -2039,7 +2075,7 @@
     const dist = d < 1 ? Math.round(d * 100) + "cm" : d + "m";
     const who = [];
     if ($("gLow").checked) who.push(VIEWER_TEXT[pick("viewer0")]);
-    if ($("gCvd").checked) who.push("색각이상");
+    if ($("gCvd").checked) { const t = prepCvdTypes(); who.push(t.length === CVD_ALL.length ? "색각이상" : t.map((x) => CVD_NAME[x]).join("·")); }
     $("prepSum").innerHTML = (who.length ? `<b>${who.join(" · ")}</b>인 사람의 눈으로` : "<b>일반 눈</b>으로만") +
       ` <b>${mt}(${dist})</b>${mj} 본다고 보고, <b>${USAGE_TEXT[pick("usage")]}</b>으로 검사해요.`;
   }
@@ -2185,7 +2221,7 @@
       S.purposeInfo = PurposeStore.readFromPsd(psd) || PurposeStore.empty();
       // 시작 화면에서 고른 용도가 있으면 그걸로 (PSD에 저장된 목적보다 우선)
       $("viewer").value = prepViewer();
-      S.cvd = prepCvd();
+      S.cvd = prepCvd(); S.cvdTypes = prepCvdTypes();
       const m0 = document.querySelector("input[name=medium0]:checked").value;
       document.querySelector(`input[name=medium][value=${m0}]`).checked = true;
       $("dist").value = EnginePolicies.environments[m0].distanceM;
@@ -2233,7 +2269,7 @@
   // 지금 고른 보는 환경
   const envNow = () => ({
     medium: medium(), distanceM: parseFloat($("dist").value) || undefined, lighting: $("dim").checked ? "dim" : "normal",
-    viewer: $("viewer").value, colorVision: S.cvd !== false,
+    viewer: $("viewer").value, colorVision: cvdEnv(),
     fontInstalled: replaceFontInstalled(),
     fontChoice: $("fontChoice").value, platform: platformNow()
   });
@@ -2342,7 +2378,7 @@
     $("summary").innerHTML = `${n ? `<h2 class="stat"><span class="big">${n}<small>군데</small></span><span class="lbl">잘 안 보이는 곳</span></h2>` : `<h2>고칠 곳이 없어요</h2>`}
       ${n ? `<div class="fixprog"><div class="pbar"><span id="fixBar" style="width:0%"></span></div><span id="fixCount">확인 0 / ${n} · 고침 0</span></div>
         <p class="gallnote"><span id="gallNote"></span> <button class="linkbtn" type="button" id="clearAll" hidden>넣은 수정 모두 빼기</button></p>` : `<p class="lead2">모든 검사를 통과했어요. 바로 받아도 돼요.</p>`}
-      <p class="cond">${esc(env.viewerLabel)}${env.colorVision ? " · 색각이상" : ""} · ${esc(env.mediumLabel)} 기준으로 포스터 검수 중
+      <p class="cond">${esc(env.viewerLabel)}${env.colorVision ? (env.cvdTypes && env.cvdTypes.length < CVD_ALL.length ? " · " + env.cvdTypes.map((x) => CVD_NAME[x]).join("·") : " · 색각이상") : ""} · ${esc(env.mediumLabel)} 기준으로 포스터 검수 중
         <button class="btn small critbtn" type="button" id="openSettings" aria-expanded="false" aria-controls="critPanel">목적 및 대상자 검사 기준 바꾸기</button></p>
       <div class="crit" id="critPanel" hidden></div>
       <div class="after-box" id="afterBox"></div>
@@ -2364,6 +2400,16 @@
     panel.hidden = !on; btn.setAttribute("aria-expanded", String(on));
     if (!on) return;
     panel.querySelector("#critApply").onclick = applyCrit;
+    // 색각이상 유형을 끄면 바로 "…인 사람은 확인하지 않아요". 셋 다 끄면 색각이상도 꺼요
+    const critCvdSync = () => {
+      const boxes = [...panel.querySelectorAll("input[name=critCvdType]")];
+      if (!boxes.some((x) => x.checked)) { $("critCvd").checked = false; boxes.forEach((x) => (x.checked = true)); }
+      boxes.forEach((x) => (x.disabled = !$("critCvd").checked));
+      const t = $("critCvd").checked ? cvdWarnText(boxes.filter((x) => x.checked).map((x) => x.value)) : "";
+      $("critCvdWarn").textContent = t; $("critCvdWarn").hidden = !t;
+    };
+    panel.querySelectorAll("input[name=critCvdType], #critCvd").forEach((x) => x.addEventListener("change", critCvdSync));
+    critCvdSync();
     panel.querySelector("#critClose").onclick = () => { toggleCrit(false); btn.focus(); };
     const sync = () => panel.querySelectorAll("input[name=critViewer]").forEach((r) => (r.disabled = !$("critLow").checked));
     $("critLow").onchange = sync; sync();
@@ -2378,7 +2424,9 @@
     return `<fieldset><legend>누가 보나요?</legend>
         <label class="crow"><input type="checkbox" id="critLow"${low ? " checked" : ""}> <b>저시력</b></label>
         <span class="copts">${lv.map(([v, a, t]) => `<label><input type="radio" name="critViewer" value="${v}"${(low ? viewer : "low") === v ? " checked" : ""}> ${a} <small>${t}</small></label>`).join("")}</span>
-        <label class="crow"><input type="checkbox" id="critCvd"${S.cvd !== false ? " checked" : ""}> <b>색각이상</b> <small>적·녹·청색맹 함께</small></label>
+        <label class="crow"><input type="checkbox" id="critCvd"${S.cvd !== false ? " checked" : ""}> <b>색각이상</b></label>
+        <span class="copts">${CVD_ALL.map((t) => `<label><input type="checkbox" name="critCvdType" value="${t}"${cvdTypesNow().includes(t) || S.cvd === false ? " checked" : ""}> ${CVD_NAME[t]}</label>`).join("")}</span>
+        <p class="cnote" id="critCvdWarn"${cvdWarnText(cvdTypesNow()) ? "" : " hidden"}>${cvdWarnText(cvdTypesNow())}</p>
       </fieldset>
       <fieldset><legend>어떤 목적인가요?</legend>
         <span class="copts">${us.map(([v, t]) => `<label><input type="radio" name="critUsage" value="${v}"${usage === v ? " checked" : ""}> ${t}</label>`).join("")}</span>
@@ -2391,7 +2439,9 @@
     const low = $("critLow").checked;
     $("gLow").checked = low;
     if (low) set("viewer0", document.querySelector("input[name=critViewer]:checked").value);
-    $("gCvd").checked = $("critCvd").checked;
+    const ct = [...document.querySelectorAll("input[name=critCvdType]:checked")].map((x) => x.value);
+    $("gCvd").checked = $("critCvd").checked && ct.length > 0;
+    document.querySelectorAll("input[name=cvdType]").forEach((x) => (x.checked = !$("gCvd").checked || ct.includes(x.value)));
     set("usage", document.querySelector("input[name=critUsage]:checked").value);
     syncGroups(); prepSum();
     applyPrep(); // 바뀐 게 없으면 다시 검사하지 않아요

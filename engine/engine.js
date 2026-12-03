@@ -64,6 +64,12 @@
   }
 
   // ---------------------------------------------------------------- 환경
+  // 확인할 색각이상 유형 (policies.colorVision.types 순서대로)
+  function cvdTypesOf(env, policies) {
+    var all = (policies.colorVision && policies.colorVision.types) || [];
+    if (Array.isArray(env.colorVision)) return all.filter(function (t) { return env.colorVision.indexOf(t) >= 0; });
+    return env.colorVision === false ? [] : all.slice();
+  }
   function resolveEnv(env, policies, doc) {
     env = env || {};
     var medium = env.medium || "wall";
@@ -77,8 +83,10 @@
       viewer: policies.viewers && policies.viewers[env.viewer] ? env.viewer : "general",
       viewerLabel: policies.viewers ? (policies.viewers[env.viewer] || policies.viewers.general).label : "일반 시력",
       acuity: policies.viewers && policies.viewers[env.viewer] ? policies.viewers[env.viewer].acuity : null,
-      // 색각이상(적·녹·청색맹)인 사람도 보나요 (기본: 예)
-      colorVision: env.colorVision !== false,
+      // 색각이상(적·녹·청색맹)인 사람도 보나요 (기본: 예, 세 가지 모두)
+      //   env.colorVision: true(세 가지 모두) / false(안 봐요) / ["protan", ...](고른 유형만)
+      colorVision: cvdTypesOf(env, policies).length > 0,
+      cvdTypes: cvdTypesOf(env, policies),
       // SNS: 휴대폰 화면 너비에 맞춰 보이는 크기
       displayScaleMmPerPx: base.screenWidthMm ? base.screenWidthMm / doc.document.widthPx : null,
       // 글자 크기(pt)를 무엇으로 잴지: "print"(인쇄 크기) / "screen"(휴대폰 화면에 보이는 크기)
@@ -1278,6 +1286,9 @@
     var results = [];
     var perLayer = {};
     var keyInfoAsArt = [];
+    // 색각이상 검사는 고른 유형만 봐요 (세 가지 모두면 policies 그대로)
+    var Pcv = env.cvdTypes.length === P.colorVision.types.length ? P
+      : Object.assign({}, P, { colorVision: Object.assign({}, P.colorVision, { types: env.cvdTypes }) });
     layers.forEach(function (l) {
       l.purposeSuggested = sug.layers[l.id];
       // 실제 목적: 디자이너가 정한 값 → 없으면 문서 목적(복합이 아니면) → 추천값
@@ -1297,9 +1308,9 @@
       perLayer[l.id] = { size: size, contrast: contrast };
       results.push(size, contrast);
       if (env.colorVision) {
-        var cvd = checkCvdContrast(l, contrast, pol, P);
+        var cvd = checkCvdContrast(l, contrast, pol, Pcv);
         if (cvd) results.push(Object.assign({}, common, cvd));
-        var colorOnly = checkColorOnly(l, contrast, pol, P);
+        var colorOnly = checkColorOnly(l, contrast, pol, Pcv);
         if (colorOnly) results.push(Object.assign({}, common, colorOnly));
       }
       var font = checkFont(l, pol, P, env);
