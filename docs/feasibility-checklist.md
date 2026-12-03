@@ -62,6 +62,14 @@
 | 플러그인에서 문서 합성 픽셀(`imaging.getPixels`)로 `LD.summarizePalette`를 불러 `document.palette`를 채울 수 있는지 (큰 문서는 줄여서 읽기) | 확인 필요 (지금은 PSD 변환기만 채워요. 없으면 분위기 칸이 빈 칸) |
 | 플러그인에서 글자가 아닌 레이어의 이름·상자를 읽어 `document.artLayers`를 채울 수 있는지 | 확인 필요 |
 
+## 진짜 굵은 글꼴로 바꾸기 (12/4)
+
+| 확인할 것 | 결과 |
+| --- | --- |
+| `weight` 수정(`postScriptName: "Oswald-Regular"`)을 적용한 PSD를 포토샵에서 열면 Oswald Regular로 보이는지 (가짜 굵게는 꺼진 채로) | 확인 필요 |
+| 브라우저가 '있다'고 본 글꼴(`heavierFontAvailable`)이 포토샵에도 있는지. Adobe Fonts로 켠 글꼴은 브라우저에서 안 보일 수 있어요. 그럴 땐 가짜 굵게로 고쳐요 | 확인 필요 |
+| 글꼴 이름 규칙(`Base-Light`에서 `Base-Regular`)이 맞지 않는 글꼴이 있는지 (예: `HelveticaNeue-Light`의 Regular는 `HelveticaNeue`) | 확인 필요 |
+
 ## 글자를 감싼 버튼·띠 (데이터 v0.8, 12/4)
 
 | 확인할 것 | 결과 |
