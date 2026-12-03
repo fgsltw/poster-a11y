@@ -50,7 +50,7 @@ const FILES = [
   ["web/archive/showcase-after.jpg", "archive/showcase-after.jpg"]
 ];
 
-const PAGES = ["index.html", "dev.html", "guide.html", "archive.html"];
+const PAGES = ["index.html", "dev.html", "guide.html", "archive.html", "about.html"];
 
 // 페이지 안의 경로 바꾸기: [원래 문자열, 바꿀 문자열]
 const REWRITES = [
