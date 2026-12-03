@@ -245,6 +245,13 @@
       res.message = secondary && pol.judge !== "advisory"
         ? fmt(P.messages.sizeSecondary, { pt: recommendedPt })
         : pol.messages.size;
+      // 자동 수정이 없는 글자(예술 글자 등)도 '키우면 어떤지' 참고 그림은 상한(분위기·버튼·가장자리) 안에서 보여 줘요 (12/4, 5.psd)
+      //   예전엔 화면이 상한 없는 추천 크기(16 → 32pt)로 그려서 분위기와 가장자리 여백을 무시했어요
+      if (!tooBig) {
+        var pcap = growCapOf(l, doc, P, secondary);
+        res.detail.previewPt = pcap && pcap.pt < recommendedPt ? pcap.pt : recommendedPt;
+        if (pcap && pcap.pt < recommendedPt) res.detail.previewCappedBy = pcap.by;
+      }
       if (tooBig && !secondary) {
         // 포스터 글자만 키워서는 어려워요 → 큰 글씨 안내문·대체텍스트
         res.message = fmt(P.messages.sizeTooBig, {
@@ -1461,6 +1468,13 @@
       var bad = pol && pol.judge === "advisory" ? "advisory" : "warn";
       // 저시력은 크기 검사에서 '참고'로 알려줘요. 여기서는 고칠 수 없는 경고를 남기지 않아요
       var lowVision = sizeRes && sizeRes.detail.lowVisionReadable;
+      // 글자 크기 검사가 이미 이 글자를 '작다'고 알렸으면 여기서 또 알리지 않아요 (12/4, 5.psd: 크기를 두 번 정하게 됐어요)
+      //   크기 항목 하나에서 고치고, 그 항목에 '장소라서 눈에 잘 띄어야 해요'를 덧붙여요
+      var covered = small && sizeRes && sizeRes.status !== "pass";
+      if (covered) {
+        sizeRes.detail.keyInfoSmall = role;
+        if (sizeRes.message && P.messages.keyInfoSmallInSize) sizeRes.message += " " + fmt(P.messages.keyInfoSmallInSize, { role: R.LABELS[role] });
+      }
       out.push({
         layerId: l.id,
         layerName: l.name,
@@ -1469,11 +1483,11 @@
         purpose: purpose,
         purposeSource: sizeRes ? sizeRes.purposeSource : null,
         check: "hierarchy",
-        status: small ? bad : "pass",
+        status: small && !covered ? bad : "pass",
         metric: R.LABELS[role] + " · 크기 " + (tied > 1 ? "공동 " : "") + rank + "위 (글자 " + sizes.length + "개 중" + (tied > 1 ? ", 같은 크기 " + tied + "개" : "") + ")" +
-          (small ? " · 중간 크기보다 작아요" : ""),
-        message: small ? fmt(P.messages.keyInfoSmall, { role: R.LABELS[role] }) : undefined,
-        detail: { role: role, rank: rank, tied: tied, total: sizes.length, smallerThanMedian: small, lowVisionReadable: lowVision }
+          (small ? " · 중간 크기보다 작아요" : "") + (covered ? " · 글자 크기 항목에서 함께 봐요" : ""),
+        message: small && !covered ? fmt(P.messages.keyInfoSmall, { role: R.LABELS[role] }) : undefined,
+        detail: { role: role, rank: rank, tied: tied, total: sizes.length, smallerThanMedian: small, lowVisionReadable: lowVision, coveredBySize: !!covered }
       });
     });
     return out;

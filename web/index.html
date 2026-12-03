@@ -2993,8 +2993,13 @@
       return asFix(x, { label: CAP_LABEL[x.fix.cappedBy] || CAP_LABEL.scale, caption: `추천 ${x.fix.wantPt}pt 대신 ${x.fix.valuePt}pt · 기준에는 못 미쳐요` });
     if (x.fix && x.layerId != null) return asFix(x, x.fix.passes === false ? { label: "가장 나은 수정", caption: [ratio, "기준에는 못 미쳐요"].filter(Boolean).join(" · ") } : { label: "이 항목을 고친 모습", caption: ratio });
     // 예술 글자처럼 자동 수정을 넣지 않는 항목도, 고치면 어떻게 되는지는 참고로 보여줘요
-    if (x.check === "size" && x.layerId != null && d.recommendedPt && !d.tooBig)
-      return { kind: "fix", fix: { layerId: x.layerId, type: "size", valuePt: d.recommendedPt }, label: "추천 크기로 키우면 (참고)" };
+    // 자동 수정이 없는 글자(예술 글자 등): 엔진이 상한(분위기·버튼·가장자리) 안에서 정한 previewPt로 (12/4, 5.psd)
+    if (x.check === "size" && x.layerId != null && d.recommendedPt && !d.tooBig) {
+      const pt = d.previewPt || d.recommendedPt;
+      return { kind: "fix", fix: { layerId: x.layerId, type: "size", valuePt: pt },
+        label: d.previewCappedBy ? (CAP_LABEL[d.previewCappedBy] || CAP_LABEL.scale) + " (참고)" : "추천 크기로 키우면 (참고)",
+        caption: d.previewCappedBy ? `추천 ${d.recommendedPt}pt 대신 ${pt}pt` : "" };
+    }
     if (x.check === "weight" && x.layerId != null)
       return { kind: "fix", fix: { layerId: x.layerId, type: "weight", fauxBold: true }, label: "굵게 하면 (참고)" };
     return { kind: "none", layerIds: x.layerId != null ? [x.layerId] : [], note: "자동으로 고칠 수 없는 항목이에요. 디자인에서 직접 조정해 주세요." };
