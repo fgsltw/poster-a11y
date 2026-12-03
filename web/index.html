@@ -2918,8 +2918,17 @@
     if (x.check === "layout") return asFix(sizeOf(x.layerId), { label: "추천 크기로 키운 모습" }) ||
       { kind: "none", layerIds: [x.layerId], note: "위치를 옮기거나 여러 줄로 나눠야 해서 자동으로 고친 모습을 만들 수 없어요." };
     if (x.check === "hierarchy") {
-      if (d.role && x.layerId != null) return asFix(sizeOf(x.layerId), { label: "키운 모습" }) ||
-        { kind: "fix", fix: { layerId: x.layerId, type: "size", valuePt: halfUp(medianPt()) }, label: "중간 크기로 키운 모습" };
+      if (d.role && x.layerId != null) {
+        const sr = sizeOf(x.layerId);
+        if (sr) return asFix(sr, sr.fix.capped ? { label: "분위기를 지키는 만큼 키운 모습", caption: `추천 ${sr.fix.wantPt}pt 대신 ${sr.fix.valuePt}pt` } : { label: "키운 모습" });
+        // 크기 검사에 수정이 없으면 중간 크기까지. 이때도 키우기 상한(크기 순서·배율)을 넘지 않아요
+        const l = S.doc.layers.find((y) => y.id === x.layerId);
+        const cap = l && Engine.growCapOf(l, S.doc, EnginePolicies);
+        const want = halfUp(medianPt()), valuePt = cap ? Math.min(want, cap.pt) : want;
+        if (l && valuePt <= (l.sizePt || 0) + 0.25)
+          return { kind: "none", layerIds: [x.layerId], note: "포스터의 크기 순서를 지키면서는 더 키우기 어려워요. 같은 정보를 대체텍스트나 큰 글씨 안내문에도 넣어 주세요." };
+        return { kind: "fix", fix: { layerId: x.layerId, type: "size", valuePt }, label: valuePt < want ? "분위기를 지키는 만큼 키운 모습" : "중간 크기로 키운 모습" };
+      }
       if (d.titleRatio != null) {
         // 포스터 밖으로 안 나가는 만큼만 키워요 (가장자리에서 포스터 너비의 2% 띄우기)
         const tl = S.doc.layers.find((l) => l.id === x.layerId);
@@ -2946,6 +2955,8 @@
     const r1 = (v) => (Math.floor(v * 10 + 1e-9) / 10).toFixed(1);
     const ratio = x.check === "contrast" && x.fix && x.fix.contrastBefore != null && x.fix.contrastAfter != null
       ? `대비 ${r1(x.fix.contrastBefore)}:1 → ${r1(x.fix.contrastAfter)}:1` : "";
+    if (x.check === "size" && x.fix && x.fix.capped)
+      return asFix(x, { label: "분위기를 지키는 만큼 키운 모습", caption: `추천 ${x.fix.wantPt}pt 대신 ${x.fix.valuePt}pt · 기준에는 못 미쳐요` });
     if (x.fix && x.layerId != null) return asFix(x, x.fix.passes === false ? { label: "가장 나은 수정", caption: [ratio, "기준에는 못 미쳐요"].filter(Boolean).join(" · ") } : { label: "이 항목을 고친 모습", caption: ratio });
     // 예술 글자처럼 자동 수정을 넣지 않는 항목도, 고치면 어떻게 되는지는 참고로 보여줘요
     if (x.check === "size" && x.layerId != null && d.recommendedPt && !d.tooBig)

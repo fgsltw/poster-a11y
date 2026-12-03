@@ -7,6 +7,8 @@ const path = require("path");
 const agPsd = require("ag-psd");
 const E = require("../engine/engine.js");
 const P = require("../engine/policies.js");
+// 키우기 상한(size.growCap)을 끈 정책: 추천 크기까지 다 키웠을 때의 배치·다시 검사를 보는 테스트용
+const NOCAP = (() => { const q = JSON.parse(JSON.stringify(require("../engine/policies.js"))); q.size.growCap = null; return q; })();
 const { extractFromPsd } = require("../src/psd-extract.js");
 const { applyFixes, WRITE_OPTIONS } = require("../src/psd-apply.js");
 
@@ -66,9 +68,9 @@ test("저시력 기준으로 보면 우선순위가 높은 곳이 늘어난다",
 });
 
 test("고친 뒤 다시 보면 우선순위가 낮아진다 (그림 위 일정은 충돌이라 남아요)", () => {
-  const r = E.checkDocument(fresh(), { medium: "wall" });
+  const r = E.checkDocument(fresh(), { medium: "wall" }, NOCAP);
   const out = applyFixes(psd, E.toApplyFixes(r));
-  const again = E.checkDocument(extractFromPsd(agPsd.readPsd(agPsd.writePsdBuffer(out.psd, WRITE_OPTIONS), { useImageData: true }), { fileName: "after.psd" }), { medium: "wall" });
+  const again = E.checkDocument(extractFromPsd(agPsd.readPsd(agPsd.writePsdBuffer(out.psd, WRITE_OPTIONS), { useImageData: true }), { fileName: "after.psd" }), { medium: "wall" }, NOCAP);
   for (const id of [6, 8, 9, 10]) assert.equal(of(again, id).level, "low", `레이어 ${id}`);
   assert.equal(of(again, 5).level, "high");
 });

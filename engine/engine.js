@@ -37,6 +37,9 @@
   function ceilHalf(n) {
     return Math.ceil(n * 2) / 2;
   }
+  function floorHalf(n) {
+    return Math.floor(n * 2 + 1e-9) / 2;
+  }
 
   // ---------------------------------------------------------------- 목적 추천
   // 일시·장소·가격·접근성 정보 → 정보 전달
@@ -132,6 +135,25 @@
     return ceilHalf((needEmPx * 72) / doc.document.ppi);
   }
 
+  // 키울 수 있는 가장 큰 크기(pt) (size.growCap): 배율 상한과 크기 순서(위계) 상한 중 작은 값
+  //   크기 순서는 원래 크기로 봐요 (다른 글자의 수정을 적용할지는 디자이너가 정하니까요)
+  //   돌려주는 값: { pt, by: "scale" | "rank", scale, name }  — growCap 이 없으면 null
+  function growCapOf(l, doc, P, secondary) {
+    var G = P.size.growCap, me = l.sizePt || 0;
+    if (!G || !me) return null;
+    var scale = secondary && G.secondaryMaxScale ? G.secondaryMaxScale : G.maxScale;
+    var cap = { pt: floorHalf(me * scale), by: "scale", scale: scale, name: null };
+    (doc.layers || []).forEach(function (o) {
+      if (o.id === l.id || o.visible === false || !o.text || !String(o.text).trim()) return;
+      var size = o.sizePt || 0;
+      if (size < me * G.tierRatio) return;
+      var pt = floorHalf(size * G.keepBelowRatio);
+      if (pt < cap.pt) cap = { pt: pt, by: "rank", scale: scale, name: short(o.text) };
+    });
+    if (cap.pt < me) cap.pt = me;
+    return cap;
+  }
+
   function checkSize(l, env, pol, P, doc, role) {
     var S = P.size;
     var ratio = glyphRatioOf(l, P);
@@ -183,6 +205,19 @@
       } else if (pol.fix.allowSize) {
         // '참고'인 부가 정보 수정은 '모두 추가'에 들어가지 않아요 (하나씩 추가는 가능)
         res.fix = { type: "size", valuePt: recommendedPt, strategy: pol.fix.strategy, passes: true };
+        // 키우기 상한: 포스터의 짜임·분위기를 지키는 만큼만 키우고, 모자라면 억지로 맞추지 않아요
+        var cap = growCapOf(l, doc, P, secondary);
+        if (cap && cap.pt < recommendedPt) {
+          var reason = fmt(P.messages.sizeCapReasons[cap.by], { scale: cap.scale, name: cap.name });
+          res.detail.growCap = { pt: cap.pt, by: cap.by, scale: cap.scale, name: cap.name, wantPt: recommendedPt };
+          if (cap.pt <= (l.sizePt || 0)) {
+            res.fix = null;
+            res.message = fmt(P.messages.sizeCappedNoRoom, { reason: reason });
+          } else {
+            res.fix = { type: "size", valuePt: cap.pt, strategy: pol.fix.strategy, passes: false, capped: true, wantPt: recommendedPt, cappedBy: cap.by };
+            res.message = fmt(P.messages.sizeCapped, { pt: cap.pt, wantPt: recommendedPt, reason: reason });
+          }
+        }
       }
     }
     return res;
@@ -1372,7 +1407,8 @@
     var seen = {}, out = [];
     result.results.forEach(function (r) {
       if (!r.fix || r.layerId == null) return;
-      if (r.fix.passes === false && !opts.includeFailing) return;
+      // 키우기 상한에 걸린 크기 수정(fix.capped)은 기준엔 못 미쳐도 기본으로 넣어요 (분위기를 지키는 만큼 키운 값)
+      if (r.fix.passes === false && !opts.includeFailing && !r.fix.capped) return;
       if (r.status === "pass") return;
       if (r.status === "advisory" && !opts.includeAdvisory) return;
       if (r.fix.layoutWarning && !opts.includeLayoutConflicts) return;
@@ -1502,6 +1538,7 @@
 
   return {
     maxScaleInside: maxScaleInside,
+    growCapOf: growCapOf,
     checkDocument: checkDocument,
     checkAltText: checkAltText,
     sizeArcmin: sizeArcmin,

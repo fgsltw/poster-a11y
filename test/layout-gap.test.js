@@ -8,6 +8,8 @@ const path = require("path");
 const agPsd = require("ag-psd");
 const E = require("../engine/engine.js");
 const P = require("../engine/policies.js");
+// 키우기 상한(size.growCap)을 끈 정책: 추천 크기까지 다 키웠을 때의 배치·다시 검사를 보는 테스트용
+const NOCAP = (() => { const q = JSON.parse(JSON.stringify(require("../engine/policies.js"))); q.size.growCap = null; return q; })();
 const PS = require("../plugin/lib/purpose-store.js");
 const { extractFromPsd } = require("../src/psd-extract.js");
 const { applyFixes, WRITE_OPTIONS } = require("../src/psd-apply.js");
@@ -72,7 +74,7 @@ function twoLines(gapPx) {
 test("추천 크기로 키우면 겹치지는 않아도 줄 사이가 너무 좁아질 때: 경고하고 최대 크기를 준다", () => {
   // 사이 90px: B가 위로 커져도 A와 겹치지는 않지만, 줄 사이가 글자 크기 × 0.3보다 좁아져요 (70~105px가 이 경우)
   const { doc, b } = twoLines(90);
-  const r = E.checkDocument(doc, { medium: "sns", viewer: "low" });
+  const r = E.checkDocument(doc, { medium: "sns", viewer: "low" }, NOCAP);
   const lay = r.results.find((x) => x.layerId === b.id && x.check === "layout");
   assert.ok(lay && lay.status === "warn", lay && lay.metric);
   assert.deepEqual(lay.detail.overlapsWith, [], "겹치지는 않아요");
