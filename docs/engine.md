@@ -53,6 +53,12 @@ const fixes = Engine.toApplyFixes(result);       // → A의 applyFixes(psd, fix
 - 통과 ≥ 15′, 주의 ≥ 10′, 실패 < 10′ (시력 1.0이 겨우 읽는 글자 ≈ 5′)
 - 통과에 필요한 **추천 pt**를 알려줘요
 - **역할별 기준:** 주최·후원·저작권 같은 '그 외' 글자(`secondaryRoles`)는 10′ 이상이면 통과, 못 미치면 **참고** (자동 '모두 추가'에는 안 들어가고 하나씩 추가는 돼요)
+- **키우기 상한 (`size.growCap`, 12/3 팀 임시값):** 기준을 맞추느라 포스터의 짜임·분위기를 깨지 않게, 키울 크기 = min(추천 pt, 아래 두 상한)
+  - ① 배율: 원래 크기의 `maxScale`(1.5)배까지, 부가 정보는 `secondaryMaxScale`(1.25)배까지
+  - ② 크기 순서(위계): 원래 확실히 더 컸던 글자(내 크기의 `tierRatio` 1.2배 이상)의 `keepBelowRatio`(0.95)배까지. 비슷한 크기끼리는 한 층으로 봐요. 다른 글자의 수정은 디자이너가 고르니 **원래 크기**로 봐요
+  - 상한에 걸리면 `fix.capped: true`, `fix.passes: false`, `fix.wantPt`(추천), `detail.growCap`. 문구는 '분위기를 지키려고 n pt까지만 … 대체텍스트나 큰 글씨 안내문에도'. **기준에 못 미쳐도 '모두 추가'에 들어가요**
+  - 지금보다 키울 자리가 없으면 수정 없이 `sizeCappedNoRoom` 문구만. `growCap: null`이면 예전처럼 추천 크기 그대로
+  - `Engine.growCapOf(layer, doc, policies, secondary)`: 화면의 '장소가 작아요' 중간 크기 수정도 이 상한을 써요
 - **저시력(0.3):** 기본은 통과한 글자에 '참고'로만 적어요 (`lowVisionRequired: false`). `true`로 바꾸면 통과 기준과 추천 크기가 저시력 기준(약 16.7′)까지 올라가요
 - SNS는 휴대폰 화면(너비 65mm, 35cm 거리)에 보이는 크기로 계산해요
 

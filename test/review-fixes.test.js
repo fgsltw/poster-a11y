@@ -11,6 +11,8 @@ const path = require("path");
 const agPsd = require("ag-psd");
 const E = require("../engine/engine.js");
 const P = require("../engine/policies.js");
+// 키우기 상한(size.growCap)을 끈 정책: 추천 크기까지 다 키웠을 때의 배치·다시 검사를 보는 테스트용
+const NOCAP = (() => { const q = JSON.parse(JSON.stringify(P)); q.size.growCap = null; return q; })();
 const { extractFromPsd } = require("../src/psd-extract.js");
 const { applyFixes, findLayer, WRITE_OPTIONS } = require("../src/psd-apply.js");
 
@@ -52,9 +54,9 @@ test("1) 핵심 정보(일시·장소·가격·접근성)는 그대로 엄격하
 });
 
 test("2) 모두 고친 뒤 다시 검사하면 저시력 때문에 남는 '주의'가 없다", () => {
-  const r = E.checkDocument(fresh(), { medium: "wall" });
+  const r = E.checkDocument(fresh(), { medium: "wall" }, NOCAP);
   const out = applyFixes(psd, E.toApplyFixes(r));
-  const again = E.checkDocument(extractFromPsd(roundTrip(out.psd), { fileName: "after.psd" }), { medium: "wall" });
+  const again = E.checkDocument(extractFromPsd(roundTrip(out.psd), { fileName: "after.psd" }), { medium: "wall" }, NOCAP);
   const hier = again.results.filter((x) => x.check === "hierarchy" && x.status !== "pass");
   assert.equal(hier.length, 0, hier.map((x) => x.metric).join("\n"));
   // 저시력 정보는 통과한 크기 결과에 '참고'로만 남아요
@@ -70,7 +72,7 @@ test("2) 정책에서 저시력을 판정에 넣으면 통과 기준과 추천 �
   const normal = find(E.checkDocument(fresh(), { medium: "wall" }), 6, "size");
   const s = find(E.checkDocument(fresh(), { medium: "wall" }, strict), 6, "size");
   assert.ok(s.detail.passArcmin > 16 && s.detail.passArcmin < 17);
-  assert.ok(s.fix.valuePt > normal.fix.valuePt);
+  assert.ok(s.detail.recommendedPt > normal.detail.recommendedPt);
   assert.doesNotMatch(s.metric, /참고: 저시력/);
 });
 

@@ -22,6 +22,8 @@ const psd = agPsd.readPsd(fs.readFileSync(file), { useImageData: true });
 const fresh = () => extractFromPsd(psd, { fileName: "sample-poster.psd" });
 const layer = (d, id) => d.layers.find((l) => l.id === id);
 const of = (r, id, check) => r.results.filter((x) => x.layerId === id && x.check === check);
+// 키우기 상한(size.growCap)을 끈 정책: 추천 크기까지 다 키웠을 때의 배치·다시 검사를 보는 테스트용
+const NOCAP = (() => { const q = JSON.parse(JSON.stringify(require("../engine/policies.js"))); q.size.growCap = null; return q; })();
 
 // 레이어를 dx, dy 만큼 옮겨요 (상자와 기준점 함께)
 function move(l, dx, dy) {
@@ -134,7 +136,7 @@ test("④ 줄 간격 1.5배는 본문 크기 글자에만: 큰 제목은 줄끼�
 test("③ 추천 크기로 키웠을 때 다른 글자와 겹치면 '주의'와 겹치지 않는 최대 크기를 알려준다", () => {
   const d = fresh();
   move(layer(d, 8), 0, -50); // 장소를 일시 바로 아래로 (지금은 안 겹침)
-  const r = E.checkDocument(d, { medium: "wall" });
+  const r = E.checkDocument(d, { medium: "wall" }, NOCAP);
   const lay = r.results.filter((x) => x.check === "layout" && x.status === "warn" && (x.layerId === 6 || x.layerId === 8));
   assert.ok(lay.length > 0);
   const x = lay[0];
@@ -146,7 +148,7 @@ test("③ 추천 크기로 키웠을 때 다른 글자와 겹치면 '주의'와 
 
 test("③ 촘촘한 줄이 함께 커져야 하면, 서로 실제로 키울 크기를 기준으로 겹치지 않는 최대 크기를 나눠 가진다", () => {
   // 저시력(0.3) 2m: 아래쪽 일시·장소·가격·접근성 안내는 모두 69pt가 필요해서 서로 겹쳐요
-  const r = E.checkDocument(fresh(), { medium: "wall", distanceM: 2, viewer: "low" });
+  const r = E.checkDocument(fresh(), { medium: "wall", distanceM: 2, viewer: "low" }, NOCAP);
   const fits = [6, 8, 9, 10].map((id) => {
     const x = of(r, id, "layout")[0];
     assert.ok(x && x.status === "warn", "id " + id + " 겹침 주의");

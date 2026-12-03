@@ -181,7 +181,20 @@
       // 역할별 기준: 주최·후원·저작권 표기처럼 '그 외' 글자는 핵심 정보보다 덜 엄격하게 봐요
       //   secondaryRoles 의 글자는 secondaryPassArcmin 이상이면 통과, 미만이면 '참고' (자동 수정 목록에 넣지 않음)
       secondaryRoles: ["other"],
-      secondaryPassArcmin: 10
+      secondaryPassArcmin: 10,
+
+      // 키울 때의 상한 (12/3, 팀 임시값 ③): 기준을 맞추느라 포스터의 짜임과 분위기를 깨지 않게 해요
+      //   키울 크기 = min(추천 크기, 아래 두 상한). 상한에 걸리면 억지로 맞추지 않고, 같은 정보를 대체텍스트·큰 글씨 안내문으로 함께 주라고 알려요
+      //   (1.psd: 'Venue' 10.6pt → 추천 38.5pt(3.6배), 후원 8.6pt → 16.5pt(1.9배)로 커져 포스터를 해쳤어요)
+      growCap: {
+        // ① 배율: 원래 크기의 이 배수까지만 키워요. 부가 정보(secondaryRoles)는 더 적게
+        maxScale: 1.5,
+        secondaryMaxScale: 1.25,
+        // ② 크기 순서(위계): 원래 '확실히 더 컸던' 글자(내 크기의 tierRatio배 이상)보다 작게 남겨요
+        //   그 글자 크기의 keepBelowRatio배까지만 키워요. 비슷한 크기끼리(tierRatio 미만)는 한 층으로 봐서 순서를 따지지 않아요
+        tierRatio: 1.2,
+        keepBelowRatio: 0.95
+      }
     },
 
     // 대비: WCAG 2.x 기준 (1.4.3). 큰 글자 = 18pt 이상 또는 14pt 이상 굵은 글자
@@ -459,6 +472,13 @@
     //   {cm} 한 번에 보이는 지름 · {count} 핵심 정보가 흩어진 곳 수
     messages: {
       // 글자 크기
+      // 키우기 상한 (size.growCap)에 걸렸을 때
+      sizeCapped: "분위기를 지키려고 {pt}pt까지만 키웠어요 ({reason}). 기준({wantPt}pt)에는 모자라니, 같은 정보를 대체텍스트나 큰 글씨 안내문에도 넣어 주세요.",
+      sizeCappedNoRoom: "포스터의 크기 순서를 지키면서는 더 키우기 어려워요 ({reason}). 같은 정보를 대체텍스트나 큰 글씨 안내문에도 넣어 주세요.",
+      sizeCapReasons: {
+        scale: "원래 크기의 {scale}배까지만",
+        rank: "원래 더 컸던 ‘{name}’보다 작게"
+      },
       sizeSecondary: "주최·후원 같은 부가 정보라서 핵심 정보보다 덜 엄격하게 봐요. 그래도 읽히게 하려면 {pt}pt 이상을 권장해요.",
       sizeTooBig: "{viewer}읽으려면 글자가 {pt}pt(포스터 높이의 {percent}%)는 돼야 해요. 포스터 글자만 키워서는 어려워요. 큰 글씨 안내문이나 대체텍스트를 함께 제공해 주세요.",
       largePrintNotice: "큰 글씨 안내문(A4, 고대비)을 만들어 포스터 옆에 붙이거나 QR로 연결해 주세요.",
