@@ -1703,7 +1703,11 @@
         if (mode && f.colorUnchanged) return "혼합 모드를 '표준'으로 (색은 그대로)";
         return mode + (f.runs && f.runs.length ? `글자색 ${f.runs.map((r) => r.value).join(", ")}로 (해당 색만)` : `글자색 ${f.value}로 (밝기만 조절)`);
       }
-      case "backplate": return `글자 뒤에 ${f.color === "#FFFFFF" ? "흰" : "짙은"} 배경 띠 (${Math.round(f.opacity * 100)}%)`;
+      case "backplate": {
+        // 포스터 색으로 만든 띠면 그 색 이름도 (예: '포스터 색(남색)으로 만든 배경 띠')
+        const kind = f.fromColor ? `포스터 색(${Engine.colorName(f.color)})으로 만든` : f.color === "#FFFFFF" ? "흰" : "짙은";
+        return `글자 뒤에 ${kind} 배경 띠 (${Math.round(f.opacity * 100)}%)`;
+      }
       case "weight": return "조금 굵게";
       case "caps": return "'모두 대문자' 끄기";
       case "font": return withRo(`${f.family}${f.weightLabel && f.weightLabel !== "Regular" ? " " + f.weightLabel : ""}`) + " 바꾸기";

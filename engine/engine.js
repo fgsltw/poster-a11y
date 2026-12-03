@@ -259,7 +259,29 @@
   // 배경 띠: 흰색·짙은색 중, (모든 글자색이) 기준을 넘는 가장 옅은 띠를 골라요 (12/3)
   //   불투명도는 backplate.minOpacity부터 opacityStep씩 올려 maxOpacity(목적별)까지 찾아요
   //   어느 색도 기준을 못 넘으면 예전처럼 최대 불투명도에서 대비가 가장 좋은 띠 (passes: false)
-  function tryBackplate(textRgbs, bgs, alpha, target, maxOpacity, P, mode) {
+  // 포스터 색으로 만든 띠 색 후보 (contrast.backplate.posterColors). 많이 쓴 색 순서, 짙은 띠 → 밝은 띠
+  //   돌려주는 값: [{ hex, from }]  — from: 바탕이 된 포스터 색
+  function posterPlateColors(doc, P) {
+    var PC = P.contrast.backplate.posterColors, pal = doc && doc.document && doc.document.palette;
+    if (!PC || !pal || !pal.length) return [];
+    var out = [], seen = {};
+    var add = function (lch, from) {
+      var hex = C.rgbToHex(C.oklchToRgb(lch));
+      if (!seen[hex]) { seen[hex] = true; out.push({ hex: hex, from: from }); }
+    };
+    pal.forEach(function (p) {
+      var rgb = C.hexToRgb(p.color);
+      if (!rgb) return;
+      var lch = C.rgbToOklch(rgb);
+      if (lch.C < PC.minChroma) return;
+      add({ L: PC.darkL, C: Math.min(lch.C, PC.darkMaxChroma), h: lch.h }, p.color.toUpperCase());
+      add({ L: PC.lightL, C: Math.min(lch.C, PC.lightMaxChroma), h: lch.h }, p.color.toUpperCase());
+    });
+    return out;
+  }
+
+  //   posterColors: posterPlateColors 결과. 이 색들로 먼저 찾고, 못 넘으면 기본 색(흰색·짙은색)으로 찾아요
+  function tryBackplate(textRgbs, bgs, alpha, target, maxOpacity, P, mode, posterColors) {
     var B = P.contrast.backplate;
     var contrastAt = function (plate, opacity) {
       // 띠를 깐 뒤 글자 밑 색: PSD에 실제로 들어가는 정수 색으로 계산해요 (#46과 같은 반올림 문제)
@@ -272,21 +294,27 @@
       for (var o = B.minOpacity; o < maxOpacity - 1e-9; o += B.opacityStep) steps.push(round(o, 2));
     }
     steps.push(maxOpacity);
-    var lightest = null, best = null;
-    B.colors.forEach(function (hex) {
-      var plate = C.hexToRgb(hex);
-      for (var i = 0; i < steps.length; i++) {
-        var c = contrastAt(plate, steps[i]);
-        if (c >= target) {
-          // 더 옅은 띠가 이겨요. 같은 진하기면 대비가 더 좋은 색
-          if (!lightest || steps[i] < lightest.opacity || (steps[i] === lightest.opacity && c > lightest.contrast)) lightest = { color: hex, opacity: steps[i], contrast: c };
-          return;
+    var best = null;
+    // 이 색들 중 기준을 넘는 가장 옅은 띠. 같은 진하기면: 포스터 색은 앞 순서(많이 쓴 색), 기본 색은 대비가 더 좋은 색
+    var search = function (list, keepOrder) {
+      var lightest = null;
+      list.forEach(function (cand) {
+        var plate = C.hexToRgb(cand.hex);
+        for (var i = 0; i < steps.length; i++) {
+          var c = contrastAt(plate, steps[i]);
+          if (c >= target) {
+            if (!lightest || steps[i] < lightest.opacity || (steps[i] === lightest.opacity && !keepOrder && c > lightest.contrast)) lightest = { color: cand.hex, opacity: steps[i], contrast: c, from: cand.from || null };
+            return;
+          }
         }
-      }
-      var top = contrastAt(plate, maxOpacity);
-      if (!best || top > best.contrast) best = { color: hex, opacity: maxOpacity, contrast: top };
-    });
-    if (lightest) { lightest.passes = true; return lightest; }
+        var top = contrastAt(plate, maxOpacity);
+        if (!best || top > best.contrast) best = { color: cand.hex, opacity: maxOpacity, contrast: top, from: cand.from || null };
+      });
+      return lightest;
+    };
+    var found = (posterColors && posterColors.length && search(posterColors, true)) ||
+      search(B.colors.map(function (hex) { return { hex: hex }; }));
+    if (found) { found.passes = true; return found; }
     best.passes = false;
     return best;
   }
@@ -524,10 +552,11 @@
     var plateBlockedByArt = docPurpose === "mixed" && overArt && !P.purposes.mixed.allowBackplateOverArt;
     var plateAllowed = pol.fix.allowBackplate && !plateBlockedByArt;
     if (plateAllowed) {
-      var plate = tryBackplate(hexes.map(C.hexToRgb), bgs, alpha, fixTarget, pol.fix.backplateMaxOpacity, P, mode);
-      if (!plate.passes && fixTarget > target) plate = tryBackplate(hexes.map(C.hexToRgb), bgs, alpha, target, pol.fix.backplateMaxOpacity, P, mode);
+      var posterColors = posterPlateColors(doc, P);
+      var plate = tryBackplate(hexes.map(C.hexToRgb), bgs, alpha, fixTarget, pol.fix.backplateMaxOpacity, P, mode, posterColors);
+      if (!plate.passes && fixTarget > target) plate = tryBackplate(hexes.map(C.hexToRgb), bgs, alpha, target, pol.fix.backplateMaxOpacity, P, mode, posterColors);
       if (plate.passes) {
-        res.fix = { type: "backplate", color: plate.color, opacity: plate.opacity, paddingMm: P.contrast.backplate.paddingMm, strategy: pol.fix.strategy, passes: true, contrastBefore: round(worst, 2), contrastAfter: round(plate.contrast, 2) };
+        res.fix = { type: "backplate", color: plate.color, opacity: plate.opacity, paddingMm: P.contrast.backplate.paddingMm, strategy: pol.fix.strategy, passes: true, contrastBefore: round(worst, 2), contrastAfter: round(plate.contrast, 2), fromColor: plate.from || undefined };
         return res;
       }
     }
@@ -538,7 +567,7 @@
     res.fix = colorFix("minimal", false);
     // 그레이디언트 덮기는 색을 못 바꾸니, 기준에 못 미쳐도 가장 나은 배경 띠를 보여 줘요
     if (!res.fix && gradientFill && plateAllowed && plate) {
-      res.fix = { type: "backplate", color: plate.color, opacity: plate.opacity, paddingMm: P.contrast.backplate.paddingMm, strategy: "minimal", passes: false, contrastBefore: round(worst, 2), contrastAfter: round(plate.contrast, 2) };
+      res.fix = { type: "backplate", color: plate.color, opacity: plate.opacity, paddingMm: P.contrast.backplate.paddingMm, strategy: "minimal", passes: false, contrastBefore: round(worst, 2), contrastAfter: round(plate.contrast, 2), fromColor: plate.from || undefined };
     }
     if (res.status === "fail" && pol.messages.contrastNoFix) res.message = pol.messages.contrastNoFix;
     if (policyKey === "info" && plateBlockedByArt) {
