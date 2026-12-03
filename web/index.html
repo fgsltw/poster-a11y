@@ -134,6 +134,27 @@
   .steps-cta .btn { padding: 16px 40px; font-size: 18px; }
   @media (max-width: 820px) { .steps-cta { margin-top: 40px; } .steps-cta .btn { width: 100%; } }
 
+  /* 우리가 바라는 장면 · 만든 사람들의 편지 (배경은 아직 임시: 장면 흰색, 편지 연회색) */
+  .todo { display: inline-block; margin: 0; padding: 4px 12px; background: #FFF0A8; border: 2px dashed var(--ink); border-radius: 6px; color: var(--ink); font-size: 16px; line-height: 1.6; word-break: keep-all; }
+  .scene { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+  .scene .sub2 { word-break: keep-all; }
+  .scene .todo { margin-top: 20px; }
+  @media (max-width: 820px) { .scene { grid-template-columns: 1fr; gap: 32px; } }
+  .win { margin: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 24px 60px rgba(29,29,31,.12); }
+  .win-bar { position: relative; display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: #F5F5F7; border-bottom: 1px solid var(--line); }
+  .win-bar i { width: 12px; height: 12px; border-radius: 50%; background: #FF5F57; }
+  .win-bar i:nth-child(2) { background: #FEBC2E; } .win-bar i:nth-child(3) { background: #28C840; }
+  .home .win-title { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0; line-height: 1.4; color: var(--ink); pointer-events: none; }
+  .win-img { display: grid; place-items: center; aspect-ratio: 16 / 10; padding: 24px; background: #FFF0A8; text-align: center; }
+  .win-img .todo { background: transparent; }
+  .letter-sec { background: #F5F5F7; box-shadow: 0 0 0 100vmax #F5F5F7; clip-path: inset(0 -100vmax); }
+  .letter { max-width: 860px; margin: 0 auto; width: 100%; }
+  .letter .win-body { padding: 40px 48px 44px; font-size: 18px; line-height: 1.8; color: var(--ink); word-break: keep-all; }
+  .letter .win-body p { margin: 0 0 20px; }
+  .letter .win-body p:last-child { margin: 0; }
+  .letter .sign { font-weight: 700; }
+  @media (max-width: 600px) { .letter .win-body { padding: 24px 20px 28px; font-size: 16px; } }
+
   /* 자주 묻는 질문: 누르면 펼쳐져요 */
   .faq-sec h2 { margin: 0 0 32px; }
   .faq { max-width: 820px; border-top: 2px solid var(--navy); }
@@ -155,8 +176,8 @@
     #home { padding-top: 0; padding-bottom: 0; }
     #home > section { scroll-snap-align: start; scroll-snap-stop: always; min-height: 100vh; min-height: 100svh; box-sizing: border-box; padding-top: 56px; padding-bottom: 56px; margin-top: 0; }
     #home > .hero { scroll-snap-align: none; min-height: calc(100svh - var(--top-h, 56px)); padding-top: 32px; padding-bottom: 32px; }
-    #home > .eyes-sec, #home > .steps-sec, #home > .faq-sec { display: flex; flex-direction: column; justify-content: center; }
-    #home > .faq-sec { scroll-snap-stop: normal; }
+    #home > .eyes-sec, #home > .steps-sec, #home > .faq-sec, #home > .scene-sec, #home > .letter-sec { display: flex; flex-direction: column; justify-content: center; }
+    #home > .faq-sec, #home > .letter-sec { scroll-snap-stop: normal; }
     #home > .why, #home > .nums { align-content: center; }
     #home .people { margin-top: 48px; }
     #home .bars { height: 300px; }
@@ -1139,6 +1160,21 @@
     </figure>
   </section>
 
+  <!-- 우리가 바라는 장면 (빈칸은 내용이 정해지면 채워요) -->
+  <section class="band scene-sec" aria-labelledby="sceneTitle">
+    <div class="scene">
+      <div class="rv">
+        <h2 id="sceneTitle" class="focus">우리가 바라는 장면</h2>
+        <p class="sub2">저시력인 관객도 포스터를 보고 날짜와 장소를 바로 알 수 있는 공연장.<br>디자이너는 디자인을 포기하지 않고, 관객은 정보를 놓치지 않는 것.</p>
+        <p class="todo">[팀이 이 문제를 처음 알게 된 계기 한두 문장]</p>
+      </div>
+      <figure class="win rv" style="--d:0.2s">
+        <div class="win-bar" aria-hidden="true"><i></i><i></i><i></i><span class="win-title">바라는_장면.jpg</span></div>
+        <div class="win-img"><p class="todo">[사진 또는 일러스트: 포스터를 보는 관객]</p></div>
+      </figure>
+    </div>
+  </section>
+
   <!-- 홈 설명 B안: 남색 띠(누구를 위해) → 흰 바탕(누구의 눈) → 회색 띠(진행 순서) -->
   <section class="band band-navy why" aria-labelledby="whyTitle">
     <div class="rv">
@@ -1233,6 +1269,19 @@
       <details><summary>검사하지 못하는 글자도 있나요?</summary>
         <p>네. 이미지로 합친(래스터화한) 글자, 사진이나 그림 속 글자, 모양(셰이프)으로 바꾼 글자는 읽지 못해요. 이런 글자는 직접 확인해 주세요.</p></details>
     </div>
+  </section>
+
+  <!-- 만든 사람들의 편지 (빈칸은 내용이 정해지면 채워요) -->
+  <section class="band letter-sec" aria-labelledby="letterTitle">
+    <article class="win letter rv">
+      <div class="win-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><h2 id="letterTitle" class="win-title">만든 사람들의 편지<span aria-hidden="true">.txt</span></h2></div>
+      <div class="win-body">
+        <p>안녕하세요, Clear View를 만든 팀 노키예요.</p>
+        <p class="todo">[왜 만들었는지, 4주 동안 무엇을 배웠는지, 아직 부족한 점은 무엇인지. 솔직하게 3~5문단]</p>
+        <p>Clear View는 아직 초기 버전이에요. 써 보고 불편한 점을 알려 주시면 바로 고칠게요.</p>
+        <p class="sign"><span class="todo">[이름들]</span> 드림</p>
+      </div>
+    </article>
   </section>
 </main>
 
