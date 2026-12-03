@@ -210,6 +210,7 @@ async function readDocument() {
 
   // 3) 배경 픽셀 읽기 — 글자 레이어를 잠시 숨기고 합성 픽셀을 읽어요. 실행 취소 기록은 남기지 않아요.
   const t0 = Date.now();
+  const docW = doc.width, docH = doc.height;
   let bgOk = 0;
   const bgErrors = [];
   await core.executeAsModal(
@@ -224,8 +225,13 @@ async function readDocument() {
           const wasVisible = layer.visible;
           try {
             layer.visible = false;
-            const comp = await readPixels({ documentID: doc.id, sourceBounds: b });
+            // 글자를 감싼 버튼·띠를 찾으려고 글자 둘레보다 넓게 읽어요 (v0.8, 확인 필요: 포토샵에서 직접 안 돌려 봤어요)
+            const pad = Math.max(200, Math.round((b.bottom - b.top) * 4));
+            const wide = { left: Math.max(0, b.left - pad), top: Math.max(0, b.top - pad), right: Math.min(docW, b.right + pad), bottom: Math.min(docH, b.bottom + pad) };
+            const comp = await readPixels({ documentID: doc.id, sourceBounds: wide });
             out.background = LD.summarizeBackground(comp, null, b, { method: "photoshop-hide-text-layer", compositeHasText: false });
+            const container = LD.findContainer(comp, b, out.background, docW, docH);
+            if (container) out.background.container = container;
             bgOk++;
           } catch (e) {
             bgErrors.push(`${layer.name}: ${e.message}`);

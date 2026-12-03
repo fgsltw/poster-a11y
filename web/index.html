@@ -2933,7 +2933,7 @@
     if (x.check === "hierarchy") {
       if (d.role && x.layerId != null) {
         const sr = sizeOf(x.layerId);
-        if (sr) return asFix(sr, sr.fix.capped ? { label: "분위기를 지키는 만큼 키운 모습", caption: `추천 ${sr.fix.wantPt}pt 대신 ${sr.fix.valuePt}pt` } : { label: "키운 모습" });
+        if (sr) return asFix(sr, sr.fix.capped ? { label: sr.fix.cappedBy === "container" ? "버튼·띠 안에 들어가는 만큼 키운 모습" : "분위기를 지키는 만큼 키운 모습", caption: `추천 ${sr.fix.wantPt}pt 대신 ${sr.fix.valuePt}pt` } : { label: "키운 모습" });
         // 크기 검사에 수정이 없으면 중간 크기까지. 이때도 키우기 상한(크기 순서·배율)을 넘지 않아요
         const l = S.doc.layers.find((y) => y.id === x.layerId);
         const cap = l && Engine.growCapOf(l, S.doc, EnginePolicies);
@@ -2969,7 +2969,7 @@
     const ratio = x.check === "contrast" && x.fix && x.fix.contrastBefore != null && x.fix.contrastAfter != null
       ? `대비 ${r1(x.fix.contrastBefore)}:1 → ${r1(x.fix.contrastAfter)}:1` : "";
     if (x.check === "size" && x.fix && x.fix.capped)
-      return asFix(x, { label: "분위기를 지키는 만큼 키운 모습", caption: `추천 ${x.fix.wantPt}pt 대신 ${x.fix.valuePt}pt · 기준에는 못 미쳐요` });
+      return asFix(x, { label: x.fix.cappedBy === "container" ? "버튼·띠 안에 들어가는 만큼 키운 모습" : "분위기를 지키는 만큼 키운 모습", caption: `추천 ${x.fix.wantPt}pt 대신 ${x.fix.valuePt}pt · 기준에는 못 미쳐요` });
     if (x.fix && x.layerId != null) return asFix(x, x.fix.passes === false ? { label: "가장 나은 수정", caption: [ratio, "기준에는 못 미쳐요"].filter(Boolean).join(" · ") } : { label: "이 항목을 고친 모습", caption: ratio });
     // 예술 글자처럼 자동 수정을 넣지 않는 항목도, 고치면 어떻게 되는지는 참고로 보여줘요
     if (x.check === "size" && x.layerId != null && d.recommendedPt && !d.tooBig)

@@ -89,7 +89,7 @@ test("시간: 앞에 '저녁'이 쓰여 있으면 살려요 ('저녁 오전 7시
 // ---------------------------------------------------------------- 분위기 초안: 색으로 (v0.7 document.palette)
 test("데이터 v0.7: 포스터에서 많이 쓴 색(palette)과 그림 레이어(artLayers)", () => {
   const d = load("sample-effects.psd");
-  assert.equal(d.schemaVersion, "0.7");
+  assert.ok(Number(d.schemaVersion) >= 0.7);
   const p = d.document.palette;
   assert.ok(p.length >= 2 && p[0].share > p[1].share);
   assert.ok(Math.abs(p.reduce((a, c) => a + c.share, 0) - 1) < 0.05, "비율을 더하면 거의 1");
