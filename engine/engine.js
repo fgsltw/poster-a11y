@@ -256,17 +256,38 @@
   }
   var COMPLEXITY_LABELS = { simple: "단순한 배경", moderate: "약간 복잡한 배경", busy: "복잡한 그림 배경" };
 
-  // 배경 띠: 흰색·짙은색 중 나은 쪽, 정책이 허락하는 불투명도에서 (모든 글자색이) 기준을 넘는지
+  // 배경 띠: 흰색·짙은색 중, (모든 글자색이) 기준을 넘는 가장 옅은 띠를 골라요 (12/3)
+  //   불투명도는 backplate.minOpacity부터 opacityStep씩 올려 maxOpacity(목적별)까지 찾아요
+  //   어느 색도 기준을 못 넘으면 예전처럼 최대 불투명도에서 대비가 가장 좋은 띠 (passes: false)
   function tryBackplate(textRgbs, bgs, alpha, target, maxOpacity, P, mode) {
-    var best = null;
-    P.contrast.backplate.colors.forEach(function (hex) {
-      var plate = C.hexToRgb(hex);
+    var B = P.contrast.backplate;
+    var contrastAt = function (plate, opacity) {
       // 띠를 깐 뒤 글자 밑 색: PSD에 실제로 들어가는 정수 색으로 계산해요 (#46과 같은 반올림 문제)
-      var under = bgs.map(function (bg) { return C.blendStored(plate, bg, maxOpacity); });
-      var worst = Math.min.apply(null, textRgbs.map(function (t) { return percentile(contrastsFor(t, under, alpha, mode), P.contrast.worstPercentile); }));
-      if (!best || worst > best.contrast) best = { color: hex, opacity: maxOpacity, contrast: worst };
+      var under = bgs.map(function (bg) { return C.blendStored(plate, bg, opacity); });
+      return Math.min.apply(null, textRgbs.map(function (t) { return percentile(contrastsFor(t, under, alpha, mode), P.contrast.worstPercentile); }));
+    };
+    // 찾아볼 불투명도 (옅은 것부터, 마지막은 늘 maxOpacity)
+    var steps = [];
+    if (B.minOpacity != null && B.opacityStep > 0) {
+      for (var o = B.minOpacity; o < maxOpacity - 1e-9; o += B.opacityStep) steps.push(round(o, 2));
+    }
+    steps.push(maxOpacity);
+    var lightest = null, best = null;
+    B.colors.forEach(function (hex) {
+      var plate = C.hexToRgb(hex);
+      for (var i = 0; i < steps.length; i++) {
+        var c = contrastAt(plate, steps[i]);
+        if (c >= target) {
+          // 더 옅은 띠가 이겨요. 같은 진하기면 대비가 더 좋은 색
+          if (!lightest || steps[i] < lightest.opacity || (steps[i] === lightest.opacity && c > lightest.contrast)) lightest = { color: hex, opacity: steps[i], contrast: c };
+          return;
+        }
+      }
+      var top = contrastAt(plate, maxOpacity);
+      if (!best || top > best.contrast) best = { color: hex, opacity: maxOpacity, contrast: top };
     });
-    best.passes = best.contrast >= target;
+    if (lightest) { lightest.passes = true; return lightest; }
+    best.passes = false;
     return best;
   }
 
