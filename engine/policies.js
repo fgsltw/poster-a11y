@@ -287,7 +287,18 @@
       okAbovePt: 36,
       // 주최·후원 같은 부가 정보(size.secondaryRoles)는 얇아도 '참고'로만 알려요 (12/4 B 결정, 1.psd)
       //   글자 크기처럼 핵심 정보보다 덜 엄격하게. '참고'라서 자동으로 굵게 바꾸지 않고, 눌러서 하나씩은 넣을 수 있어요
-      secondaryAdvisory: true
+      secondaryAdvisory: true,
+      // 진짜 굵은 글꼴로 바꾸기 (12/4, 4.psd): 가짜 굵게(Faux Bold)는 획 둘레를 똑같이 덧그려서, 폭이 좁은 글꼴이나 작은 글씨는
+      //   글자 속 빈 공간이 메워지고 옆 글자끼리 붙어 번져 보일 수 있어요. 같은 글꼴의 Regular는 디자이너가 굵기에 맞춰 다시 그린 글꼴이에요
+      //   근거: 획이 아주 얇거나(표준의 0.27배) 아주 굵으면(3.04배) 저시력 읽기 속도가 떨어지고, 그 사이는 비슷했어요 (Chung & Bernard 2018, Vision Research 153)
+      //   글꼴 이름(PostScript)의 얇은 굵기 낱말을 to 로 바꿔요: Oswald-Light → Oswald-Regular, NotoSansKR-ExtraLight → NotoSansKR-Regular
+      //   그 글꼴이 있는지 모르거나 없으면 예전처럼 가짜 굵게 + 안내
+      realBold: {
+        thinTokens: ["ExtraLight", "UltraLight", "Hairline", "Thin", "Light"],
+        to: "Regular",
+        // 화면에서 그 굵기가 깔려 있는지 볼 때 쓰는 CSS 굵기 (원래 굵기와 Regular의 글자 폭이 달라야 Regular가 있는 거예요)
+        cssWeights: { ExtraLight: 200, UltraLight: 200, Hairline: 100, Thin: 100, Light: 300, Regular: 400 }
+      }
     },
 
     // ③ 글자 크기를 키울 때 (확대·재배치): 포스터 밖으로 나가거나 다른 글자와 겹치는지
@@ -521,6 +532,10 @@
       sizeCappedContainer: "글자 뒤 버튼·띠 안에서는 {pt}pt까지 키울 수 있어요. {targetPt}pt로 키우려면 버튼·띠를 {grow} 키운 뒤 글자를 키워 주세요. 어렵다면 같은 정보를 대체텍스트나 큰 글씨 안내문에도 넣어 주세요.",
       sizeCappedContainerNoRoom: "글자 뒤 버튼·띠 안에 더 키울 자리가 없어요. {targetPt}pt로 키우려면 버튼·띠를 {grow} 키운 뒤 글자를 키워 주세요. 어렵다면 같은 정보를 대체텍스트나 큰 글씨 안내문에도 넣어 주세요.",
       sizeGrowAxis: { width: "가로 {pct}%", height: "세로 {pct}%" },
+
+      // 굵게 수정 안내 (weight.realBold)
+      weightFauxNote: "자동 수정은 가짜 굵게(Faux Bold)라 작은 글씨에서는 번져 보일 수 있어요. ‘{name}’ 글꼴이 있으면 그 글꼴로 바꾸는 게 더 좋아요.",
+      weightFauxNoteNoName: "자동 수정은 가짜 굵게(Faux Bold)라 작은 글씨에서는 번져 보일 수 있어요. 같은 글꼴의 Regular 굵기가 있으면 그 글꼴로 바꾸는 게 더 좋아요.",
       weightSecondary: "주최·후원 같은 부가 정보라서 참고로 알려 드려요. 작게 쓰여 잘 안 보이면 Regular 이상으로 굵게 해 주세요.",
       sizeSecondary: "주최·후원 같은 부가 정보라서 핵심 정보보다 덜 엄격하게 봐요. 그래도 읽히게 하려면 {pt}pt 이상을 권장해요.",
       sizeTooBig: "{viewer}읽으려면 글자가 {pt}pt(포스터 높이의 {percent}%)는 돼야 해요. 포스터 글자만 키워서는 어려워요. 큰 글씨 안내문이나 대체텍스트를 함께 제공해 주세요.",

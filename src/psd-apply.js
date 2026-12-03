@@ -7,6 +7,7 @@
  *   - 글자 크기 바꾸기        { layerId, type: "size", valuePt: 18 }
  *   - 글자 뒤 배경 띠 넣기    { layerId, type: "backplate", color: "#FFFFFF", opacity: 0.85, paddingMm: 1.5 }
  *   - 굵게 (가짜 굵게)        { layerId, type: "weight", fauxBold: true }
+ *   - 굵게 (진짜 굵은 글꼴)    { layerId, type: "weight", postScriptName: "Oswald-Regular", family, cssFamilies, weight } (12/4)
  *   - 줄 간격·자간            { layerId, type: "spacing", lineHeight: 1.5, letterSpacingEm: 0 }
  *   - 레이어를 다시 합성해서 미리보기(합성 이미지)를 새로 만들기
  *
@@ -497,7 +498,7 @@
       layer.imageData = { width: nw, height: nh, data: out };
       layer.left -= r; layer.top -= r; layer.right = layer.left + nw; layer.bottom = layer.top + nh;
     }
-    return "가짜 굵게(Faux Bold) 켜기 — 더 굵은 글꼴(Regular·Medium)로 바꾸면 더 좋아요";
+    return "가짜 굵게(Faux Bold) 켜기 — 작은 글씨에서는 번져 보일 수 있어요. 같은 글꼴의 Regular로 바꾸면 더 좋아요";
   }
 
   // 글꼴 바꾸기: 모든 글자 구간의 글꼴을 fix.postScriptName 으로 (fix.upright 면 가짜 기울임도 꺼요).
@@ -860,6 +861,12 @@
       try {
         if (f.type === "color") applied.push({ fix: f, message: applyColor(found.layer, f, psd.colorMode === 4) });
         else if (f.type === "size") { applied.push({ fix: f, message: applySize(found.layer, f.valuePt, ppi) }); sizedIds.push(f.layerId); }
+        else if (f.type === "weight" && f.postScriptName) {
+          // 같은 글꼴의 진짜 굵은 글꼴로 (엔진은 그 글꼴이 있을 때만 이렇게 만들어요). 글꼴 바꾸기와 같은 방식
+          var wr = applyFont(found.layer, f, opts);
+          applied.push({ fix: f, message: wr.message.replace(/^글꼴 → /, "굵기 → ") });
+          if (wr.redrawn) changedIds[f.layerId] = "굵은 글꼴로 바꿨더니";
+        }
         else if (f.type === "weight") applied.push({ fix: f, message: applyWeight(found.layer) });
         else if (f.type === "caps") {
           var cr = applyCaps(found.layer, f, opts);

@@ -157,7 +157,7 @@ test("1) 주최·후원(그 외)의 얇은 글씨는 '참고', 핵심 정보는 
   assert.equal(r.roles[11], "other");
   assert.equal(w11.status, "advisory");
   assert.equal(w11.detail.secondary, true);
-  assert.equal(w11.message, P.messages.weightSecondary);
+  assert.ok(w11.message.startsWith(P.messages.weightSecondary), w11.message);
   assert.equal(w6.status, "warn");
   assert.equal(w6.detail.secondary, false);
 });

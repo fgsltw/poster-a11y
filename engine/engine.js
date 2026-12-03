@@ -97,6 +97,8 @@
       screenCssPxPerPx: base.screenWidthCssPx ? base.screenWidthCssPx / doc.document.widthPx : null,
       // 바꿀 글꼴(policies.fontReplace)을 이 브라우저가 찾았나요: true / false / null(모름). 미리보기·안내에만 써요 (수정은 늘 만들어요)
       fontInstalled: env.fontInstalled === true ? true : env.fontInstalled === false ? false : null,
+      // 글꼴이 있는지 묻는 함수 (화면이 넘겨요): heavierFontOf 결과 → true / false / null(모름). 진짜 굵은 글꼴로 바꿀지 정해요
+      fontAvailable: typeof env.fontAvailable === "function" ? env.fontAvailable : null,
       // 바꿀 글꼴: "recommended"(온고딕) / "system"(내 컴퓨터 기본 고딕, 받을 필요 없음)
       fontChoice: env.fontChoice === "system" ? "system" : "recommended",
       // 운영체제 (기본 고딕을 고를 때): "windows" / "mac" / null(모름)
@@ -993,6 +995,27 @@
   }
 
   // ---------------------------------------------------------------- ① 글자 굵기
+  // 같은 글꼴의 진짜 굵은 글꼴 이름 (weight.realBold): Oswald-Light → { postScriptName: "Oswald-Regular", family: "Oswald", fromWeight: 300 }
+  //   글꼴 이름 끝의 얇은 굵기 낱말(LightItalic의 Light 포함)만 바꿔요. 못 찾으면 null
+  function heavierFontOf(font, P) {
+    var RB = P.weight.realBold, name = font && (font.postScriptName || font.name);
+    if (!RB || !name) return null;
+    for (var i = 0; i < RB.thinTokens.length; i++) {
+      var t = RB.thinTokens[i];
+      var m = new RegExp("^(.*?)[-_ ]?" + t + "(Italic|It|Oblique)?$", "i").exec(name);
+      if (!m || !m[1]) continue;
+      var base = m[1], italic = m[2];
+      return {
+        postScriptName: base + "-" + (italic ? (RB.to === "Regular" ? "" : RB.to) + italic : RB.to),
+        family: base.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2"),
+        familyRaw: base,
+        fromWeight: RB.cssWeights[t] || 300,
+        toWeight: RB.cssWeights[RB.to] || 400
+      };
+    }
+    return null;
+  }
+
   function checkWeight(l, pol, P, env, doc, role) {
     var w = l.font && l.font.weightGuess;
     if (P.weight.thinWeights.indexOf(w) < 0) return null; // 얇은 글꼴일 때만 결과를 만들어요
@@ -1010,7 +1033,19 @@
     };
     if (status !== "pass") {
       res.message = secondary && pol.judge !== "advisory" ? P.messages.weightSecondary : pol.messages.weight;
-      if (pol.fix.allowWeight) res.fix = { type: "weight", fauxBold: true, strategy: pol.fix.strategy, passes: true };
+      var heavier = heavierFontOf(l.font, P);
+      // 그 글꼴이 있는지: 화면이 env.fontAvailable(글꼴)로 알려 줘요 (true/false/null=모름)
+      var has = heavier && typeof env.fontAvailable === "function" ? env.fontAvailable(heavier) : null;
+      res.detail.heavierFont = heavier ? heavier.postScriptName : null;
+      res.detail.heavierFontAvailable = has;
+      if (pol.fix.allowWeight) {
+        if (has === true) {
+          res.fix = { type: "weight", postScriptName: heavier.postScriptName, family: heavier.family, cssFamilies: heavier.family === heavier.familyRaw ? [heavier.family] : [heavier.family, heavier.familyRaw], weight: "regular", fauxBold: false, strategy: pol.fix.strategy, passes: true };
+        } else {
+          res.fix = { type: "weight", fauxBold: true, strategy: pol.fix.strategy, passes: true };
+          res.message += " " + (heavier ? fmt(P.messages.weightFauxNote, { name: heavier.postScriptName }) : P.messages.weightFauxNoteNoName);
+        }
+      }
     }
     return res;
   }
@@ -1563,7 +1598,10 @@
       if (r.fix.type === "color") { f.value = r.fix.value; if (r.fix.runs) f.runs = r.fix.runs; if (r.fix.blendMode) f.blendMode = r.fix.blendMode; }
       if (r.fix.type === "size") f.valuePt = r.fix.valuePt;
       if (r.fix.type === "backplate") { f.color = r.fix.color; f.opacity = r.fix.opacity; f.paddingMm = r.fix.paddingMm; }
-      if (r.fix.type === "weight") f.fauxBold = true;
+      if (r.fix.type === "weight") {
+        if (r.fix.postScriptName) { f.postScriptName = r.fix.postScriptName; f.family = r.fix.family; f.cssFamilies = r.fix.cssFamilies; f.weight = r.fix.weight; }
+        else f.fauxBold = true;
+      }
       if (r.fix.type === "caps") f.caps = r.fix.caps;
       if (r.fix.type === "font") ["family", "postScriptName", "weight", "weightLabel", "cssFamilies", "upright", "installed"].forEach(function (k) { f[k] = r.fix[k]; });
       if (r.fix.type === "emphasis") f.runs = r.fix.runs;
@@ -1684,6 +1722,7 @@
     maxScaleInside: maxScaleInside,
     safeMarginPx: safeMarginPx,
     growCapOf: growCapOf,
+    heavierFontOf: function (font, policies) { return heavierFontOf(font, policies || DEFAULT_POLICIES); },
     isDefaultFix: isDefaultFix,
     checkDocument: checkDocument,
     checkAltText: checkAltText,
