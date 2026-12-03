@@ -1463,16 +1463,24 @@
    *   키우면 다른 글자와 겹치거나 포스터 밖으로 나가는 크기 수정(fix.layoutWarning)은 기본으로 빼요.
    *     → 디자이너가 위치를 옮긴 뒤 직접 켜도록. 넣으려면 opts.includeLayoutConflicts.
    */
+  // 이 결과의 수정을 기본으로 넣나요 (toApplyFixes 기본값, 화면의 [이렇게 고칠게요]가 같은 규칙을 써요)
+  //   '참고'(예술 글자, 주최·후원 같은 부가 정보)는 디자인 의도를 지키려고 기본으로 넣지 않아요. 하나씩 눌러서는 넣을 수 있어요
+  function isDefaultFix(r, opts) {
+    opts = opts || {};
+    if (!r || !r.fix || r.layerId == null) return false;
+    // 키우기 상한에 걸린 크기 수정(fix.capped)은 기준엔 못 미쳐도 기본으로 넣어요 (분위기를 지키는 만큼 키운 값)
+    if (r.fix.passes === false && !opts.includeFailing && !r.fix.capped) return false;
+    if (r.status === "pass") return false;
+    if (r.status === "advisory" && !opts.includeAdvisory) return false;
+    if (r.fix.layoutWarning && !opts.includeLayoutConflicts) return false;
+    return true;
+  }
+
   function toApplyFixes(result, opts) {
     opts = opts || {};
     var seen = {}, out = [];
     result.results.forEach(function (r) {
-      if (!r.fix || r.layerId == null) return;
-      // 키우기 상한에 걸린 크기 수정(fix.capped)은 기준엔 못 미쳐도 기본으로 넣어요 (분위기를 지키는 만큼 키운 값)
-      if (r.fix.passes === false && !opts.includeFailing && !r.fix.capped) return;
-      if (r.status === "pass") return;
-      if (r.status === "advisory" && !opts.includeAdvisory) return;
-      if (r.fix.layoutWarning && !opts.includeLayoutConflicts) return;
+      if (!isDefaultFix(r, opts)) return;
       var key = r.layerId + ":" + r.fix.type;
       if (seen[key]) return;
       seen[key] = true;
@@ -1600,6 +1608,7 @@
   return {
     maxScaleInside: maxScaleInside,
     growCapOf: growCapOf,
+    isDefaultFix: isDefaultFix,
     checkDocument: checkDocument,
     checkAltText: checkAltText,
     sizeArcmin: sizeArcmin,

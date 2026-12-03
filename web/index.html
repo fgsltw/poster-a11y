@@ -2661,7 +2661,9 @@
     //   일부만 고쳤으면: 3개 중 1개 고쳤어요 [이대로 다음] 나머지 2개도 고치기 · 빼기 (일부러 하나만 고칠 수도 있어서 다음이 주 버튼)
     //   첫 곳이 아니면 늘 '← 이전'
     const go = last ? "finish" : "next", goText = last ? "대체텍스트로 →" : "다음 →";
-    const note = `<p class="gstate">${m.doc ? (m.items.every((x) => x.check === "keyInfoAsArt") ? "같은 정보를 대체텍스트나 안내문에도 넣어 주세요." : "배치는 자동으로 바꿀 수 없어요. 오른쪽 그림을 참고해 주세요.") : "자동으로 고치기 어려워요. 오른쪽 ‘고친 뒤’ 그림을 눌러 골라 주세요."}</p><button class="btn primary" type="button" data-g="${go}">${goText}</button>`;
+    // '참고' 수정만 있는 곳(주최·후원 같은 부가 정보, 예술 글자)은 그대로 둬도 된다고 알려요 (12/4)
+    const advisoryOnly = m.items.length > 0 && m.items.every((x) => x.status === "advisory");
+    const note = `<p class="gstate">${m.doc ? (m.items.every((x) => x.check === "keyInfoAsArt") ? "같은 정보를 대체텍스트나 안내문에도 넣어 주세요." : "배치는 자동으로 바꿀 수 없어요. 오른쪽 그림을 참고해 주세요.") : advisoryOnly ? "참고 항목이라 그대로 둬도 괜찮아요. 고치고 싶으면 오른쪽 ‘고친 뒤’ 그림을 눌러 주세요." : "자동으로 고치기 어려워요. 오른쪽 ‘고친 뒤’ 그림을 눌러 골라 주세요."}</p><button class="btn primary" type="button" data-g="${go}">${goText}</button>`;
     const doneHtml = `<p class="gstate ok">✓ 고쳤어요</p><button class="btn primary" type="button" data-g="${go}">${goText}</button><button class="linkbtn" type="button" data-g="undo">빼기</button>`;
     const fixHtml = `<button class="btn primary" type="button" data-g="fix">이렇게 고칠게요</button><button class="linkbtn" type="button" data-g="${go}">건너뛰기</button>`;
     const bubbleHtml = fixed ? doneHtml : qi.length ? fixHtml : note;
@@ -3356,10 +3358,13 @@
   }
   // 지도에서 바로 고치기: 그 글자의 추천 수정 중 '모두 적용'에 들어가는 것들
   //   (기준에 못 미치는 수정, 키우면 겹치는 크기 수정은 빼요 → 설명 창에서 직접 고를 수 있어요)
+  // [이렇게 고칠게요]로 한 번에 넣는 수정: 엔진의 기본 수정 규칙과 같아요 (Engine.isDefaultFix)
+  //   '참고'(주최·후원 같은 부가 정보, 예술 글자)는 넣지 않아요. 그 항목의 '고친 뒤' 그림을 눌러 하나씩은 넣을 수 있어요 (12/4)
+  //   분위기를 지키는 만큼 키운 크기(fix.capped)는 기준에 못 미쳐도 넣어요
   function quickFixItems(layerId) {
     const out = [];
     S.items.forEach((x, i) => {
-      if ((layerId === -1 ? x.layerId != null : x.layerId !== layerId) || !x.fix || x.fix.passes === false || x.fix.layoutWarning) return;
+      if ((layerId === -1 ? x.layerId != null : x.layerId !== layerId) || !Engine.isDefaultFix(x)) return;
       if (applyFixOf(i)) out.push(i);
     });
     return out;
