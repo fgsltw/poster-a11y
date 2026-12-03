@@ -6,6 +6,7 @@ const fs = require("fs");
 const path = require("path");
 const agPsd = require("ag-psd");
 const E = require("../engine/engine.js");
+const P = require("../engine/policies.js");
 const { extractFromPsd } = require("../src/psd-extract.js");
 const LD_VERSION = require("../plugin/lib/layer-data.js").SCHEMA_VERSION;
 const { applyFixes, findLayer, WRITE_OPTIONS } = require("../src/psd-apply.js");
@@ -192,6 +193,41 @@ test("⑤ 일시와 장소가 멀리 떨어져 있으면 '주의'", () => {
   const far = E.checkDocument(d, { medium: "flyer" }).results.find((x) => x.check === "hierarchy" && x.detail.pair);
   assert.equal(far.status, "warn");
   assert.ok(far.detail.gapRatio > 0.12);
+});
+
+// 일시와 장소를 같은 줄 왼쪽·오른쪽 칸에 나란히 두면(1.psd 'Dates | Venue') 가로로 멀어도 가깝다고 봐요 (12/4)
+const pairOf = (d) => E.checkDocument(d, { medium: "flyer" }).results.find((x) => x.check === "hierarchy" && x.detail.pair);
+function sideBySide(dx, dy = 0) {
+  const d = fresh();
+  const date = layer(d, 6), place = layer(d, 8);
+  // 장소를 일시와 같은 높이로 옮기고, 일시 오른쪽 끝에서 dx만큼 오른쪽에
+  move(place, date.bounds.right + dx - place.bounds.left, date.bounds.top + dy - place.bounds.top);
+  return d;
+}
+
+test("⑤ 같은 줄 왼쪽·오른쪽 칸에 나란히 있으면 가로로 멀어도 가까워요", () => {
+  const d = sideBySide(700);
+  const x = pairOf(d);
+  assert.equal(x.status, "pass");
+  assert.equal(x.detail.sameRow, true);
+  assert.ok(x.detail.gapRatio > P.hierarchy.relatedMaxGapRatio, "거리만 보면 멀어요");
+  assert.match(x.metric, /같은 줄에 나란히/);
+});
+
+test("⑤ 높이가 반 넘게 어긋나면 같은 줄이 아니에요 (예전처럼 거리로 봐요)", () => {
+  const d = fresh();
+  const date = layer(d, 6), place = layer(d, 8);
+  const h = Math.min(date.bounds.bottom - date.bounds.top, place.bounds.bottom - place.bounds.top);
+  const x = pairOf(sideBySide(700, Math.ceil(h * (1 - P.hierarchy.relatedSameRowOverlap)) + 2));
+  assert.equal(x.detail.sameRow, false);
+  assert.equal(x.status, "warn");
+});
+
+test("⑤ 같은 줄 기준을 끄면(relatedSameRowOverlap 없음) 예전처럼 거리로만 봐요", () => {
+  const p = JSON.parse(JSON.stringify(P));
+  delete p.hierarchy.relatedSameRowOverlap;
+  const x = E.checkDocument(sideBySide(700), { medium: "flyer" }, p).results.find((y) => y.check === "hierarchy" && y.detail.pair);
+  assert.equal(x.status, "warn");
 });
 
 test("⑤ 제목이 본문과 비슷한 크기면 구별되지 않는다고 알려준다", () => {

@@ -1190,6 +1190,14 @@
     return Math.sqrt(dx * dx + dy * dy);
   }
 
+  // 두 글자 상자가 같은 줄에 있나요: 세로로 겹치는 길이가 작은 쪽 높이의 ratio 이상 (ratio 없으면 늘 아니에요)
+  function sameRow(a, b, ratio) {
+    if (ratio == null) return false;
+    var overlap = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    var h = Math.min(a.bottom - a.top, b.bottom - b.top);
+    return h > 0 && overlap >= h * ratio;
+  }
+
   function checkGrouping(doc, roles, docPurpose, P) {
     var Hc = P.hierarchy, out = [];
     var bad = docPurpose === "art" ? "advisory" : "warn";
@@ -1224,16 +1232,19 @@
       if (!A.length || !B.length) return;
       var best = null;
       A.forEach(function (a) { B.forEach(function (b) {
-        var g = gapBetween(a.bounds, b.bounds);
-        if (!best || g < best.gap) best = { a: a, b: b, gap: g };
+        var g = gapBetween(a.bounds, b.bounds), row = sameRow(a.bounds, b.bounds, Hc.relatedSameRowOverlap);
+        // 같은 줄 짝이 먼저, 그다음 가까운 짝
+        if (!best || (row && !best.row) || (row === best.row && g < best.gap)) best = { a: a, b: b, gap: g, row: row };
       }); });
-      var r = best.gap / H, near = r <= Hc.relatedMaxGapRatio;
+      var r = best.gap / H, near = best.row || r <= Hc.relatedMaxGapRatio;
+      var names = { roleA: R.LABELS[pair[0]], roleB: R.LABELS[pair[1]] };
       out.push({
         layerId: best.b.id, layerName: best.b.name, text: best.b.text, role: pair[1], check: "hierarchy",
         status: near ? "pass" : bad,
-        metric: R.LABELS[pair[0]] + "–" + R.LABELS[pair[1]] + " 거리: 포스터 높이의 " + Math.round(r * 100) + "% (기준 " + Math.round(Hc.relatedMaxGapRatio * 100) + "% 이하)",
-        message: near ? undefined : fmt(P.messages.relatedFar, { roleA: R.LABELS[pair[0]], roleB: R.LABELS[pair[1]] }),
-        detail: { pair: pair, gapPx: Math.round(best.gap), gapRatio: round(r, 3), layerIds: [best.a.id, best.b.id] }
+        metric: best.row ? fmt(P.messages.relatedSameRow, names)
+          : R.LABELS[pair[0]] + "–" + R.LABELS[pair[1]] + " 거리: 포스터 높이의 " + Math.round(r * 100) + "% (기준 " + Math.round(Hc.relatedMaxGapRatio * 100) + "% 이하)",
+        message: near ? undefined : fmt(P.messages.relatedFar, names),
+        detail: { pair: pair, gapPx: Math.round(best.gap), gapRatio: round(r, 3), sameRow: best.row, layerIds: [best.a.id, best.b.id] }
       });
     });
 
