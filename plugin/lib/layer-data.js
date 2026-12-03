@@ -14,7 +14,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  var SCHEMA_VERSION = "0.7";
+  var SCHEMA_VERSION = "0.8";
   var MM_PER_INCH = 25.4;
 
   function round(n, digits) {
@@ -267,6 +267,76 @@
         luminanceStdDev: round(Math.sqrt(varL / n), 4)
       }
     };
+  }
+
+  /*
+   * 글자를 감싼 버튼·띠·상자 찾기 (v0.8, background.container)
+   *   글자 바로 뒤가 한 가지 색(단색 배경)이면, 그 색이 글자 바깥으로 어디까지 이어지는지 재요.
+   *   네 방향 모두 포스터 가장자리에 닿기 전에 끝나고, 포스터 면적의 maxShare보다 작으면 '글자를 담은 도형'으로 봐요.
+   *   엔진이 글자를 키울 때 이 안에 들어가는 만큼만 키워요 (3.psd '예매하기' 알약 버튼)
+   *
+   * composite: 합성 이미지 { data, width, height, components, originX, originY } — 글자 둘레보다 넓게 읽은 것
+   * bounds:    글자 상자 (문서 좌표)
+   * background: summarizeBackground 결과 (글자 뒤 색이 한 가지인지 봐요)
+   * docW, docH: 문서 크기 (px)
+   * 돌려주는 값: { left, top, right, bottom, color } 또는 null
+   */
+  var CONTAINER = {
+    solidStdDev: 0.03, // 글자 뒤 밝기 편차가 이보다 작아야 '단색' (종이 질감 정도는 괜찮아요)
+    colorTolerance: 48, // R·G·B 차이 합이 이 안이면 같은 색
+    missRun: 3, // 다른 색 픽셀이 이만큼 이어지면 도형이 끝난 걸로 봐요 (질감의 점 몇 개는 넘겨요)
+    maxShare: 0.25, // 포스터의 이 비율보다 넓으면 도형이 아니라 배경이에요
+    // 세 줄에서 잰 경계가 이 안에서 맞아야 해요 (px, 글자 높이 × edgeSpreadEm 과 큰 쪽).
+    //   도형 테두리는 곧게 이어지지만, 다른 글자·그림에 부딪혀 멈춘 경계는 줄마다 달라요 (3.psd '시립아트홀' 위 일시 줄: 42px 차이)
+    edgeSpreadPx: 4,
+    edgeSpreadEm: 0.15
+  };
+  function findContainer(composite, bounds, background, docW, docH, opts) {
+    if (!composite || !bounds || !background || !background.stats) return null;
+    if (background.stats.luminanceStdDev > CONTAINER.solidStdDev) return null;
+    var c = hexToRgb(background.stats.meanColor);
+    if (!c) return null;
+    var ref = [c.r, c.g, c.b];
+    var cc = composite.components || 4;
+    function same(x, y) {
+      var cx = x - composite.originX, cy = y - composite.originY;
+      if (cx < 0 || cy < 0 || cx >= composite.width || cy >= composite.height) return false;
+      var i = (cy * composite.width + cx) * cc;
+      return Math.abs(composite.data[i] - ref[0]) + Math.abs(composite.data[i + 1] - ref[1]) + Math.abs(composite.data[i + 2] - ref[2]) <= CONTAINER.colorTolerance;
+    }
+    // (x, y)에서 (dx, dy) 방향으로 같은 색이 이어지는 마지막 좌표. 시작점이 다른 색이면 null
+    function reach(x, y, dx, dy) {
+      if (!same(x, y)) return null;
+      var last = dx ? x : y, miss = 0;
+      while (true) {
+        x += dx; y += dy;
+        if (x < 0 || y < 0 || x >= docW || y >= docH) return dx ? (dx < 0 ? -1 : docW) : (dy < 0 ? -1 : docH);
+        if (same(x, y)) { last = dx ? x : y; miss = 0; }
+        else if (++miss >= CONTAINER.missRun) return last;
+      }
+    }
+    var h = bounds.bottom - bounds.top, w = bounds.right - bounds.left;
+    var left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+    // 글자 높이의 1/4·1/2·3/4 줄에서 좌우로, 폭의 1/4·1/2·3/4 줄에서 위아래로 재고, 가장 안쪽을 써요
+    var lefts = [], rights = [], tops = [], bottoms = [];
+    [0.25, 0.5, 0.75].forEach(function (f) {
+      var y = Math.round(bounds.top + h * f), x = Math.round(bounds.left + w * f);
+      lefts.push(reach(bounds.left - 1, y, -1, 0));
+      rights.push(reach(bounds.right, y, 1, 0));
+      tops.push(reach(x, bounds.top - 1, 0, -1));
+      bottoms.push(reach(x, bounds.bottom, 0, 1));
+    });
+    if ([lefts, rights, tops, bottoms].some(function (a) { return a.some(function (v) { return v == null; }); })) return null;
+    if (opts && opts.debug) opts.debug.push({ lefts: lefts, rights: rights, tops: tops, bottoms: bottoms });
+    var spread = Math.max(CONTAINER.edgeSpreadPx, h * CONTAINER.edgeSpreadEm);
+    if ([lefts, rights, tops, bottoms].some(function (a) { return Math.max.apply(null, a) - Math.min.apply(null, a) > spread; })) return null;
+    left = Math.max.apply(null, lefts); right = Math.min.apply(null, rights);
+    top = Math.max.apply(null, tops); bottom = Math.min.apply(null, bottoms);
+    // 포스터 가장자리까지 이어지면 도형이 아니라 바탕이에요
+    if (left < 0 || top < 0 || right >= docW || bottom >= docH) return null;
+    var box = { left: left, top: top, right: right + 1, bottom: bottom + 1 };
+    if ((box.right - box.left) * (box.bottom - box.top) > docW * docH * CONTAINER.maxShare) return null;
+    return { left: box.left, top: box.top, right: box.right, bottom: box.bottom, color: background.stats.meanColor };
   }
 
   /*
@@ -523,6 +593,7 @@
 
   return {
     SCHEMA_VERSION: SCHEMA_VERSION,
+    findContainer: findContainer,
     round: round,
     toHex: toHex,
     hexToRgb: hexToRgb,

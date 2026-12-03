@@ -150,8 +150,42 @@
       var pt = floorHalf(size * G.keepBelowRatio);
       if (pt < cap.pt) cap = { pt: pt, by: "rank", scale: scale, name: short(o.text) };
     });
+    // ③ 글자를 감싼 버튼·띠 안에 들어가는 만큼 (데이터 v0.8 background.container)
+    var box = l.background && l.background.container, b = l.bounds;
+    if (box && b && G.containerSidePad != null) {
+      var bh = box.bottom - box.top;
+      // 쪽마다 여백: 정책 여백과 원래 여백 중 작은 쪽
+      var pad = {
+        left: Math.min(Math.max(0, b.left - box.left), bh * G.containerSidePad),
+        right: Math.min(Math.max(0, box.right - b.right), bh * G.containerSidePad),
+        top: Math.min(Math.max(0, b.top - box.top), bh * G.containerTopPad),
+        bottom: Math.min(Math.max(0, box.bottom - b.bottom), bh * G.containerTopPad)
+      };
+      // 글자는 기준점(origin)을 중심으로 커져요 (scaledBox와 같은 방식). 쪽마다 넘지 않는 배율
+      var o = l.origin || { x: b.left, y: b.bottom }, f = Infinity;
+      var lim = function (edge, origin, limit) { var d = edge - origin; return d === 0 || (limit - origin) / d <= 0 ? Infinity : (limit - origin) / d; };
+      if (b.left < o.x) f = Math.min(f, lim(b.left, o.x, box.left + pad.left));
+      if (b.right > o.x) f = Math.min(f, lim(b.right, o.x, box.right - pad.right));
+      if (b.top < o.y) f = Math.min(f, lim(b.top, o.y, box.top + pad.top));
+      if (b.bottom > o.y) f = Math.min(f, lim(b.bottom, o.y, box.bottom - pad.bottom));
+      if (f !== Infinity) {
+        var withoutContainer = Math.max(cap.pt, me);
+        var cpt = Math.max(me, floorHalf(me * f));
+        if (cpt < withoutContainer) cap = { pt: cpt, by: "container", scale: scale, name: null, container: box, pad: pad, withoutContainerPt: withoutContainer };
+      }
+    }
     if (cap.pt < me) cap.pt = me;
     return cap;
+  }
+
+  // 버튼·띠를 얼마나 키워야 글자를 targetPt로 키울 수 있는지 (%, 가로·세로). 원래 여백을 그대로 둔다고 보고 계산해요
+  function containerGrowth(l, cap, targetPt) {
+    var box = cap.container, b = l.bounds, me = l.sizePt || 0, f = targetPt / me, pad = cap.pad;
+    var needW = (b.right - b.left) * f + pad.left + pad.right, needH = (b.bottom - b.top) * f + pad.top + pad.bottom;
+    return {
+      width: Math.max(0, Math.ceil((needW / (box.right - box.left) - 1) * 100)),
+      height: Math.max(0, Math.ceil((needH / (box.bottom - box.top) - 1) * 100))
+    };
   }
 
   function checkSize(l, env, pol, P, doc, role) {
@@ -210,13 +244,23 @@
         if (cap && cap.pt < recommendedPt) {
           var reason = fmt(P.messages.sizeCapReasons[cap.by], { scale: cap.scale, name: cap.name });
           res.detail.growCap = { pt: cap.pt, by: cap.by, scale: cap.scale, name: cap.name, wantPt: recommendedPt };
-          if (cap.pt <= (l.sizePt || 0)) {
-            res.fix = null;
-            res.message = fmt(P.messages.sizeCappedNoRoom, { reason: reason });
+          var noRoom = cap.pt <= (l.sizePt || 0);
+          var msg;
+          if (cap.by === "container") {
+            // 버튼·띠가 없었다면 키웠을 크기(다른 상한까지)를 목표로, 버튼을 얼마나 키워야 하는지 알려요
+            var targetPt = Math.min(recommendedPt, cap.withoutContainerPt);
+            var g = containerGrowth(l, cap, targetPt), A = P.messages.sizeGrowAxis;
+            var grow = [g.width ? fmt(A.width, { pct: g.width }) : null, g.height ? fmt(A.height, { pct: g.height }) : null].filter(Boolean).join(", ");
+            res.detail.growCap.container = cap.container;
+            res.detail.growCap.containerGrow = g;
+            res.detail.growCap.targetPt = targetPt;
+            msg = fmt(noRoom ? P.messages.sizeCappedContainerNoRoom : P.messages.sizeCappedContainer, { pt: cap.pt, targetPt: targetPt, grow: grow });
           } else {
-            res.fix = { type: "size", valuePt: cap.pt, strategy: pol.fix.strategy, passes: false, capped: true, wantPt: recommendedPt, cappedBy: cap.by };
-            res.message = fmt(P.messages.sizeCapped, { pt: cap.pt, wantPt: recommendedPt, reason: reason });
+            msg = noRoom ? fmt(P.messages.sizeCappedNoRoom, { reason: reason }) : fmt(P.messages.sizeCapped, { pt: cap.pt, wantPt: recommendedPt, reason: reason });
           }
+          res.message = msg;
+          if (noRoom) res.fix = null;
+          else res.fix = { type: "size", valuePt: cap.pt, strategy: pol.fix.strategy, passes: false, capped: true, wantPt: recommendedPt, cappedBy: cap.by };
         }
       }
     }

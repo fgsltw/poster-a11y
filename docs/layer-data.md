@@ -1,9 +1,9 @@
-# 레이어 데이터 형식 (A → B 약속) · v0.7
+# 레이어 데이터 형식 (A → B 약속) · v0.8
 
 포토샵 연동(기술 A)이 검사 엔진(기술 B)에 넘기는 데이터예요.
 **포토샵 플러그인**과 **PSD 변환기**가 똑같은 형식을 내보내요. 그래서 B와 C는 포토샵이 없어도 PSD 변환기 결과로 먼저 개발할 수 있어요.
 
-- 만드는 코드: `plugin/lib/layer-data.js` (`buildDocument`, `buildTextLayer`, `summarizeBackground`, `summarizePalette`, `normalizeEffects`)
+- 만드는 코드: `plugin/lib/layer-data.js` (`buildDocument`, `buildTextLayer`, `summarizeBackground`, `findContainer`, `summarizePalette`, `normalizeEffects`)
 - 실제 예시: `samples/sample-poster.layers.json`
 - 바꿀 때는 `schemaVersion`을 올리고 이 문서와 B·C에게 같이 알려 주세요.
 
@@ -11,6 +11,7 @@
 
 | 버전 | 바뀐 것 |
 | --- | --- |
+| 0.8 | `background.container` 추가 (있을 때만): 글자를 감싼 버튼·띠·상자의 테두리 `{ left, top, right, bottom, color }` (문서 px). 글자 뒤가 단색이고 그 색이 포스터 가장자리에 닿기 전에 네 방향 모두 끝날 때만 넣어요. 엔진이 글자를 키울 때 이 안에 들어가는 만큼만 키워요 (3.psd '예매하기' 알약 버튼). 다른 필드는 그대로예요 |
 | 0.7 | `document.palette`(포스터에서 많이 쓴 색 `[{ color, share }]`, 최대 6개)와 `document.artLayers`(글자가 아닌 보이는 레이어 `[{ id, name, areaShare }]`, 넓은 순서) 추가 — 대체텍스트 분위기 초안용. 다른 필드는 그대로예요 |
 | 0.6 | 레이어 `effects` 추가: 켜진 레이어 효과(색 덮기·그레이디언트 덮기·외곽선·바깥 광선·그림자)를 대비 계산용으로 정리. 효과가 있으면 `background`는 효과 띠 바깥의 진짜 배경(`method: psd-composite-minus-text-and-effects`, `effectRingPx`). 효과가 없으면 `null`이고 다른 필드는 그대로예요 |
 | 0.5 | `styleRuns` 추가: 글자 구간이 여러 개일 때 구간마다 `{ text, color, sizePx, fontName, bold, italic, underline }` — 색만 다른 강조(색 의존 정보) 검사용 |
@@ -132,6 +133,7 @@
 | `psd-composite-minus-text-and-effects` | PSD 변환기 (v0.6) | 레이어 효과가 있을 때: 글자 주변 1px + 효과 띠(`effectRingPx`)를 빼고, 그만큼 넓힌 영역에서 읽어요. 외곽선·광선 픽셀이 '배경'에 섞이지 않아요 |
 
 - `luminanceStdDev`(휘도 편차)가 크면 복잡한 이미지 위 글자예요. 샘플 포스터에서 단색 배경은 0, 그림 위 글자는 0.05 이상이에요.
+- **`container` (v0.8, 있을 때만)**: 글자를 감싼 버튼·띠·상자 `{ left, top, right, bottom, color }`. `findContainer`가 글자 뒤 단색(`luminanceStdDev` 0.03 이하, `meanColor`)이 글자 상자 바깥으로 어디까지 이어지는지 글자 높이·폭의 1/4·1/2·3/4 줄에서 재요 (R·G·B 차이 합 48 안이면 같은 색, 다른 색 3px가 이어지면 끝). 이럴 때는 넣지 않아요: 포스터 가장자리에 닿음(바탕), 포스터 면적의 25%보다 넓음, 세 줄의 경계가 `max(4px, 글자 높이 × 0.15)`보다 어긋남(다른 글자·그림에 부딪혀 멈춘 경계). 플러그인은 글자 둘레를 `max(200px, 글자 높이 × 4)`만큼 넓게 읽어요 (확인 필요)
 - 배경 복잡도의 다른 지표(윤곽선 밀도 등)가 필요하면 `samples`로 계산하거나 A에게 요청해 주세요.
 
 ## 포스터 색과 그림 레이어 (`document.palette`, `document.artLayers`, v0.7)

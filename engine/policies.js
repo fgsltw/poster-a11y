@@ -193,7 +193,13 @@
         // ② 크기 순서(위계): 원래 '확실히 더 컸던' 글자(내 크기의 tierRatio배 이상)보다 작게 남겨요
         //   그 글자 크기의 keepBelowRatio배까지만 키워요. 비슷한 크기끼리(tierRatio 미만)는 한 층으로 봐서 순서를 따지지 않아요
         tierRatio: 1.2,
-        keepBelowRatio: 0.95
+        keepBelowRatio: 0.95,
+        // ③ 글자를 감싼 버튼·띠 (12/4, 데이터 v0.8 background.container): 그 안에 여백을 두고 들어가는 만큼만 키워요
+        //   여백 = 도형 높이 × 이 비율. 알약 모양은 양 끝이 둥글어서 좌우 여백을 더 둬요 (3.psd '예매하기' 버튼, 임시값 ③)
+        //   원래 여백이 이보다 좁으면 원래 여백까지만 요구해요 (디자이너가 정한 여백보다 더 띄우라고 하지 않아요)
+        //   모자라면 억지로 맞추지 않고 '버튼을 가로 ○% 키운 뒤 글자를 키워 주세요'라고 알려요 (도형은 자동으로 안 바꿔요)
+        containerSidePad: 0.35,
+        containerTopPad: 0.15
       }
     },
 
@@ -499,8 +505,13 @@
       sizeCappedNoRoom: "포스터의 크기 순서를 지키면서는 더 키우기 어려워요 ({reason}). 같은 정보를 대체텍스트나 큰 글씨 안내문에도 넣어 주세요.",
       sizeCapReasons: {
         scale: "원래 크기의 {scale}배까지만",
-        rank: "원래 더 컸던 ‘{name}’보다 작게"
+        rank: "원래 더 컸던 ‘{name}’보다 작게",
+        container: "글자 뒤 버튼·띠 안에 들어가게"
       },
+      // 버튼·띠 안에 들어가는 만큼만 키웠을 때 (size.growCap.containerSidePad). {grow}: '가로 20%' · '가로 20%, 세로 10%'
+      sizeCappedContainer: "글자 뒤 버튼·띠 안에서는 {pt}pt까지 키울 수 있어요. {targetPt}pt로 키우려면 버튼·띠를 {grow} 키운 뒤 글자를 키워 주세요. 어렵다면 같은 정보를 대체텍스트나 큰 글씨 안내문에도 넣어 주세요.",
+      sizeCappedContainerNoRoom: "글자 뒤 버튼·띠 안에 더 키울 자리가 없어요. {targetPt}pt로 키우려면 버튼·띠를 {grow} 키운 뒤 글자를 키워 주세요. 어렵다면 같은 정보를 대체텍스트나 큰 글씨 안내문에도 넣어 주세요.",
+      sizeGrowAxis: { width: "가로 {pct}%", height: "세로 {pct}%" },
       weightSecondary: "주최·후원 같은 부가 정보라서 참고로 알려 드려요. 작게 쓰여 잘 안 보이면 Regular 이상으로 굵게 해 주세요.",
       sizeSecondary: "주최·후원 같은 부가 정보라서 핵심 정보보다 덜 엄격하게 봐요. 그래도 읽히게 하려면 {pt}pt 이상을 권장해요.",
       sizeTooBig: "{viewer}읽으려면 글자가 {pt}pt(포스터 높이의 {percent}%)는 돼야 해요. 포스터 글자만 키워서는 어려워요. 큰 글씨 안내문이나 대체텍스트를 함께 제공해 주세요.",

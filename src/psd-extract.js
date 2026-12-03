@@ -184,6 +184,9 @@
             maskDilatePx: 1 + ring
           });
           if (ring) background.effectRingPx = ring;
+          // 글자를 감싼 버튼·띠 (v0.8): 키울 때 이 안에 들어가는 만큼만 키워요
+          var container = LD.findContainer(composite, bounds, background, psd.width, psd.height);
+          if (container) background.container = container;
           if (!layer.hidden && background.sampleCount === 0) lw.push("글자 사이에 보이는 배경 픽셀이 없어요.");
         }
         if (effects && effects.other.length) lw.push("대비 계산에 넣지 않은 레이어 효과가 있어요 (" + effects.other.join(", ") + ").");

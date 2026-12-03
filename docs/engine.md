@@ -58,6 +58,7 @@ const fixes = Engine.toApplyFixes(result);       // → A의 applyFixes(psd, fix
   - ② 크기 순서(위계): 원래 확실히 더 컸던 글자(내 크기의 `tierRatio` 1.2배 이상)의 `keepBelowRatio`(0.95)배까지. 비슷한 크기끼리는 한 층으로 봐요. 다른 글자의 수정은 디자이너가 고르니 **원래 크기**로 봐요
   - 상한에 걸리면 `fix.capped: true`, `fix.passes: false`, `fix.wantPt`(추천), `detail.growCap`. 문구는 '분위기를 지키려고 n pt까지만 … 대체텍스트나 큰 글씨 안내문에도'. **기준에 못 미쳐도 '모두 추가'에 들어가요**
   - 지금보다 키울 자리가 없으면 수정 없이 `sizeCappedNoRoom` 문구만. `growCap: null`이면 예전처럼 추천 크기 그대로
+  - ③ **글자를 감싼 버튼·띠** (12/4, 데이터 v0.8 `background.container`): 그 안에 여백을 두고 들어가는 만큼만 키워요. 여백은 도형 높이 × `containerSidePad`(좌우 0.35, 알약 양 끝이 둥글어서)·`containerTopPad`(위아래 0.15), 원래 여백이 더 좁으면 원래 여백까지만. 글자는 기준점(`origin`)을 중심으로 커진다고 보고 쪽마다 넘지 않는 배율을 구해요. 걸리면 `fix.cappedBy: "container"`, 문구 '버튼·띠 안에서는 15pt까지 … 18.5pt로 키우려면 버튼·띠를 가로 20% 키운 뒤 글자를 키워 주세요' (`detail.growCap.containerGrow`, `targetPt` = 버튼이 없었다면 키웠을 크기). **도형은 자동으로 바꾸지 않아요** (3.psd처럼 버튼과 QR이 한 레이어에 합쳐져 있기도 해서)
   - `Engine.growCapOf(layer, doc, policies, secondary)`: 화면의 '장소가 작아요' 중간 크기 수정도 이 상한을 써요
 - **저시력(0.3):** 기본은 통과한 글자에 '참고'로만 적어요 (`lowVisionRequired: false`). `true`로 바꾸면 통과 기준과 추천 크기가 저시력 기준(약 16.7′)까지 올라가요
 - SNS는 휴대폰 화면(너비 65mm, 35cm 거리)에 보이는 크기로 계산해요
