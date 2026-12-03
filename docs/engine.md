@@ -149,6 +149,7 @@ const fixes = Engine.toApplyFixes(result);       // → A의 applyFixes(psd, fix
 - 글꼴 이름이 Thin·Light·ExtraLight 등이면 **얇은 글씨**로 봐요 (`font.weightGuess`)
 - 36pt 이상이면 통과 (큰 제목에 얇은 글꼴은 흔해요). 이 크기도 대비의 '큰 글자'와 같이 쓰는 곳별 기준(SNS는 화면에 보이는 크기)으로 재요. 그보다 작으면 정보 글자는 **주의** + 굵게(`weight`) 제안, 예술 글자는 **참고**
 - **부가 정보**(주최·후원 같은 '그 외' 글자, `size.secondaryRoles`)는 얇아도 **참고** (`weight.secondaryAdvisory`, 12/4 B 결정). 글자 크기처럼 핵심 정보보다 덜 엄격하게 봐요. '참고'라서 자동으로 굵게 바꾸지 않고 하나씩은 넣을 수 있어요. `detail.secondary`, 문구 `weightSecondary`. 1.psd: 얇은 글꼴 글자 9개 중 '주의'는 일시·장소·관람 정보 4개만
+- **굵게 수정은 같은 글꼴의 진짜 굵은 글꼴로** (12/4, 4.psd): 글꼴 이름 끝의 얇은 굵기 낱말(`weight.realBold.thinTokens`: ExtraLight·UltraLight·Hairline·Thin·Light)을 Regular로 바꾼 이름(`Engine.heavierFontOf`: Oswald-Light → Oswald-Regular, IBMPlexSansKR-ExtraLight → IBMPlexSansKR-Regular, 가족 이름 'IBM Plex Sans KR')이 있으면(`env.fontAvailable(h)`가 true) `fix.postScriptName`으로 바꿔요. 없거나 모르면 예전처럼 가짜 굵게 + '자동 수정은 가짜 굵게(Faux Bold)라 작은 글씨에서는 번져 보일 수 있어요. ‘Oswald-Regular’ 글꼴이 있으면 그 글꼴로 바꾸는 게 더 좋아요.' 이유: 가짜 굵게는 획 둘레를 똑같이 덧그려서 폭 좁은 글꼴·작은 글씨는 글자 속이 메워지고 옆 글자와 붙어요. 근거: 획이 아주 얇거나(표준의 0.27배) 아주 굵으면(3.04배) 저시력 읽기 속도가 떨어지고 그 사이는 비슷했어요 (Chung & Bernard 2018, Vision Research 153). 화면은 Regular로 그린 폭이 원래 굵기와 다른지로 글꼴이 있는지 봐요 (`heavierFontAvailable`)
 - 보통 굵기 글자는 결과를 만들지 않아요
 
 ### 텍스트 간격 (`spacing`) — 기준 ④ (WCAG 1.4.12)
