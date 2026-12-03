@@ -163,7 +163,7 @@ test("③ 키우면 포스터 밖으로 나가는 글자를 찾는다", () => {
   const d = fresh();
   const l = layer(d, 9);
   move(l, 1700 - l.bounds.right, 0); // 오른쪽 끝에 붙이기
-  const r = E.checkDocument(d, { medium: "wall" });
+  const r = E.checkDocument(d, { medium: "wall" }, NOCAP); // 상한(가장자리 여백)이 있으면 애초에 밖으로 안 키워요
   const x = of(r, 9, "layout")[0];
   assert.equal(x.status, "warn");
   assert.ok(x.detail.overflow.right > 0);
