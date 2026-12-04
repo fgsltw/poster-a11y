@@ -1,4 +1,4 @@
-# 레이어 데이터 형식 (A → B 약속) · v0.8
+# 레이어 데이터 형식 (A → B 약속) · v0.9
 
 포토샵 연동(기술 A)이 검사 엔진(기술 B)에 넘기는 데이터예요.
 **포토샵 플러그인**과 **PSD 변환기**가 똑같은 형식을 내보내요. 그래서 B와 C는 포토샵이 없어도 PSD 변환기 결과로 먼저 개발할 수 있어요.
@@ -11,6 +11,7 @@
 
 | 버전 | 바뀐 것 |
 | --- | --- |
+| 0.9 | `document.artLayers` 항목에 `bounds` 추가: 그림 레이어 상자 `{ left, top, right, bottom }` (문서 px, 포스터 안으로 자름). 엔진이 글자를 키우거나 줄 간격을 넓힐 때 원래 안 겹치던 그림과 부딪히지 않게 봐요 (14.psd '6/1-8/31' 그림 글자). `bounds`가 없으면(0.8 이하·포토샵 플러그인) 예전처럼 글자끼리만 봐요. 다른 필드는 그대로예요 |
 | 0.8 | `background.container` 추가 (있을 때만): 글자를 감싼 버튼·띠·상자의 테두리 `{ left, top, right, bottom, color }` (문서 px). 글자 뒤가 단색이고 그 색이 포스터 가장자리에 닿기 전에 네 방향 모두 끝날 때만 넣어요. 엔진이 글자를 키울 때 이 안에 들어가는 만큼만 키워요 (3.psd '예매하기' 알약 버튼). 다른 필드는 그대로예요 |
 | 0.7 | `document.palette`(포스터에서 많이 쓴 색 `[{ color, share }]`, 최대 6개)와 `document.artLayers`(글자가 아닌 보이는 레이어 `[{ id, name, areaShare }]`, 넓은 순서) 추가 — 대체텍스트 분위기 초안용. 다른 필드는 그대로예요 |
 | 0.6 | 레이어 `effects` 추가: 켜진 레이어 효과(색 덮기·그레이디언트 덮기·외곽선·바깥 광선·그림자)를 대비 계산용으로 정리. 효과가 있으면 `background`는 효과 띠 바깥의 진짜 배경(`method: psd-composite-minus-text-and-effects`, `effectRingPx`). 효과가 없으면 `null`이고 다른 필드는 그대로예요 |
@@ -35,7 +36,7 @@
     "widthMm": 297, "heightMm": 419.9,
     "purpose": "mixed",
     "palette": [{ "color": "#F4EEE2", "share": 0.486 }, { "color": "#614C67", "share": 0.191 }],
-    "artLayers": [{ "id": 1, "name": "배경 아트워크", "areaShare": 1 }]
+    "artLayers": [{ "id": 1, "name": "배경 아트워크", "areaShare": 1, "bounds": { "left": 0, "top": 0, "right": 1754, "bottom": 2480 } }]
   },
   "purposes": { "version": 1, "document": "mixed", "groups": { "7": "info", "3": "art" }, "layers": { "5": "info" }, "updatedAt": "..." },
   "groups": [ { "id": 7, "name": "공연 정보", "groupPath": [], "groupIds": [], "visible": true, "purpose": "info" } ],
@@ -140,6 +141,7 @@
 
 - `palette`: 합성 이미지를 4만 화소쯤 건너뛰며 읽고, 가까운 색끼리 합친 **많이 쓴 색**이에요. 비율 3% 이상, 많은 순서로 최대 6개. 합성 이미지가 없으면 `null`
 - `artLayers`: 글자가 아닌 보이는 레이어의 **이름**과 포스터에서 차지하는 넓이 비율(`areaShare`, 레이어 상자 기준)이에요. 그림 픽셀은 담지 않아요
+- `artLayers[].bounds` (v0.9): 그 레이어의 상자(문서 px, 포스터 안으로 자름). PSD 변환기만 넣어요. 포토샵 플러그인은 아직 안 넣어요
 - 쓰는 곳: 대체텍스트 분위기 초안 ("아이보리색·탁한 보라색 배경에 흰색 글자 … 그림 레이어: 벚꽃 일러스트"). 엔진은 그림 내용은 볼 수 없어서 색과 레이어 이름만 써요
 - **플러그인에서 채우는 방법은 확인 필요**예요. 없으면 분위기 칸이 빈 칸으로 나와요
 

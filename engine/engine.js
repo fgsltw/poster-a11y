@@ -1154,9 +1154,29 @@
       return gap < need + L.gapSafetyPx;
     }
     function origGap(l, o) {
-      var a = boxOf(l), b = boxOf(o);
+      return gapBetween(boxOf(l), o.bounds ? boxOf(o) : o.box);
+    }
+    function gapBetween(a, b) {
       if (!a || !b) return null;
       return a.top <= b.top ? b.top - a.bottom : a.top - b.bottom;
+    }
+    // 그림 레이어 (v0.9 bounds): 배경처럼 넓은 그림은 빼요. 글자마다 원래부터 겹쳐 있던 그림(글자 밑 장식)도 빼요
+    var arts = (doc.document.artLayers || []).filter(function (a) {
+      return a.bounds && (a.areaShare == null || a.areaShare < L.artMaxShare);
+    }).map(function (a) { return { id: a.id, name: a.name, art: true, box: a.bounds }; });
+    var artsOf = {};
+    function artsFor(l) {
+      if (!artsOf[l.id]) { var b0 = boxOf(l); artsOf[l.id] = b0 ? arts.filter(function (a) { return !overlaps(b0, a.box, L.overlapTolerancePx); }) : []; }
+      return artsOf[l.id];
+    }
+    // 그림과 부딪히는지: 겹치거나, 글자 크기 × crowdedGapEm 보다 붙는지 (글자끼리와 같은 기준, 그림 쪽 크기는 글자와 같다고 봐요)
+    function artHits(l, box, em) {
+      var hits = [], close = [];
+      artsFor(l).forEach(function (a) {
+        if (overlaps(box, a.box, L.overlapTolerancePx)) hits.push(a);
+        else if (tooClose(box, em, a.box, em, gapBetween(boxOf(l), a.box))) close.push(a);
+      });
+      return { hits: hits, close: close };
     }
     function problemsAt(l, factor, boxes, ems) {
       boxes = boxes || after; ems = ems || emAfter;
@@ -1168,16 +1188,20 @@
         if (overlaps(box, boxes[o.id], L.overlapTolerancePx)) hits.push(o);
         else if (tooClose(box, em, boxes[o.id], ems[o.id], origGap(l, o))) close.push(o);
       });
+      if (factor > 1) { var ah = artHits(l, box, em); hits = hits.concat(ah.hits); close = close.concat(ah.close); }
       var over = overflowOf(box, W, H, L.canvasMarginPx);
       return hits.length || close.length || over ? { hits: hits, close: close, overflow: over } : null;
     }
+    function nameOf(o) { return o.art ? "그림 레이어 '" + short(o.name || "") + "'" : "'" + short(o.text) + "'"; }
     function describeProblem(p) {
       var parts = [];
       if (p.overflow) parts.push("포스터 밖으로 나가요 (" + Object.keys(p.overflow).map(function (k) { return SIDE_LABELS[k] + " " + p.overflow[k] + "px"; }).join(", ") + ")");
-      if (p.hits.length) parts.push(p.hits.map(function (o) { return "'" + short(o.text) + "'"; }).join(", ") + "와(과) 겹쳐요");
-      if (p.close && p.close.length) parts.push(p.close.map(function (o) { return "'" + short(o.text) + "'"; }).join(", ") + "와(과) 줄 사이가 너무 좁아져요");
+      if (p.hits.length) parts.push(p.hits.map(nameOf).join(", ") + "와(과) 겹쳐요");
+      if (p.close && p.close.length) parts.push(p.close.map(nameOf).join(", ") + "와(과) 줄 사이가 너무 좁아져요");
       return parts.join(" · ");
     }
+    var textIds = function (list) { return list.filter(function (o) { return !o.art; }).map(function (o) { return o.id; }); };
+    var artIds = function (list) { return list.filter(function (o) { return o.art; }).map(function (o) { return o.id; }); };
 
     // 겹치지 않는 최대 크기: 추천 크기로 키우면 겹치는 글자끼리는 서로 추천 크기가 아니라
     // 실제로 키울 크기를 기준으로 재요. 모두 지금 크기에서 시작해 조금씩(L.fitStep배) 함께 키우고,
@@ -1189,6 +1213,7 @@
       if (!b) return false;
       var m = W * L.fitMarginOfWidth, em = (l.sizePx || 0) * factor;
       if (b.left < Math.min(m, l.bounds.left) || b.right > W - m || b.top < 0 || b.bottom > H) return false;
+      if (factor > 1) { var ah = artHits(l, b, em); if (ah.hits.length || ah.close.length) return false; }
       return !layers.some(function (o) {
         return o.id !== l.id && fitted[o.id] &&
           (overlaps(b, fitted[o.id], L.overlapTolerancePx) || tooClose(b, em, fitted[o.id], emFitted[o.id], origGap(l, o)));
@@ -1228,13 +1253,13 @@
           status: "warn",
           metric: "추천 크기 " + sizeRes.fix.valuePt + "pt로 키우면 " + describeProblem(p),
           message: P.messages.layoutAfterResize + (maxFitPt && maxFitPt > l.sizePt ? " " + fmt(P.messages.layoutMaxFit, { pt: maxFitPt }) : ""),
-          detail: { factor: round(factor, 2), overflow: p.overflow, overlapsWith: p.hits.map(function (o) { return o.id; }), tooCloseTo: p.close.map(function (o) { return o.id; }), maxFitPt: maxFitPt },
+          detail: { factor: round(factor, 2), overflow: p.overflow, overlapsWith: textIds(p.hits), tooCloseTo: textIds(p.close), artIds: artIds(p.hits.concat(p.close)), maxFitPt: maxFitPt },
           fix: null
         });
         sizeRes.fix.layoutWarning = res.metric;
         if (maxFitPt) sizeRes.fix.maxFitPt = maxFitPt;
         out.push(res);
-        p.hits.forEach(function (o) { reported[[l.id, o.id].sort().join(":")] = true; });
+        p.hits.forEach(function (o) { if (!o.art) reported[[l.id, o.id].sort().join(":")] = true; });
         return;
       }
       // 지금 이미 겹쳐 있거나 잘린 글자
@@ -1271,6 +1296,7 @@
           if (overlaps(b, fitted[o.id], L.overlapTolerancePx) || tooClose(b, em, fitted[o.id], emFitted[o.id], origGap(l, o))) { hit = o; return true; }
           return false;
         });
+        if (!hit && factor > 1) { var ah = artHits(l, b, em); hit = ah.hits[0] || ah.close[0] || null; }
         if (hit && blockers.indexOf(hit) < 0) blockers.push(hit);
         return !hit;
       };
@@ -1285,10 +1311,57 @@
       }
       var pt = Math.floor(l.sizePt * f * 2) / 2;
       var d = sizeRes.detail;
-      d.previewLayout = { wantPt: d.previewPt, blockedBy: blockers.map(function (o) { return o.id; }), note: blockers.length ? describeProblem({ hits: blockers, overflow: null }) : null };
+      d.previewLayout = { wantPt: d.previewPt, blockedBy: textIds(blockers), blockedByArt: artIds(blockers), note: blockers.length ? describeProblem({ hits: blockers, overflow: null }) : null };
       if (pt <= l.sizePt + 0.25) { d.previewPt = l.sizePt; d.previewNoRoom = true; }
       else d.previewPt = pt;
       d.previewCappedBy = "layout";
+    });
+
+    // 줄 간격을 넓히면 아래 글자·그림과 부딪히는지 (12/4, 14.psd 'Open Daily / 9am-10pm' 아래 '6/1-8/31' 그림)
+    //   포토샵 글상자는 첫 줄 기준선을 두고 아래 줄이 내려가요 → 상자 아래쪽이 (줄 수 - 1) × (새 줄 간격 - 지금) × 글자 크기만큼 늘어요.
+    //   글자 크기는 기본으로 넣는 크기 수정(키우면 겹치는 크기 수정은 기본으로 빼요)을 넣은 크기로 봐요
+    var defF = {}, defBox = {}, defEm = {};
+    layers.forEach(function (l) {
+      var sr = perLayer[l.id] && perLayer[l.id].size;
+      var f = sr && sr.fix && !sr.fix.layoutWarning ? sizeFixFactor(l, sr) : 1;
+      defF[l.id] = f; defBox[l.id] = scaledBox(l, f); defEm[l.id] = (l.sizePx || 0) * f;
+    });
+    layers.forEach(function (l) {
+      var sp = perLayer[l.id] && perLayer[l.id].spacing, s = l.spacing;
+      if (!sp || !sp.fix || sp.fix.lineHeight == null || !s || !(s.lineCount >= 2) || s.lineHeightRatio == null || !defBox[l.id]) return;
+      var want = sp.fix.lineHeight, ratio = s.lineHeightRatio, em = defEm[l.id];
+      var blockers = [], overflow = null;
+      function boxAt(lh) { var b = Object.assign({}, defBox[l.id]); b.bottom += (s.lineCount - 1) * (lh - ratio) * em; return b; }
+      function okAt(lh) {
+        var b = boxAt(lh), hit = null;
+        overflow = overflowOf(b, W, H, L.canvasMarginPx);
+        if (overflow) return false;
+        layers.some(function (o) {
+          // 원래부터 겹쳐 있던 글자(11.psd 'VINTAGE…' 상자 안의 '20 99')는 디자인 그대로라 따지지 않아요
+          if (o.id === l.id || !defBox[o.id] || overlaps(boxOf(l), boxOf(o) || {}, L.overlapTolerancePx)) return false;
+          if (overlaps(b, defBox[o.id], L.overlapTolerancePx) || tooClose(b, em, defBox[o.id], defEm[o.id], origGap(l, o))) { hit = o; return true; }
+          return false;
+        });
+        if (!hit) { var ah = artHits(l, b, em); hit = ah.hits[0] || ah.close[0] || null; }
+        if (hit && blockers.indexOf(hit) < 0) blockers.push(hit);
+        return !hit;
+      }
+      if (okAt(want)) return;
+      var what = describeProblem({ hits: blockers, overflow: overflow });
+      var best = ratio;
+      for (var lh = ratio + L.lineHeightFitStep; lh < want; lh += L.lineHeightFitStep) { if (!okAt(lh)) break; best = lh; }
+      best = Math.floor(best * 100) / 100;
+      sp.detail.layout = { wantLineHeight: want, blockedBy: textIds(blockers), blockedByArt: artIds(blockers), overflow: overflow || null, note: what };
+      if (best - ratio >= L.lineHeightMinGain) {
+        sp.fix.lineHeight = best;
+        sp.fix.passes = false; sp.fix.capped = true; sp.fix.cappedBy = "layout"; sp.fix.wantLineHeight = want;
+        sp.detail.note = [sp.detail.note, fmt(P.messages.spacingCappedLayout, { want: want, what: what, lh: best })].filter(Boolean).join(" · ");
+      } else {
+        delete sp.fix.lineHeight;
+        sp.detail.layout.noRoom = true;
+        sp.detail.note = [sp.detail.note, fmt(P.messages.spacingNoRoom, { what: what })].filter(Boolean).join(" · ");
+        if (sp.fix.letterSpacingEm == null) sp.fix = null;
+      }
     });
     return out;
   }
@@ -1577,7 +1650,7 @@
       var weight = checkWeight(l, pol, P, env, doc, roles[l.id].role);
       if (weight) results.push(Object.assign({}, common, weight));
       var spacing = checkSpacing(l, pol, P, env, doc);
-      if (spacing) results.push(Object.assign({}, common, spacing));
+      if (spacing) { spacing = Object.assign({}, common, spacing); perLayer[l.id].spacing = spacing; results.push(spacing); }
       var speech = checkSpeech(l, P, roles[l.id].role);
       if (speech) results.push(Object.assign({}, common, speech));
       var keyInfo = checkKeyInfoAsArt(l, roles[l.id], purpose, P, altText);

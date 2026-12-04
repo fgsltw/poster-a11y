@@ -14,7 +14,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  var SCHEMA_VERSION = "0.8";
+  var SCHEMA_VERSION = "0.9";
   var MM_PER_INCH = 25.4;
 
   function round(n, digits) {
@@ -621,7 +621,8 @@
         purpose: null,
         // v0.7: 포스터 전체에서 많이 쓴 색 [{ color, share }] (summarizePalette). 합성 이미지가 없으면 null
         palette: input.palette || null,
-        // v0.7: 글자가 아닌 보이는 레이어 [{ id, name, areaShare }] — 넓은 순서. 대체텍스트 분위기 힌트용 (이름만 써요)
+        // v0.7: 글자가 아닌 보이는 레이어 [{ id, name, areaShare, bounds }] — 넓은 순서. 대체텍스트 분위기 힌트용 (이름)
+        //   v0.9: bounds { left, top, right, bottom } (문서 px) — 엔진이 글자를 키우거나 줄 간격을 넓힐 때 부딪히는지 봐요. 없으면 안 봐요
         artLayers: input.artLayers || []
       },
       groups: input.groups || [],
