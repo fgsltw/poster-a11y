@@ -1118,28 +1118,35 @@
   #work .layout { grid-template-columns: minmax(0, 1fr); max-width: 1000px; }
   #work .viewer { position: static; }
   #work .panel { position: static; max-height: none; overflow: visible; }
-  .worktop { padding: 16px 20px; }
-  .worktop .summary { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 28px; align-items: center; }
-  .worktop .summary > * { grid-column: 1 / -1; }
-  .worktop .summary > h2.stat { grid-column: 1; grid-row: span 3; margin: 0; }
-  .worktop .summary > .fixprog, .worktop .summary > .gallnote, .worktop .summary > .guide { grid-column: 2; }
-  .worktop .summary > .fixprog { margin: 0; }
-  .worktop .stat .big { font-size: 56px; }
-  .worktop .guide { margin: 8px 0 0; padding: 0; border: 0; background: none; }
-  .worktop #guideBody { display: none; }
-  .worktop .status:empty { display: none; }
-  .worktop .status { margin: 10px 0 0; }
+  /* 위 현황은 얇은 한 줄: 몇 군데 · 진행 막대 · 점 · 기준 바꾸기 (12/4) */
+  .worktop { padding: 10px 18px; }
+  .worktop .summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+  .worktop .summary > * { margin: 0 !important; }
+  .worktop .summary > h2.stat { order: 1; gap: 6px; align-items: baseline; font-size: 15px; }
+  .worktop .stat .big { font-size: 26px; letter-spacing: -0.03em; }
+  .worktop .stat .big small { font-size: 15px; margin-left: 2px; }
+  .worktop .summary > .fixprog { order: 2; flex: 1 1 200px; font-size: 14px; }
+  .worktop .summary > .guide { order: 3; padding: 0; border: 0; background: none; }
+  .worktop .gcount, .worktop #guideBody { display: none; }
+  .worktop .summary > .cond { order: 4; }
+  .worktop .condtxt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .worktop .crit-long { display: none; }
+  .worktop .summary > .gallnote { order: 5; }
+  .worktop .gallnote #gallNote { display: none; }
+  .worktop .gallnote:not(:has(button:not([hidden]))) { display: none; }
+  .worktop .summary > .crit, .worktop .summary > .after-box { order: 9; flex-basis: 100%; }
+  .worktop .summary > .after-box:not(.on) { display: none; }
+  .worktop .status { margin: 6px 0 0; font-size: 13px; }
+  .worktop .status:not(:has(button)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .morehd { font-size: 17px; margin: 0 0 4px; letter-spacing: -0.02em; }
   #confBox .conf { margin-top: 12px; }
-  @media (max-width: 600px) {
-    .worktop .summary { grid-template-columns: minmax(0, 1fr); }
-    .worktop .summary > h2.stat { grid-row: auto; margin-bottom: 8px; }
-    .worktop .summary > .fixprog, .worktop .summary > .gallnote, .worktop .summary > .guide { grid-column: 1; }
-  }
+  .bacts .gstate { order: -2; }
+  .bacts .bprev { order: -1; color: var(--sub); }
   .bubble .bfig { margin: 0 0 10px; border-radius: 10px; overflow: hidden; background: #F5F5F7; border: 1px solid var(--hair); }
   .bubble .bfig img { display: block; width: 100%; max-height: 200px; object-fit: contain; background: #F5F5F7; }
   .bubble .bfig figcaption { padding: 5px 10px; font-size: 12px; font-weight: 700; color: var(--pass); background: #fff; border-top: 1px solid var(--hair); }
   .bubble .bfig.wait img { display: none; }
+  @media (max-width: 600px) { .bubble .bfig img { max-height: 110px; } }
   .bubble .bfig.wait figcaption { color: var(--sub); border-top: 0; }
 </style>
 </head>
@@ -2451,8 +2458,8 @@
     $("summary").innerHTML = `${n ? `<h2 class="stat"><span class="big">${n}<small>군데</small></span><span class="lbl">잘 안 보이는 곳</span></h2>` : `<h2>고칠 곳이 없어요</h2>`}
       ${n ? `<div class="fixprog"><div class="pbar"><span id="fixBar" style="width:0%"></span></div><span id="fixCount">확인 0 / ${n} · 고침 0</span></div>
         <p class="gallnote"><span id="gallNote"></span> <button class="linkbtn" type="button" id="clearAll" hidden>넣은 수정 모두 빼기</button></p>` : `<p class="lead2">모든 검사를 통과했어요. 바로 받아도 돼요.</p>`}
-      <p class="cond">${esc(env.viewerLabel)}${env.colorVision ? (env.cvdTypes && env.cvdTypes.length < CVD_ALL.length ? " · " + env.cvdTypes.map((x) => CVD_NAME[x]).join("·") : " · 색각이상") : ""} · ${esc(env.mediumLabel)} 기준으로 포스터 검수 중
-        <button class="btn small critbtn" type="button" id="openSettings" aria-expanded="false" aria-controls="critPanel">목적 및 대상자 검사 기준 바꾸기</button></p>
+      <p class="cond"><span class="condtxt" id="condTxt">${esc(env.viewerLabel)}${env.colorVision ? (env.cvdTypes && env.cvdTypes.length < CVD_ALL.length ? " · " + env.cvdTypes.map((x) => CVD_NAME[x]).join("·") : " · 색각이상") : ""} · ${esc(env.mediumLabel)} 기준으로 포스터 검수 중</span>
+        <button class="btn small critbtn" type="button" id="openSettings" aria-expanded="false" aria-controls="critPanel" aria-describedby="condTxt"><span class="crit-long">목적 및 대상자 </span>검사 기준 바꾸기</button></p>
       <div class="crit" id="critPanel" hidden></div>
       <div class="after-box" id="afterBox"></div>
       ${n ? `<section class="guide" id="guide" aria-labelledby="guideTitle"><div class="ghead"><span class="gcount" id="gCount"></span><ol class="gdots" id="gDots" aria-hidden="true"></ol></div>
@@ -2646,6 +2653,9 @@
     if (!W) return;
     const el = stage.querySelector(`.mark[data-layer="${m.layer.id}"]`), bw = Math.min(300, W - 16);
     b.style.width = bw + "px";
+    // 포스터가 작으면(휴대폰) 말풍선 안에서 스크롤해요 (넘칠 때만: 꼬리 모양이 잘리지 않게)
+    b.style.maxHeight = ""; b.style.overflowY = "";
+    if (b.scrollHeight > H - 16) { b.style.maxHeight = H - 16 + "px"; b.style.overflowY = "auto"; }
     const bh = b.offsetHeight, gap = 12;
     let x = 8, y = 8;
     if (el) {
@@ -2743,7 +2753,8 @@
       panelHtml = `<p class="gstate">${total}개 중 ${done}개 고쳤어요</p><button class="btn primary" type="button" data-g="${go}">이대로 ${goText}</button><button class="linkbtn" type="button" data-g="rest">나머지 ${rest.length}개도 고치기</button><button class="linkbtn" type="button" data-g="undo">빼기</button>`;
     } else panelHtml = bubbleHtml;
     if (k > 0) panelHtml += `<button class="linkbtn" type="button" data-g="prev">← 이전</button>`;
-    $("bubbleActs").innerHTML = bubbleHtml;
+    // 1 → 2 → 3 으로 가다가 앞 곳으로 돌아갈 수 있게 (12/4)
+    $("bubbleActs").innerHTML = bubbleHtml + (k > 0 ? `<button class="linkbtn bprev" type="button" data-g="prev">← 이전</button>` : "");
     if ($("guideActs")) $("guideActs").innerHTML = panelHtml;
     const boxes = [$("bubbleActs"), $("guideActs")].filter(Boolean);
     boxes.forEach((box) => box.querySelectorAll("[data-g]").forEach((b) => (b.onclick = () => {
