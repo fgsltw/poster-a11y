@@ -61,7 +61,7 @@ const fixes = results.filter(r => r.fix && r.fix.passes !== false).map(r => ({ l
 | `psd` | 수정된 PSD 객체 (원본은 그대로). `writePsd(psd, WRITE_OPTIONS)`로 저장 |
 | `applied` | 적용한 수정과 설명. 배경 띠는 `createdLayerId` 포함 |
 | `skipped` | 못 한 수정과 이유 (레이어 없음, 텍스트 레이어 아님, 형식 오류) |
-| `warnings` | 미리보기가 부정확할 수 있는 이유 (혼합 모드, 레이어 효과, 조정 레이어, 클리핑), 그리고 **키운 글자가 포스터 밖으로 나가거나 다른 글자와 겹치는지** |
+| `warnings` | 미리보기가 부정확할 수 있는 이유 (혼합 모드, 레이어 효과 — 색상 오버레이는 반영해요(12/4), 조정 레이어, 클리핑), 그리고 **키운 글자가 포스터 밖으로 나가거나 다른 글자와 겹치는지** |
 | `previewMatchesOriginal` | 원본을 다시 합성했을 때 저장된 이미지와 같았는지. `false`면 미리보기는 참고용 |
 
 ## 혼합 모드 글자 (11/30)
