@@ -47,7 +47,8 @@ const FILES = [
   ["web/archive/record-before.jpg", "archive/record-before.jpg"],
   ["web/archive/record-after.jpg", "archive/record-after.jpg"],
   ["web/archive/showcase-before.jpg", "archive/showcase-before.jpg"],
-  ["web/archive/showcase-after.jpg", "archive/showcase-after.jpg"]
+  ["web/archive/showcase-after.jpg", "archive/showcase-after.jpg"],
+  ["web/about/scene.jpg", "about/scene.jpg"]
 ];
 
 const PAGES = ["index.html", "dev.html", "guide.html", "archive.html", "about.html"];
