@@ -114,7 +114,11 @@
           var hiddenUp = layer.hidden;
           if (!hiddenUp && layer.right > layer.left && layer.bottom > layer.top) {
             var w = Math.min(psd.width, layer.right) - Math.max(0, layer.left), h = Math.min(psd.height, layer.bottom) - Math.max(0, layer.top);
-            if (w > 0 && h > 0) artLayers.push({ id: id, name: layer.name || "", areaShare: LD.round((w * h) / (psd.width * psd.height), 3) });
+            // v0.9: 자리(bounds, 포스터 안으로 자른 레이어 상자)도 넣어요 — 엔진이 글자를 키우거나 줄 간격을 넓힐 때 그림과 부딪히지 않게 (12/4, 14.psd)
+            if (w > 0 && h > 0) artLayers.push({
+              id: id, name: layer.name || "", areaShare: LD.round((w * h) / (psd.width * psd.height), 3),
+              bounds: { left: Math.max(0, layer.left), top: Math.max(0, layer.top), right: Math.min(psd.width, layer.right), bottom: Math.min(psd.height, layer.bottom) }
+            });
           }
           continue;
         }

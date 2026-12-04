@@ -65,8 +65,8 @@ test("데이터: 포스터의 25%보다 넓은 단색은 버튼이 아니에요"
   assert.equal(LD.findContainer(c, TEXT, solidBg("#FF5A4F"), W, H), null);
 });
 
-test("데이터: 형식 v0.8", () => {
-  assert.equal(LD.SCHEMA_VERSION, "0.8");
+test("데이터: 형식 v0.8 이상 (v0.9: 그림 레이어 bounds)", () => {
+  assert.equal(LD.SCHEMA_VERSION, "0.9");
 });
 
 // ---------------------------------------------------------------- 엔진: 버튼 안에서만 키우기
