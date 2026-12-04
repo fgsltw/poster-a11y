@@ -62,8 +62,8 @@ test("날짜 말로 읽기: 띄어 쓴 요일과 '—' 기간", () => {
   assert.equal(R.speakDate("11.8 일정 안내"), "11월 8일 일정 안내"); // '일정'의 '일'은 요일이 아니에요
 });
 
-test("노키: 접근성 이름표 옆 '문자통역 / 큰 글씨 안내문'이 대체텍스트 초안에 들어가요", () => {
-  const d = load("sample-noki.psd");
+test("흰 나비(옛 노키 샘플): 접근성 이름표 옆 '문자통역 / 큰 글씨 안내문'이 대체텍스트 초안에 들어가요", () => {
+  const d = load("sample-butterfly.psd");
   const r = E.checkDocument(d, { medium: "sns" });
   assert.match(r.altTextDraft, /무료, 신청 없이 누구나\. 문자통역, 큰 글씨 안내문\. \[분위기:/);
   const c = R.classify(d.layers, P.labelLayout);

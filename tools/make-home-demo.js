@@ -7,9 +7,9 @@
  * 샘플 포스터를 검사하고, 엔진이 '모두 적용'에 넣는 수정을 적용한 뒤,
  * 시력 0.3인 사람이 휴대폰 화면(35cm)으로 본 모습(흐림)으로 바꿔 저장해요.
  * 수정은 앱의 '자동으로 모두 고치기'와 같아요: 추천 크기로 키우면 겹치는 글자는 겹치지 않는 최대 크기(maxFitPt)까지만 키워요.
- * 저시력·색각이상·보통 눈: 대표 샘플 '노키'(sample-noki.psd, 팀 포스터)를 써요.
+ * 저시력·색각이상·보통 눈: 대표 샘플 'NOKEY(노키)'(sample-noki.psd, 팀 포스터 이미지에서 만든 PSD)를 써요.
  *   - 적색맹: Machado 외(2009) 모델로 바꿔요
- * 샘플 PSD(8MB)를 홈에서 바로 읽으면 느려서, 작은 JPG로 미리 만들어 둬요.
+ * 샘플 PSD(6MB)를 홈에서 바로 읽으면 느려서, 작은 JPG로 미리 만들어 둬요.
  * 샘플 PSD나 엔진 기준이 바뀌면 다시 돌려 주세요.
  */
 const fs = require("fs");
@@ -35,7 +35,7 @@ const OUT = path.join(ROOT, "web", "home");
 const VIEWER = "low";
 const SNS = Engine.DEFAULT_POLICIES.environments.sns;
 const ENV = { medium: "sns", distanceM: SNS.distanceM, lighting: "normal", viewer: VIEWER, colorVision: true };
-const SAMPLE = "sample-noki.psd"; // 대표 샘플 '노키' (팀 포스터, tools/make-noki-psd.js)
+const SAMPLE = "sample-noki.psd"; // 대표 샘플 'NOKEY(노키)' (팀 포스터, tools/make-noki-psd.js)
 const WIDTH = 720; // 홈 화면에 쓰기 충분한 크기
 
 function saveJpg(img, file) {
