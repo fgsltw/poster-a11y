@@ -204,7 +204,8 @@
   document.querySelectorAll("[data-sample]").forEach((b) => (b.onclick = async () => {
     $("status").textContent = "샘플 내려받는 중…";
     try {
-      const res = await fetch(SAMPLE_BASE + b.dataset.sample);
+      // 샘플은 하루 동안 브라우저에 저장돼요(vercel.json). 바뀌었는지 서버에 물어보고, 그대로면 저장한 것을 써요 (12/4, 샘플을 새 포스터로 바꾼 뒤 옛 샘플이 열리던 문제)
+      const res = await fetch(SAMPLE_BASE + b.dataset.sample, { cache: "no-cache" });
       if (!res.ok) throw new Error(res.status);
       await load(new File([await res.blob()], b.dataset.sample));
     } catch (e) { $("status").textContent = "샘플을 불러오지 못했어요: " + e.message; }
