@@ -316,7 +316,12 @@
       //   단 포스터의 이 비율보다 넓은 그림(배경)과, 원래부터 글자와 겹쳐 있던 그림(글자 밑 장식)은 빼요
       artMaxShare: 0.5,
       // 줄 간격을 넓힐 자리가 모자랄 때: 이만큼씩 줄여 보며 맞는 값을 찾고, 지금보다 이만큼도 못 넓히면 줄 간격 수정을 빼요
-      lineHeightFitStep: 0.05, lineHeightMinGain: 0.1
+      lineHeightFitStep: 0.05, lineHeightMinGain: 0.1,
+      // 위아래로 붙은 같은 역할·같은 크기의 줄 = 한 묶음 (12/4, 15.psd 일시 '7PM -' + '10PM'): 같은 배율로 함께 키워요.
+      //   maxGapEm: 줄 사이가 글자 크기의 이 배수 이하면 붙은 줄 · sizeTolerance: 크기 차이 이 비율 안이면 같은 크기
+      //   minGapEm: 묶음 안 줄 사이는 '붙음' 기준(hierarchy.crowdedGapEm) 대신 이만큼만 남겨요 (원래 디자인이 촘촘한 묶음이라).
+      //   크기만 바꾸고 줄 위치는 옮기지 않아서, 키우면 줄 사이가 조금 줄어요
+      sameRoleGroup: { maxGapEm: 0.5, sizeTolerance: 0.1, minGapEm: 0.1 }
     },
 
     // 이름표 + 내용 배치 (12/1, ③ 팀 임시값): "일시 | 12.3 (목)", "접근성 | 문자통역" 처럼 이름표만 적힌 글자 옆 글자에

@@ -1129,14 +1129,70 @@
     return f.valuePt / l.sizePt;
   }
 
+  // 위아래로 붙은 같은 역할·같은 크기의 두 줄인가 (한 문구를 레이어 두 개로 나눈 경우, 15.psd '7PM -' + '10PM')
+  //   크기 키우기(checkLayout)는 함께 키우고, 정보 계층의 '글자 묶음이 붙어 있음'은 띄우지 않아요 (policies.layout.sameRoleGroup)
+  function sameRoleLines(a, b, roleA, roleB, P) {
+    var G = P.layout.sameRoleGroup;
+    if (!G || !roleA || roleA === "other" || roleA !== roleB || !a.bounds || !b.bounds || !a.sizePx || !b.sizePx) return false;
+    if (Math.abs(a.sizePx - b.sizePx) > G.sizeTolerance * Math.max(a.sizePx, b.sizePx)) return false;
+    var A = a.bounds, B = b.bounds;
+    if (Math.min(A.right, B.right) - Math.max(A.left, B.left) <= 0) return false; // 위아래로 겹쳐 놓여야 해요
+    var gap = A.top <= B.top ? B.top - A.bottom : A.top - B.bottom;
+    return gap >= -P.layout.overlapTolerancePx && gap <= G.maxGapEm * Math.min(a.sizePx, b.sizePx);
+  }
+
   function checkLayout(doc, layers, perLayer, P) {
     var W = doc.document.widthPx, H = doc.document.heightPx;
     var L = P.layout, out = [];
     var gapEm = P.hierarchy.crowdedGapEm; // 정보 계층의 '글자 묶음이 붙어 있음'과 같은 줄 사이 기준
+    // 위아래로 붙은 같은 역할·같은 크기의 줄은 한 묶음 (12/4, 15.psd 일시 '7PM -' + '10PM'):
+    //   같은 배율로 함께 키우고, 묶음 안 줄 사이는 '붙음' 기준(crowdedGapEm) 대신 닿지만 않게(groupMinGapEm) 봐요.
+    //   묶음 밖의 글자·그림과는 예전과 같은 기준이에요
+    var G = L.sameRoleGroup, groupOf = {}, groups = {};
+    if (G) {
+      var cand = layers.filter(function (l) {
+        var sr = perLayer[l.id] && perLayer[l.id].size;
+        return sr && sr.role && sr.role !== "other" && l.bounds && l.sizePx && sizeFixFactor(l, sr) > 1;
+      });
+      var find = function (id) { while (groupOf[id] !== id) id = groupOf[id] = groupOf[groupOf[id]]; return id; };
+      cand.forEach(function (l) { groupOf[l.id] = l.id; });
+      cand.forEach(function (a) {
+        cand.forEach(function (b) {
+          if (a.id >= b.id || !sameRoleLines(a, b, perLayer[a.id].size.role, perLayer[b.id].size.role, P)) return;
+          groupOf[find(a.id)] = find(b.id);
+        });
+      });
+      cand.forEach(function (l) { var r = find(l.id); (groups[r] = groups[r] || []).push(l); });
+      Object.keys(groups).forEach(function (r) { if (groups[r].length < 2) delete groups[r]; });
+      var gid = {};
+      Object.keys(groups).forEach(function (r) { groups[r].forEach(function (l) { gid[l.id] = r; }); });
+      groupOf = gid;
+    }
+    function sameGroup(a, b) { return groupOf[a.id] != null && groupOf[a.id] === groupOf[b.id]; }
+    // 묶음은 가장 작은 배율로 함께 (크기가 달라지지 않게)
+    function factorOf(l) {
+      var g = groupOf[l.id] != null && groups[groupOf[l.id]];
+      if (!g) return sizeFixFactor(l, perLayer[l.id] && perLayer[l.id].size);
+      return Math.min.apply(null, g.map(function (m) { return sizeFixFactor(m, perLayer[m.id].size); }));
+    }
+    // 묶음 안 두 줄: 닿지만 않게 (글자 크기 × groupMinGapEm, 최소 gapSafetyPx)
+    function groupTouch(box, em, other) {
+      var gap = Math.max(L.gapSafetyPx, G.minGapEm * em);
+      return overlaps(box, other, -gap);
+    }
+    // 묶음 안 추천 크기를 같은 배율로 맞춰요 (가장 작은 배율) + 묶음 표시 (fix.groupWith)
+    Object.keys(groups).forEach(function (r) {
+      var g = groups[r], gf = factorOf(g[0]);
+      g.forEach(function (m) {
+        var fx = perLayer[m.id].size.fix;
+        if (sizeFixFactor(m, perLayer[m.id].size) > gf + 1e-9) fx.valuePt = Math.floor(m.sizePt * gf * 2) / 2;
+        fx.groupWith = g.filter(function (o) { return o.id !== m.id; }).map(function (o) { return o.id; });
+      });
+    });
     // 모든 수정을 함께 적용했을 때의 상자와 글자 크기(px)
     var after = {}, emAfter = {};
     layers.forEach(function (l) {
-      var f = sizeFixFactor(l, perLayer[l.id] && perLayer[l.id].size);
+      var f = factorOf(l);
       after[l.id] = scaledBox(l, f);
       emAfter[l.id] = (l.sizePx || 0) * f;
     });
@@ -1185,6 +1241,7 @@
       var em = (l.sizePx || 0) * factor, hits = [], close = [];
       layers.forEach(function (o) {
         if (o.id === l.id || !boxes[o.id]) return;
+        if (sameGroup(l, o)) { if (groupTouch(box, em, boxes[o.id])) close.push(o); return; }
         if (overlaps(box, boxes[o.id], L.overlapTolerancePx)) hits.push(o);
         else if (tooClose(box, em, boxes[o.id], ems[o.id], origGap(l, o))) close.push(o);
       });
@@ -1198,6 +1255,7 @@
       if (p.overflow) parts.push("포스터 밖으로 나가요 (" + Object.keys(p.overflow).map(function (k) { return SIDE_LABELS[k] + " " + p.overflow[k] + "px"; }).join(", ") + ")");
       if (p.hits.length) parts.push(p.hits.map(nameOf).join(", ") + "와(과) 겹쳐요");
       if (p.close && p.close.length) parts.push(p.close.map(nameOf).join(", ") + "와(과) 줄 사이가 너무 좁아져요");
+      if (p.group && p.group.length) parts.push("같은 묶음 " + p.group.map(nameOf).join(", ") + "와(과) 함께 키워야 하는데 그 줄이 막혀요");
       return parts.join(" · ");
     }
     var textIds = function (list) { return list.filter(function (o) { return !o.art; }).map(function (o) { return o.id; }); };
@@ -1215,22 +1273,37 @@
       if (b.left < Math.min(m, l.bounds.left) || b.right > W - m || b.top < 0 || b.bottom > H) return false;
       if (factor > 1) { var ah = artHits(l, b, em); if (ah.hits.length || ah.close.length) return false; }
       return !layers.some(function (o) {
-        return o.id !== l.id && fitted[o.id] &&
-          (overlaps(b, fitted[o.id], L.overlapTolerancePx) || tooClose(b, em, fitted[o.id], emFitted[o.id], origGap(l, o)));
+        if (o.id === l.id || !fitted[o.id]) return false;
+        if (sameGroup(l, o)) return groupTouch(b, em, fitted[o.id]);
+        return overlaps(b, fitted[o.id], L.overlapTolerancePx) || tooClose(b, em, fitted[o.id], emFitted[o.id], origGap(l, o));
       });
     }
     var fitted = {}, fitF = {}, emFitted = {}, growing = [];
+    // 묶음은 한 줄이라도 추천 크기에서 문제가 있으면 모두 지금 크기에서 시작해요
+    var groupBlocked = {};
+    layers.forEach(function (l) { var f = factorOf(l); if (groupOf[l.id] != null && f > 1 && problemsAt(l, f)) groupBlocked[groupOf[l.id]] = true; });
     layers.forEach(function (l) {
-      var f = sizeFixFactor(l, perLayer[l.id] && perLayer[l.id].size);
-      if (f > 1 && problemsAt(l, f)) { fitted[l.id] = scaledBox(l, 1); fitF[l.id] = 1; emFitted[l.id] = l.sizePx || 0; }
+      var f = factorOf(l);
+      if (f > 1 && (problemsAt(l, f) || groupBlocked[groupOf[l.id]])) { fitted[l.id] = scaledBox(l, 1); fitF[l.id] = 1; emFitted[l.id] = l.sizePx || 0; }
       else { fitted[l.id] = after[l.id]; emFitted[l.id] = emAfter[l.id]; }
     });
-    layers.forEach(function (l) { if (fitF[l.id] === 1 && fitsAt(l, 1)) growing.push({ l: l, max: sizeFixFactor(l, perLayer[l.id] && perLayer[l.id].size) }); });
+    // 키우는 단위: 글자 하나, 또는 묶음 하나 (묶음은 모든 줄이 같은 배율로)
+    var seenGroup = {};
+    layers.forEach(function (l) {
+      if (fitF[l.id] !== 1) return;
+      var g = groupOf[l.id] != null ? groups[groupOf[l.id]] : null;
+      if (g) { if (seenGroup[groupOf[l.id]]) return; seenGroup[groupOf[l.id]] = true; }
+      var members = g || [l];
+      if (members.every(function (m) { return fitsAt(m, 1); })) growing.push({ members: members, max: factorOf(l), f: 1 });
+    });
     for (var round_ = 0; growing.length && round_ < L.fitMaxRounds; round_++) {
       growing = growing.filter(function (g) {
-        var next = Math.min(g.max, fitF[g.l.id] * L.fitStep);
-        if (!fitsAt(g.l, next)) return false;
-        fitF[g.l.id] = next; fitted[g.l.id] = scaledBox(g.l, next); emFitted[g.l.id] = (g.l.sizePx || 0) * next;
+        var next = Math.min(g.max, g.f * L.fitStep), keep = {};
+        // 묶음은 모든 줄을 함께 다음 크기로 놓고 확인해요 (서로의 새 자리와 비교)
+        g.members.forEach(function (m) { keep[m.id] = [fitted[m.id], emFitted[m.id]]; fitted[m.id] = scaledBox(m, next); emFitted[m.id] = (m.sizePx || 0) * next; });
+        var ok = g.members.every(function (m) { return fitsAt(m, next); });
+        if (!ok) { g.members.forEach(function (m) { fitted[m.id] = keep[m.id][0]; emFitted[m.id] = keep[m.id][1]; }); return false; }
+        g.f = next; g.members.forEach(function (m) { fitF[m.id] = next; });
         return next < g.max;
       });
     }
@@ -1238,10 +1311,15 @@
     var reported = {};
     layers.forEach(function (l) {
       var sizeRes = perLayer[l.id] && perLayer[l.id].size;
-      var factor = sizeFixFactor(l, sizeRes);
+      var factor = factorOf(l);
       var common = { layerId: l.id, layerName: l.name, text: l.text, check: "layout", purpose: sizeRes && sizeRes.purpose, purposeSource: sizeRes && sizeRes.purposeSource };
       if (factor > 1) {
         var p = problemsAt(l, factor);
+        // 이 줄은 괜찮아도 같은 묶음의 다른 줄이 막히면 함께 멈춰요
+        if (!p && groupBlocked[groupOf[l.id]]) {
+          var mates = groups[groupOf[l.id]].filter(function (o) { return o.id !== l.id; });
+          p = { hits: [], close: [], overflow: null, group: mates };
+        }
         if (!p) {
           out.push(Object.assign({}, common, { status: "pass", metric: "추천 크기 " + sizeRes.fix.valuePt + "pt로 키워도 잘리거나 겹치지 않아요", detail: { factor: round(factor, 2) } }));
           return;
@@ -1503,6 +1581,8 @@
         if (Math.min(a.right, b.right) <= Math.max(a.left, b.left)) continue; // 가로로 겹치는 범위가 있어야 위아래 이웃
         var gap = b.top - a.bottom;
         var em = Math.min(visible[i].sizePx || 0, visible[j].sizePx || 0);
+        // 한 문구를 두 줄로 나눈 같은 역할 줄(크기 키우기에서 한 묶음)은 붙어 있는 게 원래 디자인이라 알리지 않아요 (12/4, 15.psd)
+        if (sameRoleLines(visible[i], visible[j], roles[visible[i].id] && roles[visible[i].id].role, roles[visible[j].id] && roles[visible[j].id].role, P)) continue;
         if (em && gap < Hc.crowdedGapEm * em) {
           out.push({
             layerId: visible[j].id, layerName: visible[j].name, text: visible[j].text, check: "hierarchy",
