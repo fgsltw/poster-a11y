@@ -172,6 +172,10 @@
         var ring = effects ? Math.ceil(effects.ringPx) : 0;
 
         var background = null;
+        // 글자 크기(px, em): 글자 조각마다 크기가 다르면 가장 큰 것
+        var emPx = 0;
+        (ds.runs || []).forEach(function (rs) { if (rs.style && rs.style.fontSize != null) emPx = Math.max(emPx, rs.style.fontSize * scale); });
+        if (!emPx && fontSize != null) emPx = fontSize * scale;
         if (bounds && composite) {
           var mask = { data: layer.imageData.data, width: layer.imageData.width, height: layer.imageData.height, components: 4, originX: layer.left, originY: layer.top };
           var area = ring ? {
@@ -181,7 +185,9 @@
           background = LD.summarizeBackground(composite, mask, area, {
             method: ring ? "psd-composite-minus-text-and-effects" : "psd-composite-minus-text-mask",
             compositeHasText: !layer.hidden,
-            maskDilatePx: 1 + ring
+            maskDilatePx: 1 + ring,
+            // 글자에서 글자 크기(em)의 절반 안만 배경으로 재요 (12/4, 11.psd 두 날짜 사이 흰 선)
+            nearGlyphPx: emPx ? Math.max(LD.NEAR_GLYPH_MIN_PX, emPx * LD.NEAR_GLYPH_EM) : 0
           });
           if (ring) background.effectRingPx = ring;
           // 글자를 감싼 버튼·띠 (v0.8): 키울 때 이 안에 들어가는 만큼만 키워요

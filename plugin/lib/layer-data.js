@@ -179,6 +179,7 @@
    *   { data, width, height, components(4), originX, originY }
    * bounds:    검사할 영역 (문서 좌표) { left, top, right, bottom }
    * opts.compositeHasText: composite 에 글자가 그려져 있으면 true → 글자 픽셀은 빼고 셉니다.
+   * opts.nearGlyphPx: 주면 글자(빼는 띠 바깥)에서 이만큼 안에 있는 픽셀만 배경으로 셉니다 (12/4). textMask 가 있을 때만 써요.
    */
   function summarizeBackground(composite, textMask, bounds, opts) {
     opts = opts || {};
@@ -195,41 +196,52 @@
     //   예전엔 픽셀마다 주변 (2×dilate+1)²칸을 다시 봐서, 큰 그림자(7.psd 제목: dilate 197px)가 있으면
     //   계산이 끝나지 않았어요 (460만 픽셀 × 15만 칸). 결과는 예전과 같아요 (12/4)
     var AW = Math.max(0, bounds.right - bounds.left), AH = Math.max(0, bounds.bottom - bounds.top);
-    var covered = null;
-    if (textMask && compositeHasText && AW && AH) {
+    var hasMask = !!(textMask && compositeHasText && AW && AH);
+    // 글자 픽셀을 r px만큼 넓힌 판 (AW×AH, 1 = 글자에서 r px 안)
+    function dilated(r) {
       var yy, xx;
-      // 판 밖(영역 바깥)에 있는 글자 픽셀도 dilate 안이면 빼야 해서, 영역을 dilate만큼 넓혀 봐요
-      var PW = AW + 2 * dilate, PH = AH + 2 * dilate;
+      // 판 밖(영역 바깥)에 있는 글자 픽셀도 r 안이면 들어가야 해서, 영역을 r만큼 넓혀 봐요
+      var PW = AW + 2 * r, PH = AH + 2 * r;
       var big = new Uint8Array(PW * PH);
       for (yy = 0; yy < PH; yy++) {
-        var my1 = bounds.top - dilate + yy - textMask.originY;
+        var my1 = bounds.top - r + yy - textMask.originY;
         if (my1 < 0 || my1 >= textMask.height) continue;
         for (xx = 0; xx < PW; xx++) {
-          var mx1 = bounds.left - dilate + xx - textMask.originX;
+          var mx1 = bounds.left - r + xx - textMask.originX;
           if (mx1 < 0 || mx1 >= textMask.width) continue;
           var a1 = mc === 4 ? textMask.data[(my1 * textMask.width + mx1) * 4 + 3] : 255;
           if (a1 > alphaThreshold) big[yy * PW + xx] = 1;
         }
       }
-      // 가로로 넓히기: 각 줄의 누적합으로 [x-d, x+d] 안에 글자가 있는지
+      // 가로로 넓히기: 각 줄의 누적합으로 [x-r, x+r] 안에 글자가 있는지
       var horiz = new Uint8Array(AW * PH), pre = new Int32Array(PW + 1);
       for (yy = 0; yy < PH; yy++) {
         pre[0] = 0;
         for (xx = 0; xx < PW; xx++) pre[xx + 1] = pre[xx] + big[yy * PW + xx];
-        for (xx = 0; xx < AW; xx++) if (pre[xx + 2 * dilate + 1] - pre[xx] > 0) horiz[yy * AW + xx] = 1;
+        for (xx = 0; xx < AW; xx++) if (pre[xx + 2 * r + 1] - pre[xx] > 0) horiz[yy * AW + xx] = 1;
       }
       big = null;
       // 세로로 넓히기
-      covered = new Uint8Array(AW * AH);
+      var res = new Uint8Array(AW * AH);
       var col = new Int32Array(PH + 1);
       for (xx = 0; xx < AW; xx++) {
         col[0] = 0;
         for (yy = 0; yy < PH; yy++) col[yy + 1] = col[yy] + horiz[yy * AW + xx];
-        for (yy = 0; yy < AH; yy++) if (col[yy + 2 * dilate + 1] - col[yy] > 0) covered[yy * AW + xx] = 1;
+        for (yy = 0; yy < AH; yy++) if (col[yy + 2 * r + 1] - col[yy] > 0) res[yy * AW + xx] = 1;
       }
+      return res;
     }
+    var covered = hasMask ? dilated(dilate) : null;
+    // 글자 가까이만 배경으로 봐요 (12/4, 11.psd): 글자 상자 안이라도 글자에서 멀리 떨어진 곳
+    //   (예: 'AUG.31 ──── SEP.22' 두 날짜 사이의 흰 선)은 글자를 읽을 때 뒤에 있는 배경이 아니에요.
+    //   nearGlyphPx 를 주면, 글자를 빼는 띠(dilate) 바깥으로 그만큼 안에 있는 픽셀만 재요
+    var nearPx = opts.nearGlyphPx > 0 ? Math.ceil(opts.nearGlyphPx) : 0;
+    var near = hasMask && nearPx ? dilated(dilate + nearPx) : null;
     function isTextPixel(x, y) {
       return covered[(y - bounds.top) * AW + (x - bounds.left)] === 1;
+    }
+    function isFar(x, y) {
+      return near[(y - bounds.top) * AW + (x - bounds.left)] === 0;
     }
 
     // 픽셀을 배열에 쌓지 않고 두 번 훑어요 (아주 큰 글자도 메모리를 적게 써요, 12/4 7.psd).
@@ -243,6 +255,7 @@
           var cx = x - composite.originX;
           if (cx < 0 || cx >= composite.width) continue;
           if (covered && isTextPixel(x, y)) { fn(null); continue; }
+          if (near && isFar(x, y)) continue;
           var i = (cy * composite.width + cx) * cc;
           fn(composite.data[i], composite.data[i + 1], composite.data[i + 2]);
         }
@@ -617,8 +630,15 @@
     };
   }
 
+  // 배경을 재는 범위: 글자에서 글자 크기(em)의 이만큼 안 (12/4). 글자 사이·단어 사이 빈칸(보통 0.25~0.35em)은 들어가고,
+  //   멀리 떨어진 선·도형은 빠져요. 아주 작은 글자도 최소 MIN px은 봐요
+  var NEAR_GLYPH_EM = 0.25;
+  var NEAR_GLYPH_MIN_PX = 4;
+
   return {
     SCHEMA_VERSION: SCHEMA_VERSION,
+    NEAR_GLYPH_EM: NEAR_GLYPH_EM,
+    NEAR_GLYPH_MIN_PX: NEAR_GLYPH_MIN_PX,
     findContainer: findContainer,
     round: round,
     toHex: toHex,

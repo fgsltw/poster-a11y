@@ -118,7 +118,11 @@ test("색각이상 검사를 끄면(colorVision: false) 색 관련 항목이 없
 
 test("샘플 포스터에는 색 의존 문제가 없어요 (흙색 계열 글자)", () => {
   const r = E.checkDocument(fresh(), { medium: "sns" });
-  assert.equal(r.results.filter((x) => x.check === "cvd" || x.check === "colorOnly").length, 0);
+  // 제목은 글자 가까이만 재면서(12/4) 대비 3.02:1, 녹색맹으로 보면 2.98:1이 돼서 '참고'(advisory)가 하나 떠요.
+  //   큰 제목 글자의 경계값이라 참고로만 보여 주고, 고칠 항목(fail·warn)은 없어야 해요
+  const colorIssues = r.results.filter((x) => (x.check === "cvd" || x.check === "colorOnly") && x.status !== "advisory");
+  assert.equal(colorIssues.length, 0);
+  assert.equal(r.results.filter((x) => x.check === "colorOnly").length, 0);
 });
 
 test("PSD의 글자 구간 스타일을 레이어 데이터로 읽는다 (v0.5)", () => {
