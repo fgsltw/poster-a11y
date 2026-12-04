@@ -623,12 +623,71 @@
         palette: input.palette || null,
         // v0.7: 글자가 아닌 보이는 레이어 [{ id, name, areaShare, bounds }] — 넓은 순서. 대체텍스트 분위기 힌트용 (이름)
         //   v0.9: bounds { left, top, right, bottom } (문서 px) — 엔진이 글자를 키우거나 줄 간격을 넓힐 때 부딪히는지 봐요. 없으면 안 봐요
+        //   v0.9: textLike { lines, lineHeightPx } (있을 때만) — 그림 속에 글자 같은 모양이 있어요 (검사는 못 해요)
         artLayers: input.artLayers || []
       },
       groups: input.groups || [],
       layers: input.layers || [],
       warnings: input.warnings || []
     };
+  }
+
+  /*
+   * 그림 레이어 속 글자 같은 모양 찾기 (v0.9, 12/4 14.psd '동대문구 거주자에 한해 무료 입장'이 그림 레이어)
+   *   글자 레이어가 아니면 크기·대비를 잴 수 없어서, 그런 그림이 있다고 알리기만 해요 (글자를 읽지는 않아요, OCR 아님)
+   *   알파(투명도)로 모양을 보고: 잉크 있는 줄 → 줄마다 잉크 있는 열 덩어리(글자·낱말) 수를 셉니다.
+   *   글자 줄 = 높이가 판의 일정 이상이고, 폭이 높이의 TEXT_LIKE.minAspect 배 이상, 덩어리가 minSegments 개 이상이고
+   *   덩어리 속이 꽉 차지 않은(글자는 획 사이가 비어 있어요, maxSegFill) 줄. 그런 줄이 잉크 줄 높이의 minLineShare 이상이면 '글자 같음'
+   *   불투명한 그림(사진 등, 투명한 곳이 거의 없음)은 모양을 알 수 없어 보지 않아요
+   * imageData: { data(RGBA), width, height } (레이어 픽셀)  →  null 또는 { lines, lineHeightPx }
+   */
+  var TEXT_LIKE_MAX_SHARE = 0.3;
+  var TEXT_LIKE = { maxSide: 800, alpha: 127, minTransparent: 0.3, minLinePx: 6, minAspect: 2, minSegments: 4, maxSegFill: 0.75, minLineShare: 0.6 };
+  function detectTextLike(img) {
+    if (!img || !img.width || !img.height) return null;
+    var T = TEXT_LIKE, W0 = img.width, H0 = img.height;
+    var k = Math.max(1, Math.ceil(Math.max(W0, H0) / T.maxSide));
+    var W = Math.ceil(W0 / k), H = Math.ceil(H0 / k);
+    // 줄인 판: k×k 칸 중 하나라도 잉크면 잉크
+    var ink = new Uint8Array(W * H), inkCount = 0, x, y;
+    for (y = 0; y < H0; y++) for (x = 0; x < W0; x++) {
+      if (img.data[(y * W0 + x) * 4 + 3] > T.alpha) {
+        var i = ((y / k) | 0) * W + ((x / k) | 0);
+        if (!ink[i]) { ink[i] = 1; inkCount++; }
+      }
+    }
+    if (!inkCount || 1 - inkCount / (W * H) < T.minTransparent) return null;
+    var rows = new Int32Array(H);
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) rows[y] += ink[y * W + x];
+    var lines = [], inkRows = 0, start = -1;
+    for (y = 0; y <= H; y++) {
+      var on = y < H && rows[y] > 0;
+      if (on) inkRows++;
+      if (on && start < 0) start = y;
+      if (!on && start >= 0) { lines.push([start, y]); start = -1; }
+    }
+    var textRows = 0, heights = [];
+    lines.forEach(function (ln) {
+      var h = ln[1] - ln[0];
+      if (h < T.minLinePx) return;
+      var segs = [], s0 = -1, left = -1, right = -1, segInk = 0;
+      for (var cx = 0; cx <= W; cx++) {
+        var colInk = 0;
+        if (cx < W) for (var cy = ln[0]; cy < ln[1]; cy++) colInk += ink[cy * W + cx];
+        if (colInk) { if (left < 0) left = cx; right = cx; }
+        if (colInk && s0 < 0) { s0 = cx; segInk = 0; }
+        segInk += colInk;
+        if (!colInk && s0 >= 0) { segs.push(segInk / ((cx - s0) * h)); s0 = -1; }
+      }
+      if (left < 0 || (right - left + 1) < h * T.minAspect || segs.length < T.minSegments) return;
+      // 덩어리 속이 꽉 찬 것(네모·동그라미를 늘어놓은 무늬)은 글자로 보지 않아요 — 가운데 값으로 봐요
+      segs.sort(function (a, b) { return a - b; });
+      if (segs[segs.length >> 1] > T.maxSegFill) return;
+      textRows += h; heights.push(h * k);
+    });
+    if (!heights.length || textRows / inkRows < T.minLineShare) return null;
+    heights.sort(function (a, b) { return a - b; });
+    return { lines: heights.length, lineHeightPx: heights[heights.length >> 1] };
   }
 
   // 배경을 재는 범위: 글자에서 글자 크기(em)의 이만큼 안 (12/4). 글자 사이·단어 사이 빈칸(보통 0.25~0.35em)은 들어가고,
@@ -653,6 +712,9 @@
     ptToPx: ptToPx,
     guessWeight: guessWeight,
     summarizeBackground: summarizeBackground,
+    TEXT_LIKE: TEXT_LIKE,
+    TEXT_LIKE_MAX_SHARE: TEXT_LIKE_MAX_SHARE,
+    detectTextLike: detectTextLike,
     summarizePalette: summarizePalette,
     normalizeEffects: normalizeEffects,
     buildTextLayer: buildTextLayer,

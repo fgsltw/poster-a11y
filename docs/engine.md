@@ -168,6 +168,10 @@ const fixes = Engine.toApplyFixes(result);       // → A의 applyFixes(psd, fix
 - 크기 수정이 없는 글자도 **지금 이미** 겹치거나 잘려 있으면 알려줘요
 - 자동 재배치(줄바꿈·위치 이동)는 하지 않아요. 디자이너 판단이 필요해서예요
 
+### 그림으로 된 글자 (`rasterText`, 12/4)
+- 그림 레이어 속에 글자 같은 모양(`document.artLayers[].textLike`, 데이터 v0.9)이 있으면 **포스터 전체 항목 하나**로 알려요. 글자 레이어가 아니라 크기·대비를 잴 수 없어서예요 (14.psd '동대문구 거주자에 한해 무료 입장')
+- 문서 목적이 정보 전달이면 '주의', 표현 중심이면 '참고' (`policies.rasterText`). 이름은 3곳까지 적어요 (`messages.rasterText`·`rasterTextMetric`, `detail.arts`)
+
 ### 핵심 정보를 예술로 정했을 때 (`keyInfoAsArt`)
 - 일시·장소·가격·접근성 정보(`policies.keyInfoAsArt.roles`)가 **예술 목적**이면 판정은 디자이너 뜻대로 '참고'로 하되, 같은 정보를 대체텍스트·안내문에도 넣으라고 알려요 (`purposes.art.messages.keyInfoAsArt`)
 - 예술이 되는 경우: 디자이너가 그 글자나 그룹을 예술로 정함 / 문서 전체를 예술로 정함 / **가장 큰 글자라 제목이 됐는데 내용이 날짜·장소**(`detail.asTitle`)

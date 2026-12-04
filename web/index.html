@@ -1667,6 +1667,7 @@
       case "speech": return "화면 낭독기가 이상하게 읽어요";
       case "keyInfoAsArt": return d.role ? `${josa(ROLE[d.role], "을", "를")} 표현 중심으로 정했어요` : "핵심 정보를 표현 중심으로 정했어요";
       case "cvd": return "색각이상이면 잘 안 보여요";
+      case "rasterText": return "그림으로 된 글자가 있어요";
       case "layout": return /지금/.test(x.metric) ? "글자가 겹치거나 잘려 있어요" : "키우면 겹치거나 잘려요";
       case "hierarchy":
         if (d.missingRole) return `${ROLE[d.missingRole]} 정보가 없어요`;
@@ -1690,6 +1691,7 @@
       case "font": return "장식·손글씨체, 폭이 좁은 글꼴, 기울임은 글자 하나하나를 알아보기 어렵게 해요. 영문은 긴 문장을 전부 대문자로 쓰면 읽는 속도가 느려질 수 있어요(짧은 문구는 괜찮아요. 같은 크기에서 대문자가 더 커서 저시력자에게 더 잘 보인다는 연구도 있어요).";
       case "spacing": return "여러 줄 글은 줄 간격이 글자 크기의 1.5배 이상이면 읽기 편해요 (WCAG 1.4.12). 자간이 좁으면 글자끼리 붙어 보여요.";
       case "layout": return "추천 크기로 키웠을 때 다른 글자와 겹치거나 포스터 밖으로 나가는지 미리 계산했어요.";
+      case "rasterText": return "클리어 뷰는 글자 레이어의 글꼴·크기·색을 읽어서 검사해요. 글자를 그림으로 바꾸면(래스터화) 크기와 대비를 잴 수 없어서, 회색 작은 글씨처럼 잘 안 보이는 글자도 놓쳐요. 그림 속에 글자처럼 보이는 모양이 있는 레이어를 찾아 알려 드려요 (글자 내용은 읽지 않아요).";
       case "hierarchy": return "제목·일시·장소 같은 핵심 정보가 잘 보이고, 함께 읽는 정보가 가까이 있는지 봐요.";
       case "keyInfoAsArt": return "일시·장소·가격·접근성 정보는 관람에 꼭 필요해요. 표현 중심으로 정하면 기준에 못 미쳐도 '참고'로만 알려 드리니까, 저시력자나 화면 낭독기 사용자도 알 수 있게 같은 정보를 글로도 함께 제공해 주세요.";
       case "colorOnly": return `색을 구분하기 어려운 사람은 색만 다르게 한 강조를 알아채지 못해요. 정보는 색과 함께 모양·글자로도 구분해야 해요 (WCAG 1.4.1). ${cvdNamesNow()}으로 보았을 때 두 색이 거의 같아지는지도 계산했어요.`;
@@ -2411,6 +2413,7 @@
     const t = [];
     if (m.items.some((x) => x.check === "hierarchy")) t.push("정보 배치");
     if (m.items.some((x) => x.check === "keyInfoAsArt")) t.push("핵심 정보 목적");
+    if (m.items.some((x) => x.check === "rasterText")) t.push("그림으로 된 글자");
     return t.join(" · ") || "정보 배치";
   }
   const markOf = (id) => S.marks.find((m) => m.layer.id === id);
@@ -2703,7 +2706,7 @@
     const go = last ? "finish" : "next", goText = last ? "대체텍스트로 →" : "다음 →";
     // '참고' 수정만 있는 곳(주최·후원 같은 부가 정보, 예술 글자)은 그대로 둬도 된다고 알려요 (12/4)
     const advisoryOnly = m.items.length > 0 && m.items.every((x) => x.status === "advisory");
-    const note = `<p class="gstate">${m.doc ? (m.items.every((x) => x.check === "keyInfoAsArt") ? "같은 정보를 대체텍스트나 안내문에도 넣어 주세요." : "배치는 자동으로 바꿀 수 없어요. 오른쪽 그림을 참고해 주세요.") : advisoryOnly ? "참고 항목이라 그대로 둬도 괜찮아요. 고치고 싶으면 오른쪽 ‘고친 뒤’ 그림을 눌러 주세요." : "자동으로 고치기 어려워요. 오른쪽 ‘고친 뒤’ 그림을 눌러 골라 주세요."}</p><button class="btn primary" type="button" data-g="${go}">${goText}</button>`;
+    const note = `<p class="gstate">${m.doc ? (m.items.every((x) => x.check === "keyInfoAsArt") ? "같은 정보를 대체텍스트나 안내문에도 넣어 주세요." : m.items.every((x) => x.check === "rasterText") ? "그림으로 된 글자는 검사할 수 없어요. 글자 레이어로 바꾼 뒤 다시 올려 주세요." : "배치는 자동으로 바꿀 수 없어요. 오른쪽 그림을 참고해 주세요.") : advisoryOnly ? "참고 항목이라 그대로 둬도 괜찮아요. 고치고 싶으면 오른쪽 ‘고친 뒤’ 그림을 눌러 주세요." : "자동으로 고치기 어려워요. 오른쪽 ‘고친 뒤’ 그림을 눌러 골라 주세요."}</p><button class="btn primary" type="button" data-g="${go}">${goText}</button>`;
     const doneHtml = `<p class="gstate ok">✓ 고쳤어요</p><button class="btn primary" type="button" data-g="${go}">${goText}</button><button class="linkbtn" type="button" data-g="undo">빼기</button>`;
     const fixHtml = `<button class="btn primary" type="button" data-g="fix">이렇게 고칠게요</button><button class="linkbtn" type="button" data-g="${go}">건너뛰기</button>`;
     const bubbleHtml = fixed ? doneHtml : qi.length ? fixHtml : note;
@@ -2998,6 +3001,8 @@
       return { kind: "none", layerIds: [x.layerId], note: d.readAs ? `포스터 모양은 그대로 둬요. 대체텍스트·본문에는 “${d.readAs}”처럼 써 주세요.` : "포스터 모양은 그대로 둬요. 꾸밈 기호뿐이라 대체텍스트·본문에는 넣지 않아도 돼요." };
     if (x.check === "keyInfoAsArt")
       return { kind: "none", layerIds: x.layerId != null ? [x.layerId] : d.layerIds || [], note: "고칠 곳은 없어요. '자세히' → '대체텍스트 보기'에서 같은 정보를 글로도 넣어 주세요." };
+    if (x.check === "rasterText")
+      return { kind: "none", layerIds: [], note: "자동으로 고칠 수 없어요. 포토샵에서 " + (d.arts || []).slice(0, 3).map((a) => `‘${a.name}’`).join(", ") + (d.arts && d.arts.length > 3 ? ` 외 ${d.arts.length - 3}곳` : "") + "을(를) 글자 레이어로 바꾼 뒤 다시 올려 주세요." };
     // 대비는 바뀐 정도를 숫자로도 (대비 4.25:1 → 5.0:1)
     //   소수 한 자리, 내림: 4.45를 4.5로 올리면 기준을 넘은 것처럼 보여서
     const r1 = (v) => (Math.floor(v * 10 + 1e-9) / 10).toFixed(1);
