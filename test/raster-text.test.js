@@ -65,3 +65,17 @@ test("엔진: 표현 중심 포스터는 참고, 없으면 항목이 없어요",
   assert.equal(E.checkDocument(doc("art", arts), { medium: "sns" }).results.find((r) => r.check === "rasterText").status, "advisory");
   assert.equal(E.checkDocument(doc("info", [arts[1]]), { medium: "sns" }).results.find((r) => r.check === "rasterText"), undefined);
 });
+
+test("그림으로 된 글자가 있으면 '일시 정보가 없어요'라고 단정하지 않아요 (9.psd 일시·장소가 그림)", () => {
+  const miss = (d) => E.checkDocument(d, { medium: "sns" }).results.filter((r) => r.detail && r.detail.missingRole);
+  const withRaster = miss(doc("info", arts));
+  assert.ok(withRaster.length > 0);
+  withRaster.forEach((x) => {
+    assert.equal(x.status, "warn");
+    assert.equal(x.detail.maybeInRaster, true);
+    assert.match(x.metric, /글자 레이어에서 찾지 못했어요/);
+    assert.match(x.message, /그림으로 된 글자 안에 있다면/);
+  });
+  // 그림 글자가 없으면 예전처럼
+  miss(doc("info", [arts[1]])).forEach((x) => { assert.equal(x.status, "fail"); assert.equal(x.detail.maybeInRaster, undefined); });
+});
