@@ -96,7 +96,7 @@
 
   /*
    * 레이어를 아래부터 '표준(normal)' 혼합으로 다시 합성해요.
-   * 혼합 모드·레이어 효과·조정 레이어·클리핑 마스크는 계산하지 않아요 → warnings 에 적어요.
+   * 혼합 모드·레이어 효과·조정 레이어·클리핑 마스크는 계산하지 않아요 → warnings 에 적어요. 단 켜진 색상 오버레이는 반영해요 (12/4)
    * region { left, top, right, bottom } 을 주면 그 부분만 합성해요 (항목별 전후 미리보기를 빠르게 만들 때).
    */
   function compositePsd(psd, region) {
@@ -113,6 +113,14 @@
       if (!img) return;
       var op = groupOpacity * (layer.opacity == null ? 1 : layer.opacity) * (layer.fillOpacity == null ? 1 : layer.fillOpacity);
       if (op <= 0) return;
+      // 켜진 '색상 오버레이'(Color Overlay)는 레이어 픽셀 색 대신 그 색을 칠해요 (12/4, 7.psd: 흰 배경 레이어 + 검정 오버레이)
+      //   레이어 모양(알파)은 그대로, 색만 오버레이 색과 그 불투명도만큼 섞어요. '표준'이 아닌 혼합 모드는 '표준'으로 근사해요
+      var ov = enabledColorOverlay(layer), ovc = null, ova = 0;
+      if (ov && ov.color) {
+        ovc = overlayRgb(ov.color);
+        ova = ov.opacity == null ? 1 : ov.opacity;
+        if (ov.blendMode && ov.blendMode !== "normal") warnings.push("'" + layer.name + "'의 색상 오버레이 혼합 모드(" + ov.blendMode + ")는 '표준'으로 근사했어요.");
+      }
       // 결과 영역과 겹치는 부분만 돌아요
       var y0 = Math.max(0, oy - layer.top), y1 = Math.min(img.height, oy + H - layer.top);
       var x0 = Math.max(0, ox - layer.left), x1 = Math.min(img.width, ox + W - layer.left);
@@ -125,9 +133,11 @@
           if (a <= 0) continue;
           var di = (dy * W + dx) * 4;
           var inv = 1 - a;
-          out[di] = (img.data[si] / 255) * a + out[di] * inv;
-          out[di + 1] = (img.data[si + 1] / 255) * a + out[di + 1] * inv;
-          out[di + 2] = (img.data[si + 2] / 255) * a + out[di + 2] * inv;
+          var r = img.data[si], g = img.data[si + 1], b = img.data[si + 2];
+          if (ovc) { r += (ovc[0] - r) * ova; g += (ovc[1] - g) * ova; b += (ovc[2] - b) * ova; }
+          out[di] = (r / 255) * a + out[di] * inv;
+          out[di + 1] = (g / 255) * a + out[di + 1] * inv;
+          out[di + 2] = (b / 255) * a + out[di + 2] * inv;
           out[di + 3] = a + out[di + 3] * inv;
         }
       }
@@ -146,7 +156,8 @@
         }
         if (bm !== "normal") warnings.push("레이어 '" + l.name + "'의 혼합 모드(" + bm + ")는 미리보기에 반영되지 않아요.");
         if (l.clipping) warnings.push("레이어 '" + l.name + "'의 클리핑 마스크는 미리보기에 반영되지 않아요.");
-        if (l.effects && Object.keys(l.effects).length) warnings.push("레이어 '" + l.name + "'의 레이어 효과는 미리보기에 반영되지 않아요.");
+        // 켜진 효과 중 색상 오버레이는 반영해요. 그 밖의 켜진 효과(그림자·외곽선 등)만 알려요
+        if (unreflectedEffects(l).length) warnings.push("레이어 '" + l.name + "'의 레이어 효과(" + unreflectedEffects(l).join(", ") + ")는 미리보기에 반영되지 않아요.");
         if (l.adjustment) warnings.push("조정 레이어 '" + l.name + "'는 미리보기에 반영되지 않아요.");
         draw(l, groupOpacity);
       }
@@ -224,6 +235,24 @@
    * fix.value 만 있으면 글자 전체를 그 색으로,
    * fix.runs: [{ from: "#8A8478", value: "#6F6A5E" }] 가 있으면 그 색 구간만 바꾸고 나머지(강조색 등)는 그대로 둬요.
    */
+  // 켜진 레이어 효과 중 미리보기 합성이 반영하지 않는 것 (색상 오버레이 solidFill 은 반영해요)
+  var FX_KO = { dropShadow: "그림자", innerShadow: "안쪽 그림자", outerGlow: "바깥 광선", innerGlow: "안쪽 광선", bevel: "경사와 엠보스",
+    satin: "새틴", stroke: "획", gradientOverlay: "그레이디언트 오버레이", patternOverlay: "패턴 오버레이" };
+  function unreflectedEffects(layer) {
+    var fx = layer.effects, out = [];
+    if (!fx || fx.disabled) return out;
+    Object.keys(FX_KO).forEach(function (k) {
+      var list = Array.isArray(fx[k]) ? fx[k] : fx[k] ? [fx[k]] : [];
+      if (list.some(function (e) { return e && e.enabled !== false && e.present !== false; })) out.push(FX_KO[k]);
+    });
+    return out;
+  }
+  // ag-psd 효과 색 → [r, g, b] (RGB 문서는 r·g·b, CMYK 문서는 c·m·y·k 0~255일 수 있어요)
+  function overlayRgb(c) {
+    if (c.r != null) return [c.r, c.g, c.b];
+    if (c.c != null) { var k = 1 - c.k / 255; return [255 * (1 - c.c / 255) * k, 255 * (1 - c.m / 255) * k, 255 * (1 - c.y / 255) * k]; }
+    return [0, 0, 0];
+  }
   // 켜진 '색 덮기'(Color Overlay) 효과. 있으면 글자 색이 아니라 이 색이 보여요 (v0.6)
   function enabledColorOverlay(layer) {
     var fx = layer.effects;
