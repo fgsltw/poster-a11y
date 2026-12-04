@@ -1265,14 +1265,14 @@
   <div class="pstep"><span class="pstep-n" aria-hidden="true">1</span><div class="pbody">
   <fieldset class="usage">
     <legend>어떤 목적의 포스터인가요?</legend>
-    <p class="gtip">내 포스터와 가장 가까운 것을 하나 골라 주세요. 두 목적 모두 클리어 뷰의 같은 접근성 기준으로 판단해요. 달라지는 건 알리는 방법이에요.</p>
+    <p class="gtip">가장 가까운 것을 골라 주세요. 기준은 같고, 알리는 방법만 달라요.</p>
     <div class="uses">
       <label class="use"><input type="radio" name="usage" value="info">
-        <span><b>정보 전달이 주 목적인 포스터 <button class="help" type="button" data-help="usageInfo" aria-label="정보 전달 목적 설명">?</button></b><small>날짜·장소 같은 필수 정보를 저시력자·색각이상자가 정확히 읽을 수 있는지 검사해요. 기준에 못 미치면 '고쳐야 해요'로 알리고, 무엇을 고칠지 직접 고를 수 있어요.</small></span></label>
+        <span><b>정보 전달이 주 목적인 포스터 <button class="help" type="button" data-help="usageInfo" aria-label="정보 전달 목적 설명">?</button></b><small>날짜·장소가 꼭 읽혀야 하는 포스터예요.</small></span></label>
       <label class="use"><input type="radio" name="usage" value="art">
-        <span><b>표현이 중심인 포스터 <button class="help" type="button" data-help="usageArt" aria-label="표현 중심 목적 설명">?</button></b><small>글자도 그림의 일부로 보고, 디자인을 지키면서 검사해요. 자동으로 고치지 않고, 직접 고를 때도 색을 조금만 바꿔요. 날짜·장소 같은 필수 정보는 대체텍스트 단계에서 글로 넣는 걸 추천드려요.</small></span></label>
+        <span><b>표현이 중심인 포스터 <button class="help" type="button" data-help="usageArt" aria-label="표현 중심 목적 설명">?</button></b><small>글자도 그림처럼 쓴, 디자인이 중요한 포스터예요.</small></span></label>
     </div>
-    <label class="use-unsure"><input type="radio" name="usage" value="" checked> <span>잘 모르겠어요 · 두 목적이 섞인 포스터예요<br>(제목과 큰 글씨는 표현 중심, 날짜·장소 같은 필수 정보와 나머지 작은 글씨는 정보 전달 목적으로 검수해요)</span></label>
+    <label class="use-unsure"><input type="radio" name="usage" value="" checked> <span>잘 모르겠어요 (글자마다 알맞게 정해요)</span></label>
   </fieldset>
   </div></div>
   <div class="pstep"><span class="pstep-n" aria-hidden="true">2</span><div class="pbody">
@@ -1731,8 +1731,8 @@
 
   const HELP = {
     // 준비 화면 '어떤 목적의 포스터인가요?' (12/2 B와 함께 다듬은 문구)
-    usageInfo: "<h4>정보 전달이 주 목적인 포스터</h4>기준에 못 미치는 곳을 '참고'가 아니라 고쳐야 할 곳으로 알려요. '자동으로 모두 고치기'에도 들어가요.",
-    usageArt: "<h4>표현이 중심인 포스터</h4>기준에 못 미치는 곳도 '참고'로만 알려요. 고칠지는 직접 골라요.",
+    usageInfo: "<h4>정보 전달이 주 목적인 포스터</h4>날짜·장소 같은 필수 정보를 저시력자·색각이상자가 정확히 읽을 수 있는지 검사해요. 기준에 못 미치면 '고쳐야 해요'로 알리고, 무엇을 고칠지 직접 고를 수 있어요.<div class='row'>고쳐야 할 곳은 '자동으로 모두 고치기'에도 들어가요.</div>",
+    usageArt: "<h4>표현이 중심인 포스터</h4>글자도 그림의 일부로 보고, 디자인을 지키면서 검사해요. 기준에 못 미치는 곳도 '참고'로만 알려요.<div class='row'>자동으로 고치지 않고, 직접 고를 때도 색을 조금만 바꿔요. 날짜·장소 같은 필수 정보는 대체텍스트 단계에서 글로 넣는 걸 추천드려요.</div>",
     medium: "<h4>어디에 쓰나요?</h4>쓰는 곳에 따라 보는 거리가 달라져서 필요한 글자 크기도 달라져요.<div class='row'>벽 포스터 2m · 전단 40cm · SNS는 휴대폰 화면(너비 6.5cm)으로 계산해요.</div>",
     distance: "<h4>관람 거리</h4>사람들이 포스터를 보는 거리예요. 멀수록 글자가 커야 해요. 쓰는 곳을 고르면 기본값이 들어가요.",
     purpose: "<h4>목적</h4><b>표현 중심</b>: 만든 사람의 의도를 지키고, 기준에 못 미쳐도 '참고'로만 알려요.<div class='row'><b>정보 전달</b>: 기준을 엄격하게 적용하고, 통과할 때까지 고치는 방법을 알려요.</div><div class='row'><b>복합 목적</b>: 그룹마다 따로 봐요. 그림을 가리는 수정은 하지 않아요.</div><div class='row'><b>자동 추천</b>: 글자 역할(제목, 일시, 장소…)로 추천해요.</div>",
@@ -1766,13 +1766,23 @@
     tip.style.left = left + "px"; tip.style.top = top + "px";
   }
   function hideTip(el) { if (!el || tipFor === el) { tip.classList.remove("on"); tipFor = null; } }
+  let tipPinned = null; // 물음표를 눌러 띄운 설명은 다시 누르거나 바깥을 누르거나 Esc를 누를 때까지 떠 있어요
   function bindTip(el, make) {
     const on = () => showTip(el, make());
     el.addEventListener("mouseenter", on);
     el.addEventListener("focus", on);
-    el.addEventListener("mouseleave", () => hideTip(el));
-    el.addEventListener("blur", () => hideTip(el));
+    el.addEventListener("mouseleave", () => { if (tipPinned !== el) hideTip(el); });
+    el.addEventListener("blur", () => { if (tipPinned !== el) hideTip(el); });
+    if (el.matches("button.help")) el.addEventListener("click", (e) => {
+      e.preventDefault(); e.stopPropagation(); // 카드 안의 물음표를 눌러도 그 목적이 골라지지 않게
+      if (tipPinned === el) { tipPinned = null; el.setAttribute("aria-expanded", "false"); hideTip(el); return; }
+      if (tipPinned) tipPinned.setAttribute("aria-expanded", "false");
+      tipPinned = el; el.setAttribute("aria-expanded", "true"); showTip(el, make());
+    });
   }
+  const unpinTip = () => { if (!tipPinned) return; const el = tipPinned; tipPinned = null; el.setAttribute("aria-expanded", "false"); hideTip(el); };
+  document.addEventListener("click", (e) => { if (tipPinned && !tip.contains(e.target)) unpinTip(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tipPinned) { const el = tipPinned; unpinTip(); el.focus(); } });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideTip(); });
   window.addEventListener("scroll", () => hideTip(), { passive: true });
   document.querySelectorAll("[data-help]").forEach((b) => bindTip(b, () => HELP[b.dataset.help]));
