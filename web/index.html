@@ -1119,7 +1119,17 @@
   #work .viewer { position: static; }
   #work .panel { position: static; max-height: none; overflow: visible; }
   /* 위 현황은 얇은 한 줄: 몇 군데 · 진행 막대 · 점 · 기준 바꾸기 (12/4) */
-  .worktop { padding: 10px 18px; }
+  .worktop { padding: 2px 2px 14px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .viewtools { margin-left: auto; display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; }
+  .viewtools > * { margin: 0 !important; flex: none; white-space: nowrap; }
+  .viewtools .condtxt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .viewtools .crit-long, .viewtools #gallNote { display: none; }
+  .viewtools .gallnote:not(:has(button:not([hidden]))) { display: none; }
+  .viewtools .gallnote .linkbtn { font-size: 13px; font-weight: 700; color: var(--sub); }
+  #work .panel { padding: 4px 8px 0; }
+  #work .panel .morehd { font-size: 15px; color: var(--sub); font-weight: 700; margin: 0 0 2px; }
+  #confBox .conf { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 10px 0 0; background: none; }
+  #confBox .conf summary { font-size: 14px; font-weight: 600; color: var(--navy); }
   .worktop .summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
   .worktop .summary > * { margin: 0 !important; }
   .worktop .summary > h2.stat { order: 1; gap: 6px; align-items: baseline; font-size: 15px; }
@@ -1139,7 +1149,6 @@
   .worktop .status { margin: 6px 0 0; font-size: 13px; }
   .worktop .status:not(:has(button)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .morehd { font-size: 17px; margin: 0 0 4px; letter-spacing: -0.02em; }
-  #confBox .conf { margin-top: 12px; }
   .bacts .gstate { order: -2; }
   .bacts .bprev { order: -1; color: var(--sub); }
   .bubble .bfig { margin: 0 0 10px; border-radius: 10px; overflow: hidden; background: #F5F5F7; border: 1px solid var(--hair); }
@@ -1389,11 +1398,11 @@
   </div>
 
   <div class="layout">
-    <section class="card worktop" id="workTop" aria-label="고친 현황">
-      <div class="summary" id="summary"></div>
-      <p class="sr" id="guideLive" aria-live="polite"></p>
-    </section>
-    <section class="card viewer" aria-label="포스터 미리보기">
+    <section class="card viewer" aria-label="포스터 고치기">
+      <div class="worktop" id="workTop">
+        <div class="summary" id="summary"></div>
+        <p class="sr" id="guideLive" aria-live="polite"></p>
+      </div>
       <div class="viewbar">
         <div class="seg" role="radiogroup" aria-label="보기">
           <label><input type="radio" name="view" value="both" checked><span>나란히</span></label>
@@ -1414,6 +1423,7 @@
             </optgroup>
           </select>
           <button class="help" type="button" data-help="sim" aria-label="다른 눈으로 보기 설명">?</button></div>
+        <div class="viewtools" id="viewTools"></div>
       </div>
       <div class="stages" id="stages">
         <figure class="sfig"><figcaption class="scap" id="beforeCap" hidden>원본</figcaption>
@@ -1432,7 +1442,7 @@
       <p class="docnote" id="docnote"></p>
     </section>
 
-    <section class="card panel" aria-labelledby="moreHd">
+    <section class="panel" aria-labelledby="moreHd">
       <h2 class="morehd" id="moreHd">더 살펴보기</h2>
       <div id="confBox"></div>
       <details class="more-box heatbox" id="heatBox" hidden>
@@ -2465,6 +2475,9 @@
       ${n ? `<section class="guide" id="guide" aria-labelledby="guideTitle"><div class="ghead"><span class="gcount" id="gCount"></span><ol class="gdots" id="gDots" aria-hidden="true"></ol></div>
         <div id="guideBody"></div></section>` : ""}`;
     $("confBox").innerHTML = confusableHtml();
+    // 검사 기준 바꾸기 · 넣은 수정 모두 빼기는 보기 줄 오른쪽에 (위 현황은 한 줄로)
+    $("viewTools").innerHTML = "";
+    ["#summary .gallnote", "#summary .cond"].forEach((q) => { const el = document.querySelector(q); if (el) $("viewTools").append(el); });
     updateAfterBox();
     // 검사 기준 바꾸기: 준비 화면으로 가지 않고 그 자리에서 (12/2 B 요청)
     $("openSettings").onclick = () => toggleCrit();
