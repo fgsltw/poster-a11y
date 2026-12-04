@@ -95,8 +95,10 @@
   // ------------------------------------------------------------ 합성
 
   /*
-   * 레이어를 아래부터 '표준(normal)' 혼합으로 다시 합성해요.
-   * 혼합 모드·레이어 효과·조정 레이어·클리핑 마스크는 계산하지 않아요 → warnings 에 적어요. 단 켜진 색상 오버레이는 반영해요 (12/4)
+   * 레이어를 아래부터 다시 합성해요.
+   * 레이어 혼합 모드는 곱하기·스크린·오버레이 같은 '채널별' 모드를 반영해요 (12/4, 11.psd: 맨 위 스크린 질감 레이어가 표준으로 덮여 고친 모습이 새까맸어요).
+   *   색조·채도·색상·광도 같은 모드와 그룹 혼합 모드는 '표준'으로 근사하고 warnings 에 적어요.
+   * 레이어 효과·조정 레이어·클리핑 마스크는 계산하지 않아요 → warnings 에 적어요. 단 켜진 색상 오버레이는 반영해요 (12/4)
    * region { left, top, right, bottom } 을 주면 그 부분만 합성해요 (항목별 전후 미리보기를 빠르게 만들 때).
    */
   function compositePsd(psd, region) {
@@ -108,7 +110,7 @@
     var out = new Float32Array(W * H * 4); // 0~1, 프리멀티플라이드
     var warnings = [];
 
-    function draw(layer, groupOpacity) {
+    function draw(layer, groupOpacity, mode) {
       var img = layer.imageData;
       if (!img) return;
       var op = groupOpacity * (layer.opacity == null ? 1 : layer.opacity) * (layer.fillOpacity == null ? 1 : layer.fillOpacity);
@@ -135,10 +137,19 @@
           var inv = 1 - a;
           var r = img.data[si], g = img.data[si + 1], b = img.data[si + 2];
           if (ovc) { r += (ovc[0] - r) * ova; g += (ovc[1] - g) * ova; b += (ovc[2] - b) * ova; }
-          out[di] = (r / 255) * a + out[di] * inv;
-          out[di + 1] = (g / 255) * a + out[di + 1] * inv;
-          out[di + 2] = (b / 255) * a + out[di + 2] * inv;
-          out[di + 3] = a + out[di + 3] * inv;
+          var sr = r / 255, sg = g / 255, sb = b / 255;
+          var ab = out[di + 3];
+          if (mode && ab > 0) {
+            // W3C 합성 규칙: 아래 색(Cb)과 섞은 색 B(Cb, Cs)를, 아래가 있는 만큼(ab) 레이어 색 대신 써요
+            var cr = out[di] / ab, cg = out[di + 1] / ab, cb = out[di + 2] / ab;
+            sr = (1 - ab) * sr + ab * mode(cr, sr);
+            sg = (1 - ab) * sg + ab * mode(cg, sg);
+            sb = (1 - ab) * sb + ab * mode(cb, sb);
+          }
+          out[di] = sr * a + out[di] * inv;
+          out[di + 1] = sg * a + out[di + 1] * inv;
+          out[di + 2] = sb * a + out[di + 2] * inv;
+          out[di + 3] = a + ab * inv;
         }
       }
     }
@@ -154,12 +165,13 @@
           walk(l.children, groupOpacity * (l.opacity == null ? 1 : l.opacity));
           continue;
         }
-        if (bm !== "normal") warnings.push("레이어 '" + l.name + "'의 혼합 모드(" + bm + ")는 미리보기에 반영되지 않아요.");
+        var mode = BLEND[bm] || null;
+        if (bm !== "normal" && !mode) warnings.push("레이어 '" + l.name + "'의 혼합 모드(" + bm + ")는 미리보기에 반영되지 않아요.");
         if (l.clipping) warnings.push("레이어 '" + l.name + "'의 클리핑 마스크는 미리보기에 반영되지 않아요.");
         // 켜진 효과 중 색상 오버레이는 반영해요. 그 밖의 켜진 효과(그림자·외곽선 등)만 알려요
         if (unreflectedEffects(l).length) warnings.push("레이어 '" + l.name + "'의 레이어 효과(" + unreflectedEffects(l).join(", ") + ")는 미리보기에 반영되지 않아요.");
         if (l.adjustment) warnings.push("조정 레이어 '" + l.name + "'는 미리보기에 반영되지 않아요.");
-        draw(l, groupOpacity);
+        draw(l, groupOpacity, mode);
       }
     }
     walk(psd.children || [], 1);
@@ -176,6 +188,31 @@
     }
     return { imageData: { width: W, height: H, data: data }, warnings: unique(warnings) };
   }
+
+  // 채널별 혼합 모드: b = 아래 색, s = 레이어 색 (0~1). 이름은 ag-psd 의 blendMode 값이에요 (12/4)
+  function hardLight(b, s) { return s <= 0.5 ? b * 2 * s : 1 - (1 - b) * (1 - (2 * s - 1)); }
+  function softLight(b, s) {
+    if (s <= 0.5) return b - (1 - 2 * s) * b * (1 - b);
+    var d = b <= 0.25 ? ((16 * b - 12) * b + 4) * b : Math.sqrt(b);
+    return b + (2 * s - 1) * (d - b);
+  }
+  var BLEND = {
+    "multiply": function (b, s) { return b * s; },
+    "screen": function (b, s) { return b + s - b * s; },
+    "overlay": function (b, s) { return hardLight(s, b); },
+    "darken": function (b, s) { return Math.min(b, s); },
+    "lighten": function (b, s) { return Math.max(b, s); },
+    "color dodge": function (b, s) { return b === 0 ? 0 : s >= 1 ? 1 : Math.min(1, b / (1 - s)); },
+    "color burn": function (b, s) { return b >= 1 ? 1 : s <= 0 ? 0 : 1 - Math.min(1, (1 - b) / s); },
+    "hard light": hardLight,
+    "soft light": softLight,
+    "difference": function (b, s) { return Math.abs(b - s); },
+    "exclusion": function (b, s) { return b + s - 2 * b * s; },
+    "linear burn": function (b, s) { return Math.max(0, b + s - 1); },
+    "linear dodge": function (b, s) { return Math.min(1, b + s); },
+    "subtract": function (b, s) { return Math.max(0, b - s); },
+    "divide": function (b, s) { return s <= 0 ? (b > 0 ? 1 : 0) : Math.min(1, b / s); }
+  };
 
   // 두 이미지가 얼마나 다른지 (채널 평균 차이, 최대 차이)
   function compareImageData(a, b) {
