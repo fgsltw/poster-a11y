@@ -90,8 +90,6 @@ h1 { font-size: 48px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
 .scene h2, .letter-sec > h2 { font-size: 36px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; margin: 0 0 16px; }
 .scene p { margin: 0; font-size: 18px; color: #3A3A3C; }
 .scene .todo { margin-top: 20px; }
-/* 바라는 장면: 문단 사이 간격 (12/4, 강조 상자 없이 이어서) */
-.scene p + p { margin-top: 16px; }
 @media (max-width: 820px) { .scene { grid-template-columns: 1fr; gap: 32px; padding-bottom: 64px; } }
 .win { margin: 0; background: var(--paper); border: 1px solid #D2D2D7; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 60px rgba(29,29,31,.12); }
 .win-bar { position: relative; display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: var(--mist); border-bottom: 1px solid #D2D2D7; }
