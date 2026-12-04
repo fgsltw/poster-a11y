@@ -1676,7 +1676,7 @@
       case "rasterText": return "그림으로 된 글자가 있어요";
       case "layout": return /지금/.test(x.metric) ? "글자가 겹치거나 잘려 있어요" : "키우면 겹치거나 잘려요";
       case "hierarchy":
-        if (d.missingRole) return `${ROLE[d.missingRole]} 정보가 없어요`;
+        if (d.missingRole) return d.maybeInRaster ? `${ROLE[d.missingRole]} 정보를 글자 레이어에서 찾지 못했어요` : `${ROLE[d.missingRole]} 정보가 없어요`;
         if (d.pair) return `${josa(ROLE[d.pair[0]], "과", "와")} ${josa(ROLE[d.pair[1]], "이", "가")} 떨어져 있어요`;
         if (d.titleRatio != null) return "제목이 눈에 덜 띄어요";
         if (d.crowdedWith != null) return "글자 묶음이 너무 붙어 있어요";
@@ -3017,7 +3017,7 @@
       const note = d.pair ? "두 정보를 가까이 옮겨야 해서 자동으로 만들 수 없어요. 함께 읽는 정보는 한 묶음으로 모아 주세요."
         : d.crowdedWith != null ? "두 글자 묶음 사이 여백을 글자 크기의 0.3배 이상으로 늘려 주세요."
         : d.textCoverage != null ? "덜 중요한 정보를 줄이거나 다른 곳(안내문, 웹)으로 옮겨 주세요."
-        : d.missingRole ? "포스터에 이 정보가 없어요. 넣을 자리를 정해 주세요." : "디자인에서 직접 조정해 주세요.";
+        : d.missingRole ? (d.maybeInRaster ? "그림으로 된 글자 안에 있다면 글자 레이어로 바꿔 주세요. 없다면 넣을 자리를 정해 주세요." : "포스터에 이 정보가 없어요. 넣을 자리를 정해 주세요.") : "디자인에서 직접 조정해 주세요.";
       return { kind: "none", layerIds: [...new Set(ids)], note };
     }
     if (x.check === "speech")

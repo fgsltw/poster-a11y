@@ -172,6 +172,7 @@ const fixes = Engine.toApplyFixes(result);       // → A의 applyFixes(psd, fix
 ### 그림으로 된 글자 (`rasterText`, 12/4)
 - 그림 레이어 속에 글자 같은 모양(`document.artLayers[].textLike`, 데이터 v0.9)이 있으면 **포스터 전체 항목 하나**로 알려요. 글자 레이어가 아니라 크기·대비를 잴 수 없어서예요 (14.psd '동대문구 거주자에 한해 무료 입장')
 - 문서 목적이 정보 전달이면 '주의', 표현 중심이면 '참고' (`policies.rasterText`). 이름은 3곳까지 적어요 (`messages.rasterText`·`rasterTextMetric`, `detail.arts`)
+- 그림으로 된 글자가 있는 포스터에서는 '일시·장소 정보를 찾지 못했어요'를 단정하지 않아요: '글자 레이어에서 찾지 못했어요'·'주의'(정보 전달, 원래 '실패')로 알리고 `detail.maybeInRaster: true` (`messages.missingRoleRaster`, 12/4 9.psd)
 
 ### 핵심 정보를 예술로 정했을 때 (`keyInfoAsArt`)
 - 일시·장소·가격·접근성 정보(`policies.keyInfoAsArt.roles`)가 **예술 목적**이면 판정은 디자이너 뜻대로 '참고'로 하되, 같은 정보를 대체텍스트·안내문에도 넣으라고 알려요 (`purposes.art.messages.keyInfoAsArt`)

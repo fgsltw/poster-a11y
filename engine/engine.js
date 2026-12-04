@@ -1649,15 +1649,17 @@
     var visible = doc.layers.filter(function (l) { return l.visible !== false; });
     var present = {};
     visible.forEach(function (l) { present[roles[l.id].role] = true; });
+    // 그림으로 된 글자(artLayers[].textLike)가 있으면 정보가 그 안에 있을 수 있어요 → '없어요'라고 단정하지 않아요 (12/4, 9.psd 일시·장소가 그림)
+    var rasterText = (doc.document.artLayers || []).some(function (a) { return a.textLike; });
     P.essentialRoles.forEach(function (role) {
       if (present[role]) return;
       out.push({
         layerId: null,
         check: "hierarchy",
-        status: docPurpose === "art" ? "advisory" : "fail",
-        metric: R.LABELS[role] + " 정보를 찾지 못했어요",
-        message: fmt(P.messages.missingRole, { role: R.LABELS[role] }),
-        detail: { missingRole: role }
+        status: docPurpose === "art" ? "advisory" : rasterText ? "warn" : "fail",
+        metric: R.LABELS[role] + (rasterText ? " 정보를 글자 레이어에서 찾지 못했어요" : " 정보를 찾지 못했어요"),
+        message: fmt(rasterText ? P.messages.missingRoleRaster : P.messages.missingRole, { role: R.LABELS[role] }),
+        detail: { missingRole: role, maybeInRaster: rasterText || undefined }
       });
     });
 
