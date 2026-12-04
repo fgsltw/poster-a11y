@@ -354,6 +354,21 @@
     return out;
   }
 
+  // 외곽선 색 고르기: 글자가 배경보다 밝으면 짙은 색, 어두우면 밝은 색. 포스터 색 후보 먼저, 그다음 기본 색.
+  //   외곽선은 불투명이라 글자 ↔ 외곽선 대비 하나로 봐요 (글자색이 여럿이면 가장 낮은 쪽). 목표(여유 포함) → 기준 순서
+  function tryOutline(textRgbs, midBgLum, fixTarget, target, doc, P) {
+    var O = P.contrast.outline;
+    var light = C.luminance(textRgbs[0]) > midBgLum;
+    var cands = posterPlateColors(doc, P).concat(O.colors.map(function (h) { return { hex: h, from: null }; }))
+      .filter(function (c) { var lum = C.luminance(C.hexToRgb(c.hex)); return light ? lum < midBgLum : lum > midBgLum; });
+    var scored = cands.map(function (c) {
+      var rgb = C.hexToRgb(c.hex);
+      return { hex: c.hex, from: c.from, contrast: Math.min.apply(null, textRgbs.map(function (t) { return C.contrast(t, rgb); })) };
+    });
+    var pick = function (goal) { for (var i = 0; i < scored.length; i++) if (scored[i].contrast >= goal) return scored[i]; return null; };
+    return pick(fixTarget) || pick(target);
+  }
+
   //   posterColors: posterPlateColors 결과. 이 색들로 먼저 찾고, 못 넘으면 기본 색(흰색·짙은색)으로 찾아요
   function tryBackplate(textRgbs, bgs, alpha, target, maxOpacity, P, mode, posterColors) {
     var B = P.contrast.backplate;
@@ -577,7 +592,7 @@
     var lums = bgLums.slice(cut, bgLums.length - cut || bgLums.length);
     // 고칠 목표 = 기준 × 여유 (policies.contrast.fixMargin). 여유만큼 못 가면 기준까지만
     var fixTarget = target * (P.contrast.fixMargin || 1);
-    var changes = [], allPass = true, after = Infinity;
+    var changes = [], allPass = true, after = Infinity, polarityBlocked = false;
     // 그레이디언트 덮기는 색 하나로 바꿀 수 없어서 색 바꾸기를 건너뛰고 배경 띠로 가요
     var gradientFill = !!(l.effects && l.effects.gradientColors);
     if (gradientFill) { allPass = false; res.detail.note = [res.detail.note, P.contrast.effects.notes.gradientFix].filter(Boolean).join(" · "); }
@@ -608,6 +623,11 @@
       var opts = { maxShift: pol.fix.maxLightnessShift, alpha: alpha, bgRgbs: alpha < 1 ? bgs : null, onlyDirection: polarityOf(r.color) };
       var c = C.findAccessibleColor(r.color, lums, fixTarget, opts);
       if (c && !c.passes && fixTarget > target) c = C.findAccessibleColor(r.color, lums, target, opts);
+      // 밝기 방향을 지키느라 못 고친 경우(반대로 가면 됐을 때)만 외곽선 후보예요 (흰 글자 → 더 밝게 못 함)
+      if ((!c || !c.passes) && opts.onlyDirection) {
+        var free = C.findAccessibleColor(r.color, lums, target, Object.assign({}, opts, { onlyDirection: null }));
+        if (free && free.passes) polarityBlocked = true;
+      }
       if (!c) { allPass = false; return; }
       c.passes = c.contrast >= target;
       if (!c.passes) allPass = false;
@@ -629,6 +649,18 @@
     if (changes.length && allPass) {
       res.fix = colorFix(pol.fix.strategy, true);
       return res;
+    }
+
+    // 1.5) 큰 글자: 글자 둘레 외곽선 — 글자색은 그대로 두고 받침보다 먼저 (12/4, 9.psd 흰 제목)
+    var O = P.contrast.outline;
+    //   색을 반대 밝기로 뒤집어야만 맞출 수 있었던 글자에만 써요 (그 밖에는 예전처럼 받침)
+    if (O && O.enabled && polarityBlocked && (large || !O.onlyLarge) && !gradientFill && !mode && alpha >= 1 && l.sizePx && !(fxInfo && fxInfo.outline)) {
+      var outline = tryOutline(hexes.map(C.hexToRgb), midBgLum, fixTarget, target, doc, P);
+      if (outline) {
+        res.fix = { type: "outline", color: outline.hex, widthPx: Math.max(O.minWidthPx, Math.round(l.sizePx * O.widthEm)), strategy: pol.fix.strategy, passes: true,
+          contrastBefore: round(worst, 2), contrastAfter: round(outline.contrast, 2), fromColor: outline.from || undefined };
+        return res;
+      }
     }
 
     // 2) 글자 뒤 배경 띠 (복합 목적에서 그림 위 정보 글자는 그림을 가리지 않도록 막아요)
@@ -1836,6 +1868,7 @@
       if (r.fix.type === "color") { f.value = r.fix.value; if (r.fix.runs) f.runs = r.fix.runs; if (r.fix.blendMode) f.blendMode = r.fix.blendMode; }
       if (r.fix.type === "size") f.valuePt = r.fix.valuePt;
       if (r.fix.type === "backplate") { f.color = r.fix.color; f.opacity = r.fix.opacity; f.paddingMm = r.fix.paddingMm; }
+      if (r.fix.type === "outline") { f.color = r.fix.color; f.widthPx = r.fix.widthPx; }
       if (r.fix.type === "weight") {
         if (r.fix.postScriptName) { f.postScriptName = r.fix.postScriptName; f.family = r.fix.family; f.cssFamilies = r.fix.cssFamilies; f.weight = r.fix.weight; }
         else f.fauxBold = true;

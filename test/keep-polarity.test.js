@@ -27,12 +27,19 @@ test("findAccessibleColor: onlyDirection 으로 한쪽만 찾아요", () => {
   assert.equal(C.findAccessibleColor("#FEFEFE", bg, 3).direction, "darker", "방향을 안 정하면 예전처럼 어두운 쪽도 찾아요");
 });
 
-test("흰 글자는 진한 색으로 뒤집지 않고 받침으로 고쳐요", () => {
+test("흰 글자는 진한 색으로 뒤집지 않아요 (큰 글자 → 외곽선, 12/4)", () => {
   const x = contrast(E.checkDocument(doc("#FEFEFE", "#CCAA8A"), { medium: "sns" }));
   assert.equal(x.status, "fail");
   assert.notEqual(x.fix.type, "color");
-  assert.equal(x.fix.type, "backplate");
+  assert.equal(x.fix.type, "outline");
   assert.ok(x.fix.passes);
+});
+
+test("작은 흰 글자는 외곽선 대신 받침", () => {
+  const d = doc("#FEFEFE", "#CCAA8A");
+  Object.assign(d.layers[0], { sizePt: 8, sizePx: 33, sizeMm: 2.8 });
+  const x = contrast(E.checkDocument(d, { medium: "print", distanceM: 0.4 }));
+  assert.equal(x.fix.type, "backplate");
 });
 
 test("어두운 글자는 더 어둡게 (예전과 같아요)", () => {
