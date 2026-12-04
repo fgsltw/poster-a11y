@@ -1129,6 +1129,18 @@
     return f.valuePt / l.sizePt;
   }
 
+  // 위아래로 붙은 같은 역할·같은 크기의 두 줄인가 (한 문구를 레이어 두 개로 나눈 경우, 15.psd '7PM -' + '10PM')
+  //   크기 키우기(checkLayout)는 함께 키우고, 정보 계층의 '글자 묶음이 붙어 있음'은 띄우지 않아요 (policies.layout.sameRoleGroup)
+  function sameRoleLines(a, b, roleA, roleB, P) {
+    var G = P.layout.sameRoleGroup;
+    if (!G || !roleA || roleA === "other" || roleA !== roleB || !a.bounds || !b.bounds || !a.sizePx || !b.sizePx) return false;
+    if (Math.abs(a.sizePx - b.sizePx) > G.sizeTolerance * Math.max(a.sizePx, b.sizePx)) return false;
+    var A = a.bounds, B = b.bounds;
+    if (Math.min(A.right, B.right) - Math.max(A.left, B.left) <= 0) return false; // 위아래로 겹쳐 놓여야 해요
+    var gap = A.top <= B.top ? B.top - A.bottom : A.top - B.bottom;
+    return gap >= -P.layout.overlapTolerancePx && gap <= G.maxGapEm * Math.min(a.sizePx, b.sizePx);
+  }
+
   function checkLayout(doc, layers, perLayer, P) {
     var W = doc.document.widthPx, H = doc.document.heightPx;
     var L = P.layout, out = [];
@@ -1146,12 +1158,7 @@
       cand.forEach(function (l) { groupOf[l.id] = l.id; });
       cand.forEach(function (a) {
         cand.forEach(function (b) {
-          if (a.id >= b.id || perLayer[a.id].size.role !== perLayer[b.id].size.role) return;
-          if (Math.abs(a.sizePx - b.sizePx) > G.sizeTolerance * Math.max(a.sizePx, b.sizePx)) return;
-          var A = boxOf(a), B = boxOf(b);
-          if (Math.min(A.right, B.right) - Math.max(A.left, B.left) <= 0) return; // 위아래로 겹쳐 놓여야 해요
-          var gap = A.top <= B.top ? B.top - A.bottom : A.top - B.bottom;
-          if (gap < -L.overlapTolerancePx || gap > G.maxGapEm * Math.min(a.sizePx, b.sizePx)) return;
+          if (a.id >= b.id || !sameRoleLines(a, b, perLayer[a.id].size.role, perLayer[b.id].size.role, P)) return;
           groupOf[find(a.id)] = find(b.id);
         });
       });
@@ -1574,6 +1581,8 @@
         if (Math.min(a.right, b.right) <= Math.max(a.left, b.left)) continue; // 가로로 겹치는 범위가 있어야 위아래 이웃
         var gap = b.top - a.bottom;
         var em = Math.min(visible[i].sizePx || 0, visible[j].sizePx || 0);
+        // 한 문구를 두 줄로 나눈 같은 역할 줄(크기 키우기에서 한 묶음)은 붙어 있는 게 원래 디자인이라 알리지 않아요 (12/4, 15.psd)
+        if (sameRoleLines(visible[i], visible[j], roles[visible[i].id] && roles[visible[i].id].role, roles[visible[j].id] && roles[visible[j].id].role, P)) continue;
         if (em && gap < Hc.crowdedGapEm * em) {
           out.push({
             layerId: visible[j].id, layerName: visible[j].name, text: visible[j].text, check: "hierarchy",

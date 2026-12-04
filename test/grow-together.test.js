@@ -55,3 +55,18 @@ test("멀리 떨어진 같은 역할 줄은 묶지 않아요", () => {
   const r = E.checkDocument(d, env);
   assert.equal(size(r, 19).fix.groupWith, undefined);
 });
+
+// '글자 묶음이 너무 붙어 있어요'는 한 문구를 나눈 같은 역할 줄끼리는 띄우지 않아요 (12/4, 15.psd)
+const crowded = (r) => r.results.filter((x) => x.check === "hierarchy" && x.detail && x.detail.crowdedWith != null && x.status !== "pass");
+
+test("같은 묶음 두 줄(일시 '7PM -' + '10PM')은 '붙어 있음'을 띄우지 않아요", () => {
+  assert.equal(crowded(E.checkDocument(poster(), env)).length, 0);
+});
+
+test("역할이 다른 두 줄이 붙어 있으면 지금처럼 알려요", () => {
+  const d = poster();
+  d.layers[2].text = d.layers[2].name = "서울시립대"; // 장소처럼
+  const c = crowded(E.checkDocument(d, env));
+  assert.equal(c.length, 1);
+  assert.equal(c[0].layerId, 20);
+});
