@@ -1727,6 +1727,11 @@
         const kind = f.fromColor ? `포스터 색(${Engine.colorName(f.color)})으로 만든` : f.color === "#FFFFFF" ? "흰" : "짙은";
         return `글자 뒤에 ${kind} 배경 띠 (${Math.round(f.opacity * 100)}%)`;
       }
+      case "outline": {
+        // 글자 둘레 외곽선 (12/4): 글자색은 그대로
+        const kind = f.fromColor ? `포스터 색(${Engine.colorName(f.color)})` : Engine.colorName(f.color);
+        return `글자 둘레에 ${kind} 외곽선 ${f.widthPx}px (글자색은 그대로)`;
+      }
       case "weight": return f.postScriptName ? `같은 글꼴의 보통 굵기(${f.postScriptName})로` : "조금 굵게 (가짜 굵게)";
       case "caps": return "'모두 대문자' 끄기";
       case "font": return withRo(`${f.family}${f.weightLabel && f.weightLabel !== "Regular" ? " " + f.weightLabel : ""}`) + " 바꾸기";

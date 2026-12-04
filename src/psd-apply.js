@@ -110,9 +110,36 @@
     var out = new Float32Array(W * H * 4); // 0~1, 프리멀티플라이드
     var warnings = [];
 
+    // 바깥 획(외곽선): 레이어 픽셀 아래에 그려요 — 바깥 획은 글자 밖에만 보여서 결과가 같아요 (12/4)
+    function drawStrokes(layer, groupOpacity) {
+      var img = layer.imageData;
+      if (!img) return;
+      enabledStrokes(layer).forEach(function (st) {
+        var op = groupOpacity * (layer.opacity == null ? 1 : layer.opacity) * (st.opacity == null ? 1 : st.opacity);
+        if (op <= 0) return;
+        var sa = strokeAlpha(img, st.size.value), c = overlayRgb(st.color);
+        var cr = c[0] / 255, cg = c[1] / 255, cb = c[2] / 255;
+        var left = layer.left - sa.pad, top = layer.top - sa.pad;
+        for (var y = 0; y < sa.height; y++) {
+          var dy = top + y - oy;
+          if (dy < 0 || dy >= H) continue;
+          for (var x = 0; x < sa.width; x++) {
+            var dx = left + x - ox;
+            if (dx < 0 || dx >= W) continue;
+            var a = sa.alpha[y * sa.width + x] * op;
+            if (a <= 0) continue;
+            var di = (dy * W + dx) * 4, inv = 1 - a;
+            out[di] = cr * a + out[di] * inv; out[di + 1] = cg * a + out[di + 1] * inv; out[di + 2] = cb * a + out[di + 2] * inv;
+            out[di + 3] = a + out[di + 3] * inv;
+          }
+        }
+      });
+    }
+
     function draw(layer, groupOpacity, mode) {
       var img = layer.imageData;
       if (!img) return;
+      drawStrokes(layer, groupOpacity);
       var op = groupOpacity * (layer.opacity == null ? 1 : layer.opacity) * (layer.fillOpacity == null ? 1 : layer.fillOpacity);
       if (op <= 0) return;
       // 켜진 '색상 오버레이'(Color Overlay)는 레이어 픽셀 색 대신 그 색을 칠해요 (12/4, 7.psd: 흰 배경 레이어 + 검정 오버레이)
@@ -280,9 +307,44 @@
     if (!fx || fx.disabled) return out;
     Object.keys(FX_KO).forEach(function (k) {
       var list = Array.isArray(fx[k]) ? fx[k] : fx[k] ? [fx[k]] : [];
+      // 바깥·단색 획(외곽선)은 반영해요 (12/4, 'outline' 수정)
+      if (k === "stroke") list = list.filter(function (e) { return !drawableStroke(e); });
       if (list.some(function (e) { return e && e.enabled !== false && e.present !== false; })) out.push(FX_KO[k]);
     });
     return out;
+  }
+  // 미리보기에 그릴 수 있는 획: 켜져 있고, 바깥(outside)·단색·'표준' 혼합
+  function drawableStroke(e) {
+    return !!(e && e.enabled !== false && e.present !== false && (e.position || "outside") === "outside" &&
+      (e.fillType || "color") === "color" && e.color && (!e.blendMode || e.blendMode === "normal") && e.size && e.size.value > 0);
+  }
+  function enabledStrokes(layer) {
+    var fx = layer.effects;
+    if (!fx || fx.disabled) return [];
+    var list = Array.isArray(fx.stroke) ? fx.stroke : fx.stroke ? [fx.stroke] : [];
+    return list.filter(drawableStroke);
+  }
+  // 글자 모양(알파 ≥ 50%)에서 r px 안쪽 거리 → 바깥 획 알파 (chamfer 3-4 거리, 가장자리 0.5px 부드럽게)
+  function strokeAlpha(img, r) {
+    var pad = Math.ceil(r) + 1, W = img.width + 2 * pad, H = img.height + 2 * pad, INF = 1e9;
+    var d = new Float32Array(W * H), x, y, i;
+    for (i = 0; i < d.length; i++) d[i] = INF;
+    for (y = 0; y < img.height; y++) for (x = 0; x < img.width; x++) if (img.data[(y * img.width + x) * 4 + 3] >= 128) d[(y + pad) * W + x + pad] = 0;
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+      i = y * W + x; var v = d[i];
+      if (x > 0) v = Math.min(v, d[i - 1] + 3);
+      if (y > 0) { v = Math.min(v, d[i - W] + 3); if (x > 0) v = Math.min(v, d[i - W - 1] + 4); if (x < W - 1) v = Math.min(v, d[i - W + 1] + 4); }
+      d[i] = v;
+    }
+    for (y = H - 1; y >= 0; y--) for (x = W - 1; x >= 0; x--) {
+      i = y * W + x; var u = d[i];
+      if (x < W - 1) u = Math.min(u, d[i + 1] + 3);
+      if (y < H - 1) { u = Math.min(u, d[i + W] + 3); if (x < W - 1) u = Math.min(u, d[i + W + 1] + 4); if (x > 0) u = Math.min(u, d[i + W - 1] + 4); }
+      d[i] = u;
+    }
+    var a = new Float32Array(W * H);
+    for (i = 0; i < a.length; i++) a[i] = Math.max(0, Math.min(1, r + 0.5 - d[i] / 3));
+    return { width: W, height: H, pad: pad, alpha: a };
   }
   // ag-psd 효과 색 → [r, g, b] (RGB 문서는 r·g·b, CMYK 문서는 c·m·y·k 0~255일 수 있어요)
   function overlayRgb(c) {
@@ -856,6 +918,26 @@
     return out;
   }
 
+  /*
+   * 글자 둘레 외곽선 (12/4, 9.psd): 레이어 효과 '획'(바깥, 단색)을 넣어요. 글자색은 그대로예요.
+   *   fix: { type: "outline", color: "#321C04", widthPx: 15 }  (widthPx = 문서 px)
+   *   이미 켜진 획이 있으면 바꾸지 않아요 (디자이너가 정한 외곽선)
+   */
+  function applyOutline(layer, fix, isCmyk) {
+    if (!layer.text) throw new Error("글자 레이어가 아니에요");
+    var fx = layer.effects || {};
+    var have = Array.isArray(fx.stroke) ? fx.stroke : fx.stroke ? [fx.stroke] : [];
+    if (!fx.disabled && have.some(function (e) { return e && e.enabled !== false && e.present !== false; }))
+      throw new Error("이미 외곽선(획)이 있어서 바꾸지 않았어요.");
+    var c = prepareColor(fix.color, isCmyk);
+    var w = Math.max(1, Math.round(fix.widthPx || 2));
+    fx.stroke = [{ present: true, showInDialog: true, enabled: true, overprint: false, size: { units: "Pixels", value: w },
+      position: "outside", fillType: "color", blendMode: "normal", opacity: 1, color: c.fill }];
+    fx.disabled = false;
+    layer.effects = fx;
+    return "글자 둘레에 " + w + "px 외곽선 " + fix.color + c.note;
+  }
+
   function applyBackplate(found, fix, ppi, newId, isCmyk) {
     var layer = found.layer;
     var rgb = LD.hexToRgb(fix.color || "#FFFFFF");
@@ -945,6 +1027,7 @@
           if (fr.redrawn) changedIds[f.layerId] = "글꼴을 바꿨더니";
         }
         else if (f.type === "emphasis") applied.push({ fix: f, message: applyEmphasis(found.layer, f, psd.colorMode === 4) });
+        else if (f.type === "outline") applied.push({ fix: f, message: applyOutline(found.layer, f, psd.colorMode === 4) });
         else if (f.type === "spacing") {
           var sr = applySpacing(found.layer, f);
           applied.push({ fix: f, message: sr.message });
