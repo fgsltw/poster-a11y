@@ -193,7 +193,9 @@
     }
 
     var best = null;
-    [-1, 1].forEach(function (dir) {
+    // opts.onlyDirection: "lighter" | "darker" — 한쪽으로만 찾아요 (밝은 글자는 밝게, 어두운 글자는 어둡게, 12/4)
+    var dirs = opts.onlyDirection === "lighter" ? [1] : opts.onlyDirection === "darker" ? [-1] : [-1, 1];
+    dirs.forEach(function (dir) {
       for (var step = 1; step <= 100; step++) {
         var shift = (step / 100) * dir;
         if (Math.abs(shift) > maxShift + 1e-9) break;

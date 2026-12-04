@@ -592,10 +592,20 @@
       });
       res.detail.note = [res.detail.note, fmt(P.messages.blendModeFix, { label: modeLabel })].filter(Boolean).join(" · ");
     }
+    // 밝은 글자는 밝게, 어두운 글자는 어둡게 (12/4, 9.psd 흰 제목이 진한 회색으로 뒤집혔어요 → 포스터 인상이 바뀌어요).
+    //   배경 가운데 밝기와 비교해 글자가 어느 쪽인지 봐요. 둘이 거의 같으면(policies.contrast.polarityMinContrast 미만) 양쪽 다 찾아요.
+    //   그쪽으로 못 맞추면 색은 바꾸지 않고 받침 → 가장 나은 수정으로 넘어가요
+    var midBgLum = bgLums[Math.floor(bgLums.length / 2)];
+    function polarityOf(hex) {
+      if (!P.contrast.keepPolarity) return null;
+      var tl = C.luminance(C.hexToRgb(hex));
+      if (C.contrastLum(tl, midBgLum) < (P.contrast.polarityMinContrast || 1)) return null;
+      return tl > midBgLum ? "lighter" : "darker";
+    }
     fixRuns.forEach(function (r) {
       if (r.worst >= target) { after = Math.min(after, r.worst); return; }
       if (gradientFill) return;
-      var opts = { maxShift: pol.fix.maxLightnessShift, alpha: alpha, bgRgbs: alpha < 1 ? bgs : null };
+      var opts = { maxShift: pol.fix.maxLightnessShift, alpha: alpha, bgRgbs: alpha < 1 ? bgs : null, onlyDirection: polarityOf(r.color) };
       var c = C.findAccessibleColor(r.color, lums, fixTarget, opts);
       if (c && !c.passes && fixTarget > target) c = C.findAccessibleColor(r.color, lums, target, opts);
       if (!c) { allPass = false; return; }
