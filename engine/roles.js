@@ -33,6 +33,11 @@
       "(\\b(museums?|galler(y|ies)|auditorium|arena|library|plaza|venue|opera\\s+house)\\b)|(\\btheat(er|re)s?\\b(?!\\s+of\\b))|" +
       "(\\b[A-Za-z][A-Za-z.&'-]*\\s+(hall|cent(er|re)|square|park|stage)\\b(?!\\s+of\\b))|(\\b\\d+(st|nd|rd|th)?\\s*(f|fl|floor)\\b)|(\\bB\\d\\b)|" +
       "(\\b(venue|location|where)\\s*[:：])|((会場|会场|場所|地点|地點|場地)\\s*[:：])|" +
+      // 도로명 주소 (12/4, 7.psd '163, Seoulsiripdae-ro, Dongdaemun-gu'):
+      //   한글 '세종대로 175' · '연무장길 12' (도로 이름 바로 뒤 번지. '처음으로 2027년'처럼 숫자 뒤에 년·월·일·시·회·명·개·번·%가 오면 빼요)
+      //   영문 로마자 'Sejong-daero 175' · 'Teheran-ro' · 'Yeonmujang-gil' · 'Dongdaemun-gu' (영문 3글자 이상 + 하이픈 + ro·gil·daero·gu·dong)
+      "([가-힣]{1,10}(대로|로|길)\\s*\\d+(-\\d+)?(?!\\d|\\s*(년|월|일|시|분|회|명|개|번|곳|가지|배|살|권|장|편|곡|점|%)))|" +
+      "(\\b[A-Za-z]{3,}-(daero|ro|gil|gu|dong)\\b)|" +
       "(劇場|剧场|剧院|劇院|会館|会馆|會館|[" + CJK + "][廳厅]|美術館|美术馆|博物館|博物馆|図書館|图书馆|画廊|ギャラリー|広場|广场|公園|公园|音楽堂|音乐厅|ホール|[" + CJK + "](センター|中心|ステージ)|\\d+\\s*[階楼])",
       "i"),
     // 영어: $25 · €20 · £10 · KRW 70,000 · tickets · admission · free entry / 중국어·일본어: 円·元 · ¥ · 無料·免费 · 前売·票价·门票·チケット
