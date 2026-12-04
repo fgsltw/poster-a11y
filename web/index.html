@@ -1107,6 +1107,12 @@
   .alt-head { display: flex; align-items: baseline; gap: 8px 20px; flex-wrap: wrap; margin: 0 0 10px; }
   .alt-head h1 { margin: 0 !important; }
   .alt-head .tourbtn { font-size: 15px; font-weight: 600; color: var(--link); }
+  /* 체크 상자: 저시력·색각이상 큰 칸과 적·녹·청색맹 칸을 똑같은 모양으로 (브라우저마다 다르지 않게 직접 그려요) */
+  .gchk input, .olist .chk .box { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; margin: 2px 0 0; flex: none; box-sizing: border-box; border: 2px solid var(--navy); border-radius: 5px; background: var(--paper) center / 100% 100% no-repeat; display: block; }
+  .gchk input { cursor: pointer; }
+  .gchk input:checked, .olist .chk input:checked ~ .box { background-color: var(--navy); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M5 11.2l3.9 3.9L17 6.9' fill='none' stroke='white' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  .olist .chk input:checked ~ .box::after { content: none; }
+  .olist .chk .box { margin: 0; }
 </style>
 </head>
 <body>
