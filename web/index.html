@@ -1114,49 +1114,6 @@
   .olist .chk .box { width: 18px; height: 18px; margin: 0; border-radius: 50%; border: 2px solid #AEAEB2; background: var(--paper); flex: none; display: grid; place-items: center; box-sizing: border-box; }
   .olist .chk input:checked ~ .box { border-color: var(--blue); background: var(--paper); }
   .olist .chk input:checked ~ .box::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); }
-  /* 고치기 화면 (12/4): 오른쪽 창 없이 한 줄로. 위에 고친 현황 → 가운데 포스터 → 아래 더 살펴보기 */
-  #work .layout { grid-template-columns: minmax(0, 1fr); max-width: 1000px; }
-  #work .viewer { position: static; }
-  #work .panel { position: static; max-height: none; overflow: visible; }
-  /* 위 현황은 얇은 한 줄: 몇 군데 · 진행 막대 · 점 · 기준 바꾸기 (12/4) */
-  .worktop { padding: 2px 2px 14px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
-  .viewtools { margin-left: auto; display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; }
-  .viewtools > * { margin: 0 !important; flex: none; white-space: nowrap; }
-  .viewtools .condtxt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .viewtools .crit-long, .viewtools #gallNote { display: none; }
-  .viewtools .gallnote:not(:has(button:not([hidden]))) { display: none; }
-  .viewtools .gallnote .linkbtn { font-size: 13px; font-weight: 700; color: var(--sub); }
-  #work .panel { padding: 4px 8px 0; }
-  #work .panel .morehd { font-size: 15px; color: var(--sub); font-weight: 700; margin: 0 0 2px; }
-  #confBox .conf { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 10px 0 0; background: none; }
-  #confBox .conf summary { font-size: 14px; font-weight: 600; color: var(--navy); }
-  .worktop .summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
-  .worktop .summary > * { margin: 0 !important; }
-  .worktop .summary > h2.stat { order: 1; gap: 6px; align-items: baseline; font-size: 15px; }
-  .worktop .stat .big { font-size: 26px; letter-spacing: -0.03em; }
-  .worktop .stat .big small { font-size: 15px; margin-left: 2px; }
-  .worktop .summary > .fixprog { order: 2; flex: 1 1 200px; font-size: 14px; }
-  .worktop .summary > .guide { order: 3; padding: 0; border: 0; background: none; }
-  .worktop .gcount, .worktop #guideBody { display: none; }
-  .worktop .summary > .cond { order: 4; }
-  .worktop .condtxt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .worktop .crit-long { display: none; }
-  .worktop .summary > .gallnote { order: 5; }
-  .worktop .gallnote #gallNote { display: none; }
-  .worktop .gallnote:not(:has(button:not([hidden]))) { display: none; }
-  .worktop .summary > .crit, .worktop .summary > .after-box { order: 9; flex-basis: 100%; }
-  .worktop .summary > .after-box:not(.on) { display: none; }
-  .worktop .status { margin: 6px 0 0; font-size: 13px; }
-  .worktop .status:not(:has(button)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .morehd { font-size: 17px; margin: 0 0 4px; letter-spacing: -0.02em; }
-  .bacts .gstate { order: -2; }
-  .bacts .bprev { order: -1; color: var(--sub); }
-  .bubble .bfig { margin: 0 0 10px; border-radius: 10px; overflow: hidden; background: #F5F5F7; border: 1px solid var(--hair); }
-  .bubble .bfig img { display: block; width: 100%; max-height: 200px; object-fit: contain; background: #F5F5F7; }
-  .bubble .bfig figcaption { padding: 5px 10px; font-size: 12px; font-weight: 700; color: var(--pass); background: #fff; border-top: 1px solid var(--hair); }
-  .bubble .bfig.wait img { display: none; }
-  @media (max-width: 600px) { .bubble .bfig img { max-height: 110px; } }
-  .bubble .bfig.wait figcaption { color: var(--sub); border-top: 0; }
 </style>
 </head>
 <body>
@@ -1398,11 +1355,7 @@
   </div>
 
   <div class="layout">
-    <section class="card viewer" aria-label="포스터 고치기">
-      <div class="worktop" id="workTop">
-        <div class="summary" id="summary"></div>
-        <p class="sr" id="guideLive" aria-live="polite"></p>
-      </div>
+    <section class="card viewer" aria-label="포스터 미리보기">
       <div class="viewbar">
         <div class="seg" role="radiogroup" aria-label="보기">
           <label><input type="radio" name="view" value="both" checked><span>나란히</span></label>
@@ -1423,11 +1376,10 @@
             </optgroup>
           </select>
           <button class="help" type="button" data-help="sim" aria-label="다른 눈으로 보기 설명">?</button></div>
-        <div class="viewtools" id="viewTools"></div>
       </div>
       <div class="stages" id="stages">
         <figure class="sfig"><figcaption class="scap" id="beforeCap" hidden>원본</figcaption>
-          <div class="stage" id="stage"><img id="poster" alt="올린 포스터"><div class="bubble" id="bubble" hidden role="group" aria-labelledby="bTitle"><p class="bstep" id="bStep"></p><p class="btitle" id="bTitle"></p><ul class="bissues" id="bIssues"></ul><figure class="bfig" id="bFig" hidden><img id="bFigImg" alt=""><figcaption id="bFigCap"></figcaption></figure><div class="bacts" id="bubbleActs"></div></div><div class="simfx" id="simfx" aria-hidden="true"></div><div class="heat" id="heat" hidden></div><div class="busy">만드는 중…</div></div></figure>
+          <div class="stage" id="stage"><img id="poster" alt="올린 포스터"><div class="bubble" id="bubble" hidden role="group" aria-labelledby="bTitle"><p class="bstep" id="bStep"></p><p class="btitle" id="bTitle"></p><ul class="bissues" id="bIssues"></ul><div class="bacts" id="bubbleActs"></div></div><div class="simfx" id="simfx" aria-hidden="true"></div><div class="heat" id="heat" hidden></div><div class="busy">만드는 중…</div></div></figure>
         <figure class="sfig" id="afterFig" hidden><figcaption class="scap">고친 모습 <span id="afterCapN"></span></figcaption>
           <div class="stage" id="stageAfter"><img id="posterAfter" alt="수정을 적용한 포스터"><div class="heat" id="heatAfter" hidden></div><div class="busy">만드는 중…</div></div></figure>
       </div>
@@ -1442,9 +1394,9 @@
       <p class="docnote" id="docnote"></p>
     </section>
 
-    <section class="panel" aria-labelledby="moreHd">
-      <h2 class="morehd" id="moreHd">더 살펴보기</h2>
-      <div id="confBox"></div>
+    <section class="card panel" aria-label="검사 결과">
+      <div class="summary" id="summary"></div>
+      <p class="sr" id="guideLive" aria-live="polite"></p>
       <details class="more-box heatbox" id="heatBox" hidden>
         <summary>정보 전달 지도 · 어디부터 볼까요?</summary>
         <p class="note" style="margin:8px 0 0;color:var(--sub);font-size:12px">줄마다 <b>지금 → 고친 뒤</b>를 보여줘요. '바로 고치기'는 그 글자의 추천 수정을 한 번에 넣고, '직접 고르기'(또는 줄 누르기)는 지도 위에서 설명 창을 열어요.</p>
@@ -1683,7 +1635,7 @@
     fileName: "", psd: null, doc: null, purposeInfo: PurposeStore.empty(),
     check: null, items: [], marks: [], chosen: new Set(),
     fixed: null, fixedKey: "", afterCheck: null, view: "before",
-    previews: new Map(), bubblePrev: new Map()
+    previews: new Map()
   };
 
   // ------------------------------------------------------------------ 쉬운 말
@@ -2008,7 +1960,8 @@
   function showWork() {
     $("start").hidden = true; $("home").hidden = true; $("finish").hidden = true; $("altStep").hidden = true; $("work").hidden = false;
     markStep("fix");
-    $("workTop").append($("status"));
+    const panel = document.querySelector(".panel");
+    panel.insertBefore($("status"), $("settingsBox"));
   }
   function showFinish() {
     $("start").hidden = true; $("home").hidden = true; $("work").hidden = true; $("altStep").hidden = true; $("finish").hidden = false;
@@ -2032,8 +1985,8 @@
       { t: "고칠 곳을 하나씩 짚어 드려요", b: "올린 포스터에서 잘 안 보이는 곳을 찾았어요. 이 화면에서 어떻게 고치는지 다섯 가지만 알려 드릴게요.", note: "지금은 설명만 보여줘요. 포스터를 실제로 고치지 않아요.", sel: () => document.querySelector("#work .viewer") },
       { t: "지금 볼 곳과 말풍선", b: "포스터에는 지금 볼 곳의 번호만 떠요. 말풍선에 어떤 글자가 왜 잘 안 보이는지 짧게 적혀 있어요.", sel: () => $("bubble") },
       { t: "고치거나 건너뛰기", b: "‘이렇게 고칠게요’를 누르면 그 곳을 고치고 다음 곳으로 가요. 고치고 싶지 않으면 ‘건너뛰기’를 눌러요.", sel: () => $("bubbleActs") },
-      { t: "고친 모습 미리 보기", b: "말풍선 아래 그림은 이 곳을 추천대로 다 고친 모습이에요. 포스터 전체는 위 ‘나란히’로 원본과 나란히 볼 수 있어요.", sel: () => (!$("bFig").hidden && $("bFig")) || $("bubble") },
-      { t: "얼마나 확인했는지", b: "맨 위 막대는 확인한 곳만큼 차요. 점을 누르면 그 곳으로 바로 가요.", sel: () => $("workTop") },
+      { t: "지금 / 고친 뒤 비교", b: "오른쪽에서 원래 모습과 고친 모습을 나란히 봐요. ‘고친 뒤’ 그림을 누르면 그 수정만 골라서 넣을 수 있어요. 고른 뒤에는 목록 아래 버튼으로 다음 곳이나 앞 곳(← 이전)으로 가요.", sel: () => document.querySelector("#guideBody .pitem") || $("guide") },
+      { t: "얼마나 확인했는지", b: "막대는 확인한 곳만큼 차요. 점을 누르면 그 곳으로 바로 가요.", sel: () => document.querySelector("#summary .fixprog") },
       { t: "한 번에 고치거나 다음으로", b: "‘자동으로 모두 고치기’는 고칠 수 있는 곳을 한 번에 고쳐요. 다 봤으면 ‘다음: 대체텍스트’로 넘어가 대체텍스트를 쓰고, 그다음 고친 파일을 받아요.", note: "이 가이드는 위 ‘사용 가이드’를 누르면 언제든 다시 볼 수 있어요.", sel: () => document.querySelector("#work .baracts") }
     ] };
     // 대체텍스트 단계: 질문에 답하고 자동 답을 골라 한 문단을 만드는 법
@@ -2396,7 +2349,7 @@
     if (!S.doc) return;
     S.check = Engine.checkDocument(JSON.parse(JSON.stringify(S.doc)), envNow());
     closePop();
-    S.previews.clear(); S.bubblePrev.clear(); S.fixed = null; S.fixedKey = ""; S.afterCheck = null;
+    S.previews.clear(); S.fixed = null; S.fixedKey = ""; S.afterCheck = null;
     // 기본으로 고르는 수정: 엔진이 '모두 적용'에 넣는 것과 같아요
     const defaults = new Set(Engine.toApplyFixes(S.check).map((f) => f.layerId + ":" + f.type));
     // '핵심 정보를 표현 중심으로 정했어요'(keyInfoAsArt)는 고칠 게 없는 알림이라 목록·표시에 넣지 않아요 (12/2 B 요청).
@@ -2469,16 +2422,13 @@
     $("summary").innerHTML = `${n ? `<h2 class="stat"><span class="big">${n}<small>군데</small></span><span class="lbl">잘 안 보이는 곳</span></h2>` : `<h2>고칠 곳이 없어요</h2>`}
       ${n ? `<div class="fixprog"><div class="pbar"><span id="fixBar" style="width:0%"></span></div><span id="fixCount">확인 0 / ${n} · 고침 0</span></div>
         <p class="gallnote"><span id="gallNote"></span> <button class="linkbtn" type="button" id="clearAll" hidden>넣은 수정 모두 빼기</button></p>` : `<p class="lead2">모든 검사를 통과했어요. 바로 받아도 돼요.</p>`}
-      <p class="cond"><span class="condtxt" id="condTxt">${esc(env.viewerLabel)}${env.colorVision ? (env.cvdTypes && env.cvdTypes.length < CVD_ALL.length ? " · " + env.cvdTypes.map((x) => CVD_NAME[x]).join("·") : " · 색각이상") : ""} · ${esc(env.mediumLabel)} 기준으로 포스터 검수 중</span>
-        <button class="btn small critbtn" type="button" id="openSettings" aria-expanded="false" aria-controls="critPanel" aria-describedby="condTxt"><span class="crit-long">목적 및 대상자 </span>검사 기준 바꾸기</button></p>
+      <p class="cond">${esc(env.viewerLabel)}${env.colorVision ? (env.cvdTypes && env.cvdTypes.length < CVD_ALL.length ? " · " + env.cvdTypes.map((x) => CVD_NAME[x]).join("·") : " · 색각이상") : ""} · ${esc(env.mediumLabel)} 기준으로 포스터 검수 중
+        <button class="btn small critbtn" type="button" id="openSettings" aria-expanded="false" aria-controls="critPanel">목적 및 대상자 검사 기준 바꾸기</button></p>
       <div class="crit" id="critPanel" hidden></div>
       <div class="after-box" id="afterBox"></div>
       ${n ? `<section class="guide" id="guide" aria-labelledby="guideTitle"><div class="ghead"><span class="gcount" id="gCount"></span><ol class="gdots" id="gDots" aria-hidden="true"></ol></div>
-        <div id="guideBody"></div></section>` : ""}`;
-    $("confBox").innerHTML = confusableHtml();
-    // 검사 기준 바꾸기 · 넣은 수정 모두 빼기는 보기 줄 오른쪽에 (위 현황은 한 줄로)
-    $("viewTools").innerHTML = "";
-    ["#summary .gallnote", "#summary .cond"].forEach((q) => { const el = document.querySelector(q); if (el) $("viewTools").append(el); });
+        <div id="guideBody"></div></section>` : ""}
+      ${confusableHtml()}`;
     updateAfterBox();
     // 검사 기준 바꾸기: 준비 화면으로 가지 않고 그 자리에서 (12/2 B 요청)
     $("openSettings").onclick = () => toggleCrit();
@@ -2651,12 +2601,13 @@
       if (on) el.classList.add("seen");
     });
     document.querySelectorAll(".mark.coach").forEach((c) => c.classList.remove("coach"));
-    // 오른쪽 목록은 뺐어요 (12/4). 고칠 모습은 말풍선 아래 예시 그림 한 장으로 보여줘요
+    // 오른쪽 목록 맨 아래에도 말풍선과 같은 버튼 (오른쪽에서 고른 뒤 그 자리에서 넘어가게)
+    $("guideBody").innerHTML = popHtml(m, "guideTitle") + `<div class="bacts gacts" id="guideActs" role="group" aria-label="이 곳 고치기"></div>`;
     $("guideLive").textContent = `${k + 1}번째 곳 (전체 ${S.marks.length}곳): “${short(m.layer.text, 20)}”`;
     renderGuideActs();
     placeBubble();
     fillPreviews();
-    if (fromPin && window.matchMedia("(max-width: 900px)").matches) $("bubble").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (fromPin && window.matchMedia("(max-width: 900px)").matches) $("guide").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   // 말풍선: 지금 볼 글자 바로 옆(아래, 자리가 없으면 위)에. 포스터 밖으로 나가지 않게
   function placeBubble() {
@@ -2667,9 +2618,6 @@
     if (!W) return;
     const el = stage.querySelector(`.mark[data-layer="${m.layer.id}"]`), bw = Math.min(300, W - 16);
     b.style.width = bw + "px";
-    // 포스터가 작으면(휴대폰) 말풍선 안에서 스크롤해요 (넘칠 때만: 꼬리 모양이 잘리지 않게)
-    b.style.maxHeight = ""; b.style.overflowY = "";
-    if (b.scrollHeight > H - 16) { b.style.maxHeight = H - 16 + "px"; b.style.overflowY = "auto"; }
     const bh = b.offsetHeight, gap = 12;
     let x = 8, y = 8;
     if (el) {
@@ -2747,8 +2695,6 @@
     $("bTitle").textContent = m.doc ? "포스터 전체" : `“${short(m.layer.text, 22)}”`;
     $("bIssues").innerHTML = m.items.slice(0, 3).map((x) => `<li>${esc(titleOf(x))}</li>`).join("");
     const qi = quickFixItems(m.layer.id), fixed = layerFixed(m), rest = restFixItems(m.layer.id);
-    const alt = qi.length ? [] : bubbleFixes(m); // 자동으로 넣지 않는 수정(참고 등)도 원하면 고칠 수 있게
-    bubbleFig(m);
     // 말풍선: '주 버튼 하나 + 글자 버튼'. 고치면 바로 다음 곳으로 넘어가요
     //   고칠 수 있으면: [이렇게 고칠게요] 건너뛰기  ·  고쳤으면: ✓ 고쳤어요 [다음] 빼기  ·  못 고치면: 안내 [다음]
     // 오른쪽 목록 아래 (오른쪽에서 '고친 뒤' 그림을 고른 뒤 그 자리에서 넘어가게): 위와 같고, 더해서
@@ -2757,8 +2703,8 @@
     const go = last ? "finish" : "next", goText = last ? "대체텍스트로 →" : "다음 →";
     // '참고' 수정만 있는 곳(주최·후원 같은 부가 정보, 예술 글자)은 그대로 둬도 된다고 알려요 (12/4)
     const advisoryOnly = m.items.length > 0 && m.items.every((x) => x.status === "advisory");
-    const note = `<p class="gstate">${m.doc ? (m.items.every((x) => x.check === "keyInfoAsArt") ? "같은 정보를 대체텍스트나 안내문에도 넣어 주세요." : "배치는 자동으로 바꿀 수 없어요. 디자인에서 직접 조정해 주세요.") : advisoryOnly ? "참고 항목이라 그대로 둬도 괜찮아요." + (alt.length ? " 아래 모습이 좋으면 고쳐도 돼요." : "") : alt.length ? "자동으로 넣지 않는 수정이에요. 아래 모습이 좋으면 고쳐요." : "자동으로 고치기 어려워요. 디자인에서 직접 조정해 주세요."}</p><button class="btn primary" type="button" data-g="${go}">${goText}</button>${alt.length ? `<button class="linkbtn" type="button" data-g="fixalt">이 모습으로 고칠게요</button>` : ""}`;
-    const doneHtml = `<p class="gstate ok">✓ 고쳤어요</p><button class="btn primary" type="button" data-g="${go}">${goText}</button>${rest.length ? `<button class="linkbtn" type="button" data-g="rest">나머지 ${rest.length}개도 고치기</button>` : ""}<button class="linkbtn" type="button" data-g="undo">빼기</button>`;
+    const note = `<p class="gstate">${m.doc ? (m.items.every((x) => x.check === "keyInfoAsArt") ? "같은 정보를 대체텍스트나 안내문에도 넣어 주세요." : "배치는 자동으로 바꿀 수 없어요. 오른쪽 그림을 참고해 주세요.") : advisoryOnly ? "참고 항목이라 그대로 둬도 괜찮아요. 고치고 싶으면 오른쪽 ‘고친 뒤’ 그림을 눌러 주세요." : "자동으로 고치기 어려워요. 오른쪽 ‘고친 뒤’ 그림을 눌러 골라 주세요."}</p><button class="btn primary" type="button" data-g="${go}">${goText}</button>`;
+    const doneHtml = `<p class="gstate ok">✓ 고쳤어요</p><button class="btn primary" type="button" data-g="${go}">${goText}</button><button class="linkbtn" type="button" data-g="undo">빼기</button>`;
     const fixHtml = `<button class="btn primary" type="button" data-g="fix">이렇게 고칠게요</button><button class="linkbtn" type="button" data-g="${go}">건너뛰기</button>`;
     const bubbleHtml = fixed ? doneHtml : qi.length ? fixHtml : note;
     let panelHtml;
@@ -2767,17 +2713,15 @@
       panelHtml = `<p class="gstate">${total}개 중 ${done}개 고쳤어요</p><button class="btn primary" type="button" data-g="${go}">이대로 ${goText}</button><button class="linkbtn" type="button" data-g="rest">나머지 ${rest.length}개도 고치기</button><button class="linkbtn" type="button" data-g="undo">빼기</button>`;
     } else panelHtml = bubbleHtml;
     if (k > 0) panelHtml += `<button class="linkbtn" type="button" data-g="prev">← 이전</button>`;
-    // 1 → 2 → 3 으로 가다가 앞 곳으로 돌아갈 수 있게 (12/4)
-    $("bubbleActs").innerHTML = bubbleHtml + (k > 0 ? `<button class="linkbtn bprev" type="button" data-g="prev">← 이전</button>` : "");
+    $("bubbleActs").innerHTML = bubbleHtml;
     if ($("guideActs")) $("guideActs").innerHTML = panelHtml;
     const boxes = [$("bubbleActs"), $("guideActs")].filter(Boolean);
     boxes.forEach((box) => box.querySelectorAll("[data-g]").forEach((b) => (b.onclick = () => {
       const fromPanel = box.id === "guideActs";
       const g = b.dataset.g;
       if (g === "fix" || g === "rest" || g === "next" || g === "finish") S.done.add(m.layer.id);
-      if (g === "fix" || g === "rest" || g === "fixalt") {
-        S.done.add(m.layer.id);
-        if (g === "fix") quickFix(m.layer.id); else if (g === "fixalt") quickFix(m.layer.id, alt); else fixRest(m.layer.id);
+      if (g === "fix" || g === "rest") {
+        if (g === "fix") quickFix(m.layer.id); else fixRest(m.layer.id);
         if (last) document.querySelector('#work .stepbtn[data-go="alt"]').click(); else goStep(k + 1);
         focusGuide(fromPanel); return;
       }
@@ -2791,55 +2735,6 @@
       if (g === "finish") { document.querySelector('#work .stepbtn[data-go="alt"]').click(); return; }
       focusGuide(fromPanel);
     })));
-  }
-  // 말풍선 아래 예시: 이 곳의 추천 수정을 모두 넣은 모습 한 장 (번호마다 하나)
-  //   자동으로 넣는 수정이 없으면(참고 항목 등) 그 곳에 고를 수 있는 수정을 종류별로 하나씩
-  function bubbleFixes(m) {
-    if (m.doc) return [];
-    const qi = quickFixItems(m.layer.id);
-    if (qi.length) return qi;
-    const seen = new Set(), out = [];
-    m.items.forEach((x) => { const i = S.items.indexOf(x), f = applyFixOf(i); if (!f || seen.has(slotOf(f))) return; seen.add(slotOf(f)); out.push(i); });
-    return out;
-  }
-  function bubbleFig(m) {
-    const fig = $("bFig"), idx = bubbleFixes(m);
-    const key = idx.length ? m.layer.id + ":" + idx.join(",") : "";
-    fig.dataset.key = key;
-    if (!key) { fig.hidden = true; return; }
-    const show = (p) => {
-      if (fig.dataset.key !== key) return;
-      fig.classList.remove("wait");
-      if (!p) { fig.hidden = true; placeBubble(); return; }
-      const img = $("bFigImg");
-      img.onload = placeBubble;
-      img.src = p.url; img.alt = p.alt;
-      $("bFigCap").textContent = p.cap;
-      fig.hidden = false; placeBubble();
-    };
-    if (S.bubblePrev.has(key)) { show(S.bubblePrev.get(key)); return; }
-    fig.hidden = false; fig.classList.add("wait"); $("bFigImg").removeAttribute("src"); $("bFigCap").textContent = "고친 모습을 만드는 중…";
-    placeBubble();
-    setTimeout(() => {
-      if (fig.dataset.key !== key) return;
-      let p = null;
-      try { p = makeBubblePrev(m, idx); } catch (e) { console.error(e); }
-      S.bubblePrev.set(key, p); show(p);
-    }, 30);
-  }
-  function makeBubblePrev(m, idx) {
-    const seen = new Set(), fixes = [];
-    idx.forEach((i) => { const f = applyFixOf(i); if (f && !seen.has(slotOf(f))) { seen.add(slotOf(f)); fixes.push(f); } });
-    if (!fixes.length) return null;
-    const r = PsdApply.applyFixes(S.psd, fixes, Object.assign({ quick: true }, APPLY_OPTS));
-    if (!r.applied.length) return null;
-    const l = layerOf(m.layer.id), boxes = [l.bounds];
-    const add = (id) => { const f = id != null && PsdApply.findLayer(r.psd.children, id); if (f && f.layer) boxes.push(boxOfLayer(f.layer)); };
-    add(m.layer.id);
-    r.applied.forEach((a) => add(a.createdLayerId));
-    const what = fixes.map(fixText).filter(Boolean);
-    return { url: crop(r.psd, regionAround(boxes)), cap: "고친 뒤 (예시)" + (fixes.some((f) => f.type === "spacing") ? " · 근사치" : ""),
-      alt: "고친 뒤 예시 그림: " + what.join(", ") };
   }
   // 버튼을 누른 쪽(말풍선 / 오른쪽 목록)의 주 버튼으로 초점. 오른쪽 목록에서 다른 곳으로 넘어가면 목록을 맨 위로 올려요
   function focusGuide(fromPanel) {
@@ -3549,8 +3444,8 @@
     $("status").textContent = `“${short(l.text, 16)}”에 남은 수정 ${rest.length}개를 넣었어요: ${rest.map((i) => fixText(applyFixOf(i))).join(", ")}`;
     if (S.view === "before") { refreshApplied(); setView("both"); } else refreshApplied();
   }
-  function quickFix(layerId, list) {
-    const qi = list || quickFixItems(layerId);
+  function quickFix(layerId) {
+    const qi = quickFixItems(layerId);
     if (!qi.length) return;
     const on = !qi.every((i) => isApplied(applyFixOf(i)));
     qi.forEach((i) => {
@@ -3578,7 +3473,7 @@
   }
   $("heatToggle").onclick = () => toggleHeat($("heatToggle").getAttribute("aria-pressed") !== "true");
 
-  const HINT_ONE = "포스터의 번호를 누르면 말풍선에 설명과 고친 모습이 떠요. ‘이렇게 고칠게요’를 누르면 그 수정이 들어가요.";
+  const HINT_ONE = "포스터의 번호를 누르면 설명과 고친 모습이 떠요. '고친 뒤' 그림을 누르면 그 수정이 적용돼요.";
   // 보기: both = 원본 | 고친 모습 나란히 (기본), before = 원본만 크게, after = 고친 모습만 크게
   let viewToken = 0; // 빠르게 여러 번 바뀌면 마지막 것만 그려요
   function setView(v) {
@@ -3600,7 +3495,7 @@
       // 고칠 게 없어도 나란히·고친 모습을 띄워요 (원본과 같은 그림)
       if (two) { drawPoster(S.psd.imageData); drawAfter(S.psd.imageData); } else drawPoster(S.psd.imageData);
       $("afterCapN").textContent = "(고친 곳 없음 · 원본과 같아요)";
-      $("status").textContent = "적용한 수정이 없어서 고친 모습이 원본과 같아요. 말풍선의 ‘이렇게 고칠게요’를 누르면 바로 바뀌어요.";
+      $("status").textContent = "적용한 수정이 없어서 고친 모습이 원본과 같아요. 번호를 눌러 '고친 뒤' 그림을 누르면 바로 바뀌어요.";
       $("hint").textContent = two ? "왼쪽은 원본, 오른쪽은 고친 모습이에요. 지금은 적용한 수정이 없어서 같아요." : "적용한 수정이 없어서 원본과 같아요.";
       updateAfterBox();
       renderHeat();
@@ -3617,7 +3512,7 @@
         $("afterCapN").textContent = `(수정 ${r.applied.length}개)`;
         const notes = r.warnings.filter((w) => /줄 간격|밖으로|겹쳐/.test(w));
         $("status").textContent = `수정 ${r.applied.length}개를 적용한 모습이에요.` + (notes.length ? " ⚠ " + notes.join(" ") : "");
-        $("hint").textContent = two ? "왼쪽은 원본, 오른쪽은 고친 모습이에요. 원본의 번호를 누르면 말풍선이 떠요. ‘이렇게 고칠게요’를 누르면 고친 모습이 바로 바뀌어요."
+        $("hint").textContent = two ? "왼쪽은 원본, 오른쪽은 고친 모습이에요. 원본의 번호를 누르면 설명이 떠요. 설명 창의 '고친 뒤' 그림을 누르면 고친 모습이 바로 바뀌어요."
           : "고친 모습이에요. 번호는 원래 문제가 있던 곳이에요.";
         updateAfterBox();
         renderHeat();
