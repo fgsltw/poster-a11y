@@ -14,9 +14,10 @@
  *
  * 다른 PSD로 만들 때 (12/4, 큰 PSD는 저장소에 넣지 않아요 — 만든 JPG만 넣어요):
  *   node tools/make-home-demo.js --main 11.psd --archive car=11.psd --archive fish=14.psd ...
+ *   --main-name car → web/home/car-before.jpg … (그림 이름에 포스터 이름을 붙여, 브라우저에 남은 예전 그림과 섞이지 않게)
  *   --main 만 주면 홈 그림만, --archive 만 주면 사례 모음 그림만 만들어요 (둘 다 없으면 예전처럼 샘플로 둘 다)
  *   12/4 지금 그림을 만든 명령 (B 요청: 홈 = 11.psd, 사례 = 7·노키·11·14·15):
- *     node tools/make-home-demo.js --main 11.psd --archive digital=7.psd --archive noki=samples/sample-noki.psd \
+ *     node tools/make-home-demo.js --main 11.psd --main-name car --archive digital=7.psd --archive noki=samples/sample-noki.psd \
  *       --archive car=11.psd --archive fish=14.psd --archive light=15.psd
  *   PSD 파일 이름은 팀 드라이브의 테스트 포스터 번호예요. 아무 옵션 없이 돌리면 노키 샘플로 덮어써요
  */
@@ -97,7 +98,8 @@ function loadInfo(name) {
 }
 
 // 예시 포스터 하나를 '자동으로 모두 고치기'로 고치고, 같은 원본·고친 뒤를 세 가지 눈으로 봐요
-function main(sample) {
+function main(sample, prefix) {
+  prefix = prefix || "";
   const { psd, doc } = loadInfo(sample);
   const check = Engine.checkDocument(doc, ENV);
   const fixes = autoFixes(check, doc);
@@ -110,16 +112,16 @@ function main(sample) {
     saveJpg(fn ? fn(small, img.width / small.width) : small, path.join(OUT, name));
   };
   // 보통 눈
-  save(psd.imageData, "before.jpg");
-  save(fixed.imageData, "after.jpg");
+  save(psd.imageData, prefix + "before.jpg");
+  save(fixed.imageData, prefix + "after.jpg");
   // 저시력: 흐림은 원래 해상도 기준으로 계산하고, 저장할 때만 작게 줄여요
   const SIM = { acuity: Engine.DEFAULT_POLICIES.viewers[VIEWER].acuity, distanceM: ENV.distanceM, ppi, maxWidth: WIDTH };
-  saveJpg(Simulate.simulate(psd.imageData, SIM).image, path.join(OUT, "before-low.jpg"));
-  saveJpg(Simulate.simulate(fixed.imageData, SIM).image, path.join(OUT, "after-low.jpg"));
+  saveJpg(Simulate.simulate(psd.imageData, SIM).image, path.join(OUT, prefix + "before-low.jpg"));
+  saveJpg(Simulate.simulate(fixed.imageData, SIM).image, path.join(OUT, prefix + "after-low.jpg"));
   // 적색맹 (Machado 외 2009)
   const cvd = (img) => Simulate.applyColorVision(img, "protan");
-  save(psd.imageData, "before-cvd.jpg", cvd);
-  save(fixed.imageData, "after-cvd.jpg", cvd);
+  save(psd.imageData, prefix + "before-cvd.jpg", cvd);
+  save(fixed.imageData, prefix + "after-cvd.jpg", cvd);
   const counts = check.summary.counts;
   console.log(`홈 비교 그림 → ${path.relative(ROOT, OUT)} (${path.basename(sample)}, 수정 ${fixes.length}개: ${fixes.map((f) => f.type).join(", ")} · 고칠 곳 ${counts.fail + counts.conflict + counts.warn}개)`);
 }
@@ -144,12 +146,13 @@ function archive(list) {
 const args = process.argv.slice(2), mainArg = [], archiveArg = [];
 for (let i = 0; i < args.length; i++) {
   if (args[i] === "--main") mainArg.push(args[++i]);
+  else if (args[i] === "--main-name") mainArg.prefix = args[++i] + "-";
   else if (args[i] === "--archive") { const v = args[++i], k = v.indexOf("="); archiveArg.push([v.slice(0, k), v.slice(k + 1)]); }
 }
 if (!mainArg.length && !archiveArg.length) {
   main(SAMPLE);
   archive([["noki", "sample-noki.psd"], ["record", "sample-record.psd"], ["showcase", "sample-showcase.psd"]]);
 } else {
-  if (mainArg.length) main(mainArg[0]);
+  if (mainArg.length) main(mainArg[0], mainArg.prefix);
   if (archiveArg.length) archive(archiveArg);
 }
