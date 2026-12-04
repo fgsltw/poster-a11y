@@ -191,66 +191,92 @@
     var cc = composite.components || 4;
     var mc = textMask ? textMask.components || 4 : 0;
 
+    // 글자 픽셀을 dilate px만큼 넓힌 판을 한 번에 만들어요 (가로 → 세로 누적합, 넓이에 비례하는 시간)
+    //   예전엔 픽셀마다 주변 (2×dilate+1)²칸을 다시 봐서, 큰 그림자(7.psd 제목: dilate 197px)가 있으면
+    //   계산이 끝나지 않았어요 (460만 픽셀 × 15만 칸). 결과는 예전과 같아요 (12/4)
+    var AW = Math.max(0, bounds.right - bounds.left), AH = Math.max(0, bounds.bottom - bounds.top);
+    var covered = null;
+    if (textMask && compositeHasText && AW && AH) {
+      var yy, xx;
+      // 판 밖(영역 바깥)에 있는 글자 픽셀도 dilate 안이면 빼야 해서, 영역을 dilate만큼 넓혀 봐요
+      var PW = AW + 2 * dilate, PH = AH + 2 * dilate;
+      var big = new Uint8Array(PW * PH);
+      for (yy = 0; yy < PH; yy++) {
+        var my1 = bounds.top - dilate + yy - textMask.originY;
+        if (my1 < 0 || my1 >= textMask.height) continue;
+        for (xx = 0; xx < PW; xx++) {
+          var mx1 = bounds.left - dilate + xx - textMask.originX;
+          if (mx1 < 0 || mx1 >= textMask.width) continue;
+          var a1 = mc === 4 ? textMask.data[(my1 * textMask.width + mx1) * 4 + 3] : 255;
+          if (a1 > alphaThreshold) big[yy * PW + xx] = 1;
+        }
+      }
+      // 가로로 넓히기: 각 줄의 누적합으로 [x-d, x+d] 안에 글자가 있는지
+      var horiz = new Uint8Array(AW * PH), pre = new Int32Array(PW + 1);
+      for (yy = 0; yy < PH; yy++) {
+        pre[0] = 0;
+        for (xx = 0; xx < PW; xx++) pre[xx + 1] = pre[xx] + big[yy * PW + xx];
+        for (xx = 0; xx < AW; xx++) if (pre[xx + 2 * dilate + 1] - pre[xx] > 0) horiz[yy * AW + xx] = 1;
+      }
+      big = null;
+      // 세로로 넓히기
+      covered = new Uint8Array(AW * AH);
+      var col = new Int32Array(PH + 1);
+      for (xx = 0; xx < AW; xx++) {
+        col[0] = 0;
+        for (yy = 0; yy < PH; yy++) col[yy + 1] = col[yy] + horiz[yy * AW + xx];
+        for (yy = 0; yy < AH; yy++) if (col[yy + 2 * dilate + 1] - col[yy] > 0) covered[yy * AW + xx] = 1;
+      }
+    }
     function isTextPixel(x, y) {
-      for (var dy = -dilate; dy <= dilate; dy++) {
-        for (var dx = -dilate; dx <= dilate; dx++) {
-          var mx = x + dx - textMask.originX;
-          var my = y + dy - textMask.originY;
-          if (mx < 0 || my < 0 || mx >= textMask.width || my >= textMask.height) continue;
-          var a = mc === 4 ? textMask.data[(my * textMask.width + mx) * 4 + 3] : 255;
-          if (a > alphaThreshold) return true;
-        }
-      }
-      return false;
+      return covered[(y - bounds.top) * AW + (x - bounds.left)] === 1;
     }
 
-    var pixels = []; // [r,g,b,lum]
+    // 픽셀을 배열에 쌓지 않고 두 번 훑어요 (아주 큰 글자도 메모리를 적게 써요, 12/4 7.psd).
+    //   1번째: 개수·합·가장 어둡고 밝은 색 → 평균. 2번째: 같은 순서로 편차·고르게 고른 표본. 결과는 예전(배열에 쌓기)과 같아요
     var excludedByMask = 0;
-
-    for (var y = bounds.top; y < bounds.bottom; y++) {
-      var cy = y - composite.originY;
-      if (cy < 0 || cy >= composite.height) continue;
-      for (var x = bounds.left; x < bounds.right; x++) {
-        var cx = x - composite.originX;
-        if (cx < 0 || cx >= composite.width) continue;
-
-        if (textMask && compositeHasText && isTextPixel(x, y)) {
-          excludedByMask++;
-          continue;
+    function each(fn) {
+      for (var y = bounds.top; y < bounds.bottom; y++) {
+        var cy = y - composite.originY;
+        if (cy < 0 || cy >= composite.height) continue;
+        for (var x = bounds.left; x < bounds.right; x++) {
+          var cx = x - composite.originX;
+          if (cx < 0 || cx >= composite.width) continue;
+          if (covered && isTextPixel(x, y)) { fn(null); continue; }
+          var i = (cy * composite.width + cx) * cc;
+          fn(composite.data[i], composite.data[i + 1], composite.data[i + 2]);
         }
-
-        var i = (cy * composite.width + cx) * cc;
-        var r = composite.data[i];
-        var g = composite.data[i + 1];
-        var b = composite.data[i + 2];
-        pixels.push([r, g, b, relativeLuminance(r, g, b)]);
       }
     }
 
-    if (!pixels.length) {
+    var n = 0, sr = 0, sg = 0, sb = 0, sl = 0, darkest = null, lightest = null;
+    each(function (r, g, b) {
+      if (r === null) { excludedByMask++; return; }
+      var l = relativeLuminance(r, g, b);
+      n++; sr += r; sg += g; sb += b; sl += l;
+      if (!darkest || l < darkest[3]) darkest = [r, g, b, l];
+      if (!lightest || l > lightest[3]) lightest = [r, g, b, l];
+    });
+
+    if (!n) {
       return { method: opts.method || "unknown", sampleCount: 0, excludedTextPixels: excludedByMask, samples: [], stats: null };
     }
 
-    var sr = 0, sg = 0, sb = 0, sl = 0;
-    var darkest = pixels[0], lightest = pixels[0];
-    for (var k = 0; k < pixels.length; k++) {
-      var p = pixels[k];
-      sr += p[0]; sg += p[1]; sb += p[2]; sl += p[3];
-      if (p[3] < darkest[3]) darkest = p;
-      if (p[3] > lightest[3]) lightest = p;
-    }
-    var n = pixels.length;
     var meanL = sl / n;
     var varL = 0;
-    for (k = 0; k < n; k++) varL += Math.pow(pixels[k][3] - meanL, 2);
-
     // 균등하게 골라 최대 maxSamples 개만 넘깁니다 (JSON 크기 제한)
     var samples = [];
     var step = Math.max(1, n / maxSamples);
-    for (var s = 0; s < n && samples.length < maxSamples; s += step) {
-      var q = pixels[Math.floor(s)];
-      samples.push(toHex(q[0], q[1], q[2]));
-    }
+    var k = 0, nextS = 0;
+    each(function (r, g, b) {
+      if (r === null) return;
+      varL += Math.pow(relativeLuminance(r, g, b) - meanL, 2);
+      if (samples.length < maxSamples && nextS < n && k === Math.floor(nextS)) {
+        samples.push(toHex(r, g, b));
+        nextS += step;
+      }
+      k++;
+    });
 
     return {
       method: opts.method || "unknown",
