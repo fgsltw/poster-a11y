@@ -1427,6 +1427,24 @@
     return h > 0 && overlap >= h * ratio;
   }
 
+  // ---------------------------------------------------------------- 그림으로 된 글자 (12/4, 14.psd)
+  //   그림 레이어 속 글자 같은 모양(artLayers[].textLike, v0.9)은 글자 레이어가 아니라 크기·대비를 잴 수 없어요 → 있다고만 알려요
+  function checkRasterText(doc, docPurpose, P) {
+    var R_ = P.rasterText;
+    if (!R_) return null;
+    var arts = (doc.document.artLayers || []).filter(function (a) { return a.textLike; });
+    if (!arts.length) return null;
+    var names = arts.slice(0, R_.maxNames).map(function (a) { return "'" + short(a.name || "") + "'"; }).join(", ") + (arts.length > R_.maxNames ? " 외 " + (arts.length - R_.maxNames) + "곳" : "");
+    return {
+      layerId: null, layerName: null, text: null, check: "rasterText",
+      status: docPurpose === "art" ? R_.statusArt : R_.statusInfo,
+      metric: fmt(P.messages.rasterTextMetric, { n: arts.length, names: names }),
+      message: P.messages.rasterText,
+      detail: { arts: arts.map(function (a) { return { id: a.id, name: a.name, bounds: a.bounds || null, lines: a.textLike.lines, lineHeightPx: a.textLike.lineHeightPx }; }) },
+      fix: null
+    };
+  }
+
   function checkGrouping(doc, roles, docPurpose, P) {
     var Hc = P.hierarchy, out = [];
     var bad = docPurpose === "art" ? "advisory" : "warn";
@@ -1660,6 +1678,8 @@
     results = results.concat(checkLayout(doc, layers, perLayer, P));
     results = results.concat(checkHierarchy(doc, roles, perLayer, docPurpose, P));
     results = results.concat(checkGrouping(doc, roles, docPurpose, P));
+    var rasterText = checkRasterText(doc, docPurpose, P);
+    if (rasterText) results.push(rasterText);
     results.forEach(function (r) { r.statusLabel = STATUS_LABELS[r.status]; });
     results.sort(function (a, b) { return STATUS_ORDER[a.status] - STATUS_ORDER[b.status]; });
 
