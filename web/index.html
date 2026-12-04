@@ -49,7 +49,7 @@
   .hero .fine { margin: 14px 0 0; font-size: 13px; color: var(--sub); }
   .demo { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; min-width: 0; }
   .demo .eyes { display: flex; gap: 6px; margin-bottom: 10px; }
-  .cmp { position: relative; border-radius: 8px; overflow: hidden; aspect-ratio: 720 / 1018; background: #F5F5F7; user-select: none; touch-action: pan-y; }
+  .cmp { position: relative; border-radius: 8px; overflow: hidden; aspect-ratio: 720 / 1113; background: #F5F5F7; user-select: none; touch-action: pan-y; }
   .cmp img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; object-fit: contain; }
   .cmp .after { clip-path: inset(0 0 0 var(--cut, 50%)); }
   .cmp .divider { position: absolute; top: 0; bottom: 0; left: var(--cut, 50%); width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25); pointer-events: none; }
@@ -880,7 +880,7 @@
   #home .demo .seg input:checked + span { background: #fff; color: var(--ink); font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .pair figure { margin: 0; position: relative; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
-  .pair img { display: block; width: 100%; height: auto; aspect-ratio: 720 / 1018; object-fit: contain; background: #fff; }
+  .pair img { display: block; width: 100%; height: auto; aspect-ratio: 720 / 1113; object-fit: contain; background: #fff; }
   .pair .tag { position: absolute; top: 8px; padding: 3px 10px; border-radius: 980px; font-size: 13px; font-weight: 700; color: #fff; background: rgba(29,29,31,.78); }
   .pair .tag.l { left: 8px; } .pair .tag.r { left: 8px; background: var(--blue); }
   /* 고치기 화면: 지금 볼 번호 하나만 + 그 자리 밝게(주변은 살짝 어둡게) + 바로 옆 말풍선 */
@@ -1155,10 +1155,10 @@
         <label><input type="radio" name="demoEye" value="sr"><span>화면 낭독기</span></label>
       </div>
       <div class="pair" id="cmp">
-        <figure><span class="tag l" id="demoTagL">원본</span><p class="say" id="demoSayB" hidden><b>들리는 말</b>“이미지.”<small>대체텍스트가 없으면 이것만 들리거나, 파일 이름이 들려요.</small></p><img id="demoBefore" src="home/before-low.jpg" width="720" height="1018" fetchpriority="high" alt="원본 포스터를 시력 0.3인 사람이 휴대폰으로 본 모습. 나비 위 분홍 세로 문구가 배경에 묻혀 거의 안 보여요."></figure>
-        <figure><span class="tag r" id="demoTagR">고친 뒤</span><p class="say" id="demoSayA" hidden><b>들리는 말</b>“행사 포스터 ‘NOKEY(노키)’. 저시력인을 위한 포스터 디자인 도구 클리어뷰. 2026년 12월 11일 금요일, 서울시립대학교. 가운데에 날개를 펼친 보라색 수채화 나비가 크게 있고, 나비 몸을 따라 ‘두드리면, 열리게’가 세로로 적혀 있다. 아래에는 무지갯빛 리본과 커다란 눈 그림이 있다. 무지갯빛으로 번지는 몽환적인 분위기.”</p><img id="demoAfter" src="home/after-low.jpg" width="720" height="1018" fetchpriority="high" alt="고친 포스터를 시력 0.3인 사람이 휴대폰으로 본 모습. 세로 문구 뒤에 진한 받침이 생겨 읽히고, 남색 글자도 더 진해졌어요."></figure>
+        <figure><span class="tag l" id="demoTagL">원본</span><p class="say" id="demoSayB" hidden><b>들리는 말</b>“이미지.”<small>대체텍스트가 없으면 이것만 들리거나, 파일 이름이 들려요.</small></p><img id="demoBefore" src="home/before-low.jpg" width="720" height="1113" fetchpriority="high" alt="대체텍스트 아직 넣는 중"></figure>
+        <figure><span class="tag r" id="demoTagR">고친 뒤</span><p class="say" id="demoSayA" hidden><b>들리는 말</b>“대체텍스트를 아직 넣는 중이에요.”</p><img id="demoAfter" src="home/after-low.jpg" width="720" height="1113" fetchpriority="high" alt="대체텍스트 아직 넣는 중"></figure>
       </div>
-      <figcaption class="cap" id="demoCap"><span id="demoNote">시력 0.3인 사람이 휴대폰 화면(35cm)으로 본 모습이에요. 원본은 나비 위 분홍 세로 문구 ‘두드리면, 열리게’가 배경에 묻혀 거의 안 보여요. 고치면 글자 뒤에 진한 받침이 생기고, 남색 글자도 더 진해져요.</span></figcaption>
+      <figcaption class="cap" id="demoCap"><span id="demoNote">시력 0.3인 사람이 휴대폰 화면(35cm)으로 본 모습이에요. 원본은 빨간 바탕 위 흰 정보 글자(날짜·운영 시간·주소)가 작고 대비가 낮아 흐려 보여요. 고치면 정보 글자 뒤에 진한 받침이 생기고, 날짜와 운영 시간 글자가 커져요.</span></figcaption>
     </figure>
   </section>
 
@@ -1866,11 +1866,13 @@
   $("goSample").onclick = () => { goStart(); document.querySelector('[data-sample="sample-noki.psd"]').click(); };
   route();
   // 원본 ↔ 고친 뒤 비교 손잡이
+  // 대표 포스터: 'VINTAGE SPORT CAR EXHIBTION'(11.psd, 12/4 B 요청 — 다섯 장 중 고친 뒤 변화가 가장 커요). 대체텍스트는 아직 넣는 중
+  const DEMO_ALT = "대체텍스트 아직 넣는 중";
   const DEMO = {
-    low: { note: "시력 0.3인 사람이 휴대폰 화면(35cm)으로 본 모습이에요. 원본은 나비 위 분홍 세로 문구 ‘두드리면, 열리게’가 배경에 묻혀 거의 안 보여요. 고치면 글자 뒤에 진한 받침이 생기고, 남색 글자도 더 진해져요.", before: "원본 포스터를 시력 0.3인 사람이 휴대폰으로 본 모습. 나비 위 분홍 세로 문구가 배경에 묻혀 거의 안 보여요.", after: "고친 포스터를 시력 0.3인 사람이 휴대폰으로 본 모습. 세로 문구 뒤에 진한 받침이 생겨 읽히고, 남색 글자도 더 진해졌어요." },
-    cvd: { note: "적색맹인 사람이 본 모습이에요. 원본은 분홍 세로 문구가 나비와 비슷한 색으로 보여 사라져요. 고치면 진한 받침 위의 밝은 글자로 또렷하게 읽혀요.", before: "원본 포스터를 적색맹인 사람이 본 모습. 세로 문구가 나비와 비슷한 색으로 보여 거의 안 보여요.", after: "고친 포스터를 적색맹인 사람이 본 모습. 세로 문구 뒤에 진한 받침이 생겨 또렷하게 읽혀요." },
-    normal: { note: "보통 눈으로 보면 디자인은 그대로예요. 글자의 진하기와 세로 문구의 받침, 영문 줄 간격만 바뀌었어요.", before: "원본 포스터", after: "고친 포스터. 세로 문구 뒤에 진한 받침이 생기고, 남색 글자가 더 진해졌어요." },
-    sr: { note: "화면 낭독기로 포스터를 ‘듣는’ 사람에게 들리는 말이에요. 대체텍스트가 없으면 그림이라는 것밖에 몰라요. 대체텍스트를 만들면 날짜·장소와 그림의 모습까지 들려요.", before: "원본 포스터", after: "고친 포스터", tags: ["대체텍스트 없이", "대체텍스트와 함께"] }
+    low: { note: "시력 0.3인 사람이 휴대폰 화면(35cm)으로 본 모습이에요. 원본은 빨간 바탕 위 흰 정보 글자(날짜·운영 시간·주소)가 작고 대비가 낮아 흐려 보여요. 고치면 정보 글자 뒤에 진한 받침이 생기고, 날짜와 운영 시간 글자가 커져요.", before: DEMO_ALT, after: DEMO_ALT },
+    cvd: { note: "적색맹인 사람이 본 모습이에요. 빨간 바탕이 어두운 황갈색으로 보여요. 고치면 정보 글자 뒤에 진한 받침이 생기고 날짜·운영 시간이 커져서 더 또렷해요.", before: DEMO_ALT, after: DEMO_ALT },
+    normal: { note: "보통 눈으로 보면 빨간 바탕과 자동차 사진은 그대로예요. 정보 글자의 크기·받침·줄 간격만 바뀌었어요.", before: DEMO_ALT, after: DEMO_ALT },
+    sr: { note: "화면 낭독기로 포스터를 ‘듣는’ 사람에게 들리는 말이에요. 대체텍스트가 없으면 그림이라는 것밖에 몰라요. 이 포스터의 대체텍스트는 아직 넣는 중이에요.", before: DEMO_ALT, after: DEMO_ALT, tags: ["대체텍스트 없이", "대체텍스트와 함께"] }
   };
   document.querySelectorAll("input[name=demoEye]").forEach((r) => (r.onchange = () => {
     const d = DEMO[r.value], sfx = r.value === "normal" || r.value === "sr" ? "" : "-" + r.value;

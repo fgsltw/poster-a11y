@@ -42,12 +42,16 @@ const FILES = [
   ["web/home/after-cvd.jpg", "home/after-cvd.jpg"],
   ["web/pages.css", "pages.css"],
   ["web/reveal.js", "reveal.js"],
+  ["web/archive/digital-before.jpg", "archive/digital-before.jpg"],
+  ["web/archive/digital-after.jpg", "archive/digital-after.jpg"],
   ["web/archive/noki-before.jpg", "archive/noki-before.jpg"],
   ["web/archive/noki-after.jpg", "archive/noki-after.jpg"],
-  ["web/archive/record-before.jpg", "archive/record-before.jpg"],
-  ["web/archive/record-after.jpg", "archive/record-after.jpg"],
-  ["web/archive/showcase-before.jpg", "archive/showcase-before.jpg"],
-  ["web/archive/showcase-after.jpg", "archive/showcase-after.jpg"],
+  ["web/archive/car-before.jpg", "archive/car-before.jpg"],
+  ["web/archive/car-after.jpg", "archive/car-after.jpg"],
+  ["web/archive/fish-before.jpg", "archive/fish-before.jpg"],
+  ["web/archive/fish-after.jpg", "archive/fish-after.jpg"],
+  ["web/archive/light-before.jpg", "archive/light-before.jpg"],
+  ["web/archive/light-after.jpg", "archive/light-after.jpg"],
   ["web/about/scene.jpg", "about/scene.jpg"]
 ];
 

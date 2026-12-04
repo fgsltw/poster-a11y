@@ -11,6 +11,14 @@
  *   - 적색맹: Machado 외(2009) 모델로 바꿔요
  * 샘플 PSD(6MB)를 홈에서 바로 읽으면 느려서, 작은 JPG로 미리 만들어 둬요.
  * 샘플 PSD나 엔진 기준이 바뀌면 다시 돌려 주세요.
+ *
+ * 다른 PSD로 만들 때 (12/4, 큰 PSD는 저장소에 넣지 않아요 — 만든 JPG만 넣어요):
+ *   node tools/make-home-demo.js --main 11.psd --archive car=11.psd --archive fish=14.psd ...
+ *   --main 만 주면 홈 그림만, --archive 만 주면 사례 모음 그림만 만들어요 (둘 다 없으면 예전처럼 샘플로 둘 다)
+ *   12/4 지금 그림을 만든 명령 (B 요청: 홈 = 11.psd, 사례 = 7·노키·11·14·15):
+ *     node tools/make-home-demo.js --main 11.psd --archive digital=7.psd --archive noki=samples/sample-noki.psd \
+ *       --archive car=11.psd --archive fish=14.psd --archive light=15.psd
+ *   PSD 파일 이름은 팀 드라이브의 테스트 포스터 번호예요. 아무 옵션 없이 돌리면 노키 샘플로 덮어써요
  */
 const fs = require("fs");
 const path = require("path");
@@ -79,8 +87,9 @@ function autoFixes(check, doc) {
 }
 
 function loadInfo(name) {
-  const psd = agPsd.readPsd(fs.readFileSync(path.join(ROOT, "samples", name)), { useImageData: true });
-  const doc = extractFromPsd(psd, { fileName: name });
+  const file = path.isAbsolute(name) || fs.existsSync(name) ? name : path.join(ROOT, "samples", name);
+  const psd = agPsd.readPsd(fs.readFileSync(file), { useImageData: true });
+  const doc = extractFromPsd(psd, { fileName: path.basename(file) });
   const info = PurposeStore.empty();
   info.document = "info";
   PurposeStore.applyToDocument(doc, info);
@@ -88,8 +97,8 @@ function loadInfo(name) {
 }
 
 // 예시 포스터 하나를 '자동으로 모두 고치기'로 고치고, 같은 원본·고친 뒤를 세 가지 눈으로 봐요
-function main() {
-  const { psd, doc } = loadInfo(SAMPLE);
+function main(sample) {
+  const { psd, doc } = loadInfo(sample);
   const check = Engine.checkDocument(doc, ENV);
   const fixes = autoFixes(check, doc);
   const fixed = applyFixes(psd, fixes, { renderText }).psd;
@@ -112,15 +121,14 @@ function main() {
   save(psd.imageData, "before-cvd.jpg", cvd);
   save(fixed.imageData, "after-cvd.jpg", cvd);
   const counts = check.summary.counts;
-  console.log(`홈 비교 그림 → ${path.relative(ROOT, OUT)} (${SAMPLE}, 수정 ${fixes.length}개: ${fixes.map((f) => f.type).join(", ")} · 고칠 곳 ${counts.fail + counts.conflict + counts.warn}개)`);
+  console.log(`홈 비교 그림 → ${path.relative(ROOT, OUT)} (${path.basename(sample)}, 수정 ${fixes.length}개: ${fixes.map((f) => f.type).join(", ")} · 고칠 곳 ${counts.fail + counts.conflict + counts.warn}개)`);
 }
 
 // 사례 모음(archive.html) 그림: 샘플마다 원본·고친 뒤 (보통 눈, 앱 기본 기준 = 휴대폰 화면)
 //   web/archive/{이름}-{before,after}.jpg
-function archive() {
+function archive(list) {
   const dir = path.join(ROOT, "web", "archive");
   fs.mkdirSync(dir, { recursive: true });
-  const list = [["noki", "sample-noki.psd"], ["record", "sample-record.psd"], ["showcase", "sample-showcase.psd"]];
   for (const [name, file] of list) {
     const { psd, doc } = loadInfo(file);
     const check = Engine.checkDocument(doc, ENV);
@@ -132,5 +140,16 @@ function archive() {
   }
 }
 
-main();
-archive();
+// --main <psd>, --archive 이름=<psd> (여러 번)
+const args = process.argv.slice(2), mainArg = [], archiveArg = [];
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === "--main") mainArg.push(args[++i]);
+  else if (args[i] === "--archive") { const v = args[++i], k = v.indexOf("="); archiveArg.push([v.slice(0, k), v.slice(k + 1)]); }
+}
+if (!mainArg.length && !archiveArg.length) {
+  main(SAMPLE);
+  archive([["noki", "sample-noki.psd"], ["record", "sample-record.psd"], ["showcase", "sample-showcase.psd"]]);
+} else {
+  if (mainArg.length) main(mainArg[0]);
+  if (archiveArg.length) archive(archiveArg);
+}
