@@ -99,7 +99,7 @@ test("데이터 v0.7: 포스터에서 많이 쓴 색(palette)과 그림 레이�
 test("분위기 초안: 배경색·글자색·색 느낌을 넣고, 확인하라고 괄호로 감싸요", () => {
   const draftOf = (name) => E.checkDocument(load(name), { medium: "sns" }).altTextDraft;
   assert.match(draftOf("sample-effects.psd"), /\[분위기: 하늘색·흰색 배경에 흰색 글자, 밝고 시원한 색 — 확인하고 다듬은 뒤 괄호를 지워 주세요\]$/);
-  assert.match(draftOf("sample-noki.psd"), /\[분위기: 아이보리색 배경에 검은색 글자, 밝은 무채색 위주 — /);
+  assert.match(draftOf("sample-butterfly.psd"), /\[분위기: 아이보리색 배경에 검은색 글자, 밝은 무채색 위주 — /);
   assert.match(draftOf("sample-poster.psd"), /\[분위기: 아이보리색·탁한 보라색 배경에 /);
 });
 
