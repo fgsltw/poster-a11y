@@ -1279,7 +1279,6 @@
       <label class="use"><input type="radio" name="usage" value="art">
         <span><b>표현이 중심인 포스터 <button class="help" type="button" data-help="usageArt" aria-label="표현 중심 목적 설명">?</button></b><small>글자도 그림처럼 쓴, 디자인이 중요한 포스터예요.</small></span></label>
     </div>
-    <label class="use-unsure"><input type="radio" name="usage" value="" checked> <span>잘 모르겠어요 (글자마다 알맞게 정해요)</span></label>
   </fieldset>
   </div></div>
   <div class="pstep"><span class="pstep-n" aria-hidden="true">2</span><div class="pbody">
@@ -1327,15 +1326,13 @@
   <button id="drop" type="button">
     <svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" fill="#0071E3"/><path d="M22 30V14M15 20l7-7 7 7" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <strong>포스터 파일을 끌어다 놓거나 눌러서 고르세요</strong>
-    PSD(포토샵) · PDF(인디자인·일러스트레이터·피그마에서 내보내기) · AI(일러스트레이터)<br>
-    <small>글자를 윤곽선으로 바꾸지 말고, 글자가 살아 있는 채로 저장해 주세요</small>
+    PSD(포토샵) · PDF(인디자인·일러스트레이터·피그마에서 내보내기) · AI(일러스트레이터)
   </button>
   <input id="file" type="file" accept=".psd,.pdf,.ai,application/pdf" hidden>
   <div class="samples">파일이 없으면
     <button class="linkbtn" type="button" data-sample="sample-noki.psd" data-medium="sns" data-usage="info">샘플 포스터로 해보기 (노키)</button>
     <button class="linkbtn" type="button" data-sample="sample-noki.pdf" data-medium="sns" data-usage="info">PDF 샘플</button>
   </div>
-  <p class="privacy">파일은 이 브라우저 안에서만 처리돼요. 서버로 올라가지 않아요.</p>
   <p class="status" id="startStatus" role="status"></p>
   </div></div>
 </section>
@@ -1882,7 +1879,6 @@
     const go = b.dataset.go;
     if (go === "prep") { if ($("start").hidden) showPrep(); return; }
     if (!S.doc) { // 아직 파일이 없으면 준비 단계에 머물러요
-      $("startStatus").textContent = "먼저 포스터 파일을 올려 주세요.";
       $("drop").focus();
       return;
     }
@@ -1895,7 +1891,7 @@
 
   // 개발자용 칸(그룹마다 목적 정하기 · 목적을 저장한 PSD 받기)은 주소 끝에 ?dev 가 있을 때만 보여요
   if (/[?&]dev(=|&|$)/.test(location.search)) $("settingsBox").hidden = false;
-  const pick = (n) => document.querySelector(`input[name=${n}]:checked`).value;
+  const pick = (n) => (document.querySelector(`input[name=${n}]:checked`) || { value: "" }).value; // 목적을 안 고르면 "" = 글자마다 알맞은 기준
   const prepViewer = () => ($("gLow").checked ? pick("viewer0") : "general");
   const CVD_ALL = EnginePolicies.colorVision.types; // protan, deutan, tritan
   const CVD_NAME = EnginePolicies.colorVision.labels;
@@ -2253,7 +2249,7 @@
       const m0 = document.querySelector("input[name=medium0]:checked").value;
       document.querySelector(`input[name=medium][value=${m0}]`).checked = true;
       $("dist").value = EnginePolicies.environments[m0].distanceM;
-      const usage = document.querySelector("input[name=usage]:checked").value;
+      const usage = pick("usage");
       if (usage) {
         S.purposeInfo.document = usage;
         PurposeStore.writeToPsd(psd, S.purposeInfo); // 메모리의 PSD에만 반영
