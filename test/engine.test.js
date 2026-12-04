@@ -417,6 +417,15 @@ test("역할 알아보기: 제목에 든 '홀·무대·센터'는 장소가 아�
   for (const t of ["2026.11.8", "2026-11-08", "Nov 8", "11/8", "11.8(토)"]) assert.ok(roles(t).includes("date"), t);
 });
 
+// 도로명 주소도 장소예요 (12/4, 7.psd '163, Seoulsiripdae-ro, Dongdaemun-gu')
+test("역할 알아보기: 한글·영문 도로명 주소는 장소, 숫자 세는 말은 아니다", () => {
+  const roles = (t) => R.matchRoles(t);
+  for (const t of ["163, Seoulsiripdae-ro, Dongdaemun-gu, ", "Sejong-daero 175", "Teheran-ro 427", "Yeonmujang-gil 12, Seongdong-gu", "Jung-gu",
+    "서울시 종로구 세종대로 175", "성수동 연무장길 12", "서울시립대로 163"]) assert.ok(roles(t).includes("place"), t);
+  for (const t of ["처음으로 2027년", "새로 3곳", "새로 10가지 작품", "그 길로 2개", "무대로 3시", "Pro-gamer", "well-known", "Ko-ro", "Euro 2027"])
+    assert.ok(!roles(t).includes("place"), t);
+});
+
 test("제목이 '무대 위의 삶'이어도 장소를 예술로 정했다는 알림이 나오지 않는다", () => {
   const d = fresh();
   d.layers.find((l) => l.id === 2).text = "무대 위의 삶";
