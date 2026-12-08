@@ -652,6 +652,15 @@
   #drop { display: flex; flex-direction: column; align-items: center; gap: 10px; border: 3px dashed var(--navy); border-radius: 16px; padding: 44px 24px; font-size: 14px; }
   #drop strong { font-size: 19px; margin: 0; }
   .pstep .samples { justify-content: flex-start; }
+  /* 올린 파일 (12/8: 파일을 먼저 올리고 '검사 시작') */
+  .picked { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; padding: 16px 18px; border: 2px solid var(--navy); border-radius: 16px; background: #F2F7FF; font-size: 15px; color: var(--sub); }
+  .picked b { color: var(--ink); font-size: 17px; word-break: break-all; }
+  .picked .pk-ic { width: 26px; height: 26px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-size: 14px; font-weight: 700; }
+  .picked .linkbtn { font-size: 15px; font-weight: 700; color: var(--navy); margin-left: auto; padding: 6px 2px; }
+  .prepgo { margin: 0 0 40px 92px; padding-top: 28px; border-top: 1px solid var(--hair); }
+  .prepgo .recheck .btn { padding: 14px 32px; font-size: 17px; }
+  .prepgo .recheck .btn:disabled { opacity: .45; cursor: not-allowed; }
+  @media (max-width: 600px) { .prepgo { margin-left: 0; } .prepgo .recheck .btn { width: 100%; } }
   .pstep .privacy { text-align: left; }
   @media (max-width: 600px) {
     .start h1 { font-size: 30px; }
@@ -1229,7 +1238,7 @@
       <h2 id="stepsTitle" class="focus">4단계면 끝나요</h2>
     </div>
     <ol class="how">
-      <li class="rv" style="--d:0s"><span class="n" aria-hidden="true">1</span><b>준비</b><p>포스터 용도와 보는 사람을 고르고 파일을 올려요.</p></li>
+      <li class="rv" style="--d:0s"><span class="n" aria-hidden="true">1</span><b>준비</b><p>포스터 파일을 올리고, 목적과 보는 사람을 골라요.</p></li>
       <li class="rv" style="--d:.12s"><span class="n" aria-hidden="true">2</span><div class="ttl"><b>고치기</b><small class="kind">보이는 정보</small></div><p>잘 안 보이는 글자를 알려드려요. 고친 모습을 원본 옆에서 보고 골라요.</p></li>
       <li class="rv" style="--d:.24s"><span class="n" aria-hidden="true">3</span><div class="ttl"><b>대체텍스트</b><small class="kind">들리는 정보</small></div><p>질문에 답하고 자동으로 찾은 답을 고르면 그림을 말로 옮긴 글이 만들어져요.</p></li>
       <li class="rv" style="--d:.36s"><span class="n" aria-hidden="true">4</span><b>받기</b><p>고친 포스터, 대체텍스트, 큰 글씨 안내문을 함께 받아요.</p></li>
@@ -1271,12 +1280,25 @@
       <li data-step="3"><button type="button" class="stepbtn" data-go="alt"><i>3</i>대체텍스트</button></li>
       <li data-step="4"><button type="button" class="stepbtn" data-go="get"><i>4</i>받기</button></li>
     </ol></div>
-  <h1>두 가지만 알려 주세요</h1>
-  <p class="preplead">고른 사람의 눈으로 포스터를 검사해요. 나중에 바꿀 수도 있어요.</p>
+  <h1>내 포스터 검수하기</h1>
+  <p class="preplead">포스터를 올리고 목적과 보는 사람을 고르면, 그 사람의 눈으로 포스터를 다시 봐요. 나중에 바꿀 수도 있어요.</p>
   <div class="pstep"><span class="pstep-n" aria-hidden="true">1</span><div class="pbody">
+  <h2 class="steplabel">포스터 올리기</h2>
+  <button id="drop" type="button">
+    <svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" fill="#0071E3"/><path d="M22 30V14M15 20l7-7 7 7" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <strong>포스터 파일을 끌어다 놓거나 눌러서 고르세요</strong>
+    PSD · PDF
+  </button>
+  <p class="picked" id="picked" hidden><span class="pk-ic" aria-hidden="true">✓</span> <b id="pickedName"></b> <span id="pickedSize"></span> <button class="linkbtn" type="button" id="pickAgain">다른 파일 고르기</button></p>
+  <input id="file" type="file" accept=".psd,.pdf,.ai,application/pdf" hidden>
+  <div class="samples">파일이 없으면 예시 포스터로 해 볼 수 있어요
+    <button class="linkbtn" type="button" data-sample="random" data-medium="sns" data-usage="info">PSD 예시</button>
+    <button class="linkbtn" type="button" data-sample="sample-noki.pdf" data-medium="sns" data-usage="info">PDF 예시</button>
+  </div>
+  </div></div>
+  <div class="pstep"><span class="pstep-n" aria-hidden="true">2</span><div class="pbody">
   <fieldset class="usage">
     <legend>어떤 목적의 포스터인가요?</legend>
-    <p class="gtip">가장 가까운 것을 골라 주세요. 기준은 같고, 알리는 방법만 달라요.</p>
     <div class="uses">
       <label class="use"><input type="radio" name="usage" value="info">
         <span><b>정보 전달이 주 목적인 포스터 <button class="help" type="button" data-help="usageInfo" aria-label="정보 전달 목적 설명">?</button></b><small>날짜·장소가 꼭 읽혀야 하는 포스터예요.</small></span></label>
@@ -1285,10 +1307,10 @@
     </div>
   </fieldset>
   </div></div>
-  <div class="pstep"><span class="pstep-n" aria-hidden="true">2</span><div class="pbody">
+  <div class="pstep"><span class="pstep-n" aria-hidden="true">3</span><div class="pbody">
   <fieldset class="usage viewers">
-    <legend>누구의 눈으로 확인할까요? <button class="help" type="button" data-help="viewer" aria-label="보는 사람 설명">?</button></legend>
-    <p class="gtip">아래 저시력과 색각이상, 두 가지 모두 켜 두는 걸 추천해요. 하나를 끄면 그 눈으로 하는 검사는 빼요.</p>
+    <legend>누구의 눈으로 확인할까요?</legend>
+    <p class="gtip">포스터는 보는 사람을 고를 수 없어서, 모두 켜 두는 걸 추천해요. 끄면 그 눈으로 하는 검사는 빼요.</p>
     <div class="groups">
       <div class="grp">
         <label class="gchk"><input type="checkbox" id="gLow" checked><span><b>저시력</b><small>안경을 써도 잘 안 보여요</small></span></label>
@@ -1300,7 +1322,6 @@
       </div>
       <div class="grp">
         <label class="gchk"><input type="checkbox" id="gCvd" checked><span><b>색각이상</b><small>색을 잘 구분하지 못해요</small></span></label>
-        <p class="gnote">포스터는 보는 사람을 고를 수 없어서, 세 가지 모두 켜 두는 걸 추천해요.</p>
         <div class="olist" role="group" aria-label="확인할 색각이상">
           <label class="opt chk"><input type="checkbox" name="cvdType" value="protan" checked><span class="box" aria-hidden="true"></span><span class="ot"><b>적색맹</b><small>빨강이 어둡게 보여요</small></span></label>
           <label class="opt chk"><input type="checkbox" name="cvdType" value="deutan" checked><span class="box" aria-hidden="true"></span><span class="ot"><b>녹색맹</b><small>빨강·초록이 비슷해요 (가장 흔해요)</small></span></label>
@@ -1323,22 +1344,12 @@
     </div>
   </details>
   </div></div>
-  <div class="pstep"><span class="pstep-n go" aria-hidden="true">3</span><div class="pbody">
-  <h2 class="steplabel">포스터 올리기</h2>
-  <p class="prepsum" id="prepSum" aria-live="polite"></p>
-  <p class="recheck" id="recheckRow" hidden><button class="btn primary" type="button" id="recheck">이 설정으로 다시 검사하기</button> <span>또는 새 파일을 올려요.</span></p>
-  <button id="drop" type="button">
-    <svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" fill="#0071E3"/><path d="M22 30V14M15 20l7-7 7 7" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <strong>포스터 파일을 끌어다 놓거나 눌러서 고르세요</strong>
-    PSD · PDF
-  </button>
-  <input id="file" type="file" accept=".psd,.pdf,.ai,application/pdf" hidden>
-  <div class="samples">파일이 없으면
-    <button class="linkbtn" type="button" data-sample="random" data-medium="sns" data-usage="info">샘플 포스터로 해보기</button>
-    <button class="linkbtn" type="button" data-sample="sample-noki.pdf" data-medium="sns" data-usage="info">PDF 샘플</button>
+  <!-- 12/8 디자인 피드백: 파일을 먼저 올리고, 목적·보는 사람을 고른 뒤 '검사 시작' (예전엔 올리자마자 검사) -->
+  <div class="prepgo">
+    <p class="prepsum" id="prepSum" aria-live="polite"></p>
+    <p class="recheck"><button class="btn primary" type="button" id="startCheck" disabled>검사 시작</button> <span id="startHint">포스터 파일을 먼저 올려 주세요.</span></p>
+    <p class="status" id="startStatus" role="status"></p>
   </div>
-  <p class="status" id="startStatus" role="status"></p>
-  </div></div>
 </section>
 
 <!-- 2. 검사 화면 -->
@@ -1906,8 +1917,8 @@
   document.querySelectorAll(".stepbtn").forEach((b) => (b.onclick = () => {
     const go = b.dataset.go;
     if (go === "prep") { if ($("start").hidden) showPrep(); return; }
-    if (!S.doc) { // 아직 파일이 없으면 준비 단계에 머물러요
-      $("drop").focus();
+    if (!S.doc) { // 아직 검사 전이면 준비 단계에 머물러요 (올린 파일이 있으면 '검사 시작'으로)
+      (S.pending ? $("startCheck") : $("drop")).focus();
       return;
     }
     const fromPrep = !$("start").hidden;
@@ -1957,7 +1968,7 @@
   // 바뀐 게 없으면 다시 검사하지 않아요 (다시 검사하면 넣은 수정이 처음으로 돌아가요)
   function applyPrep() {
     if (!S.doc) return;
-    const v = (n) => document.querySelector(`input[name=${n}]:checked`).value;
+    const v = (n) => { const r = document.querySelector(`input[name=${n}]:checked`); return r ? r.value : ""; }; // 목적을 안 고르면 '' (12/8)
     const curUsage = ["info", "art"].includes(S.purposeInfo.document) ? S.purposeInfo.document : null;
     if (prepViewer() === $("viewer").value && prepCvdTypes().join() === cvdTypesNow().join() && v("medium0") === medium() && (v("usage") || null) === curUsage) return;
     $("viewer").value = prepViewer(); S.cvd = prepCvd(); S.cvdTypes = prepCvdTypes();
@@ -2109,9 +2120,25 @@
   // 위 막대 높이만큼 아래에서 왼쪽 그림·오른쪽 창이 붙어요 (막대가 두 줄이 되어도 맞게)
   const workBar = document.querySelector("#work .bar");
   if ("ResizeObserver" in window) new ResizeObserver(() => document.documentElement.style.setProperty("--bar-h", workBar.offsetHeight + 12 + "px")).observe(workBar);
-  $("recheck").onclick = () => { applyPrep(); showWork(); window.scrollTo(0, 0); };
+  // '검사 시작' (12/8): 올린 파일이 있으면 그 파일로 검사, 없고 지금 파일이 있으면 바꾼 설정으로 다시 검사
+  $("startCheck").onclick = () => {
+    if (S.pending) { const f = S.pending; load(f); }
+    else if (S.doc) { applyPrep(); showWork(); window.scrollTo(0, 0); }
+  };
+  function syncStart() {
+    const f = S.pending || (S.doc ? { name: S.fileName } : null);
+    $("picked").hidden = !f; $("drop").hidden = !!f;
+    if (f) {
+      $("pickedName").textContent = f.name;
+      $("pickedSize").textContent = S.pending ? `(${S.pending.size >= 1e6 ? (S.pending.size / 1e6).toFixed(1) + "MB" : Math.max(1, Math.round(S.pending.size / 1e3)) + "KB"})` : "(지금 검사 중인 파일)";
+    }
+    $("startCheck").disabled = !f;
+    $("startCheck").textContent = S.pending || !S.doc ? "검사 시작" : "이 설정으로 다시 검사하기";
+    $("startHint").textContent = !f ? "포스터 파일을 먼저 올려 주세요." : "";
+  }
+  $("pickAgain").onclick = () => { $("file").value = ""; $("file").click(); };
   function syncSteps() {
-    $("recheckRow").hidden = !S.doc;
+    syncStart();
     document.querySelectorAll('.stepbtn[data-go="fix"], .stepbtn[data-go="alt"], .stepbtn[data-go="get"]').forEach((b) => {
       if (S.doc) { b.removeAttribute("aria-disabled"); b.removeAttribute("title"); }
       else { b.setAttribute("aria-disabled", "true"); b.title = "포스터를 올리면 열려요"; }
@@ -2222,8 +2249,14 @@
   window.addEventListener("dragenter", (e) => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; document.body.classList.add("dropping"); drop.classList.add("over"); });
   window.addEventListener("dragover", (e) => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = "copy"; });
   window.addEventListener("dragleave", (e) => { if (!hasFiles(e)) return; if (--dragDepth <= 0) dropOff(); });
-  window.addEventListener("drop", (e) => { if (!hasFiles(e)) return; e.preventDefault(); dropOff(); const f = e.dataTransfer.files[0]; if (f) load(f); });
-  input.onchange = () => input.files[0] && load(input.files[0]);
+  // 준비 화면에서는 올려 두기만 하고 '검사 시작'을 기다려요 (12/8). 검사 화면('다른 파일')에서는 바로 열어요 (설정은 이미 골랐어요)
+  const take = (f) => {
+    if ($("start").hidden) { load(f); return; }
+    S.pending = f; $("startStatus").textContent = ""; syncStart();
+    $("startCheck").focus({ preventScroll: true });
+  };
+  window.addEventListener("drop", (e) => { if (!hasFiles(e)) return; e.preventDefault(); dropOff(); const f = e.dataTransfer.files[0]; if (f) take(f); });
+  input.onchange = () => input.files[0] && take(input.files[0]);
   $("another").onclick = () => { input.value = ""; input.click(); };
   // '샘플로 해보기': 포스터 예시 둘러보기에 쓴 포스터 중 하나를 무작위로 (12/4 B 요청. 11.psd는 200MB라 빼요)
   //   예시 포스터는 tools/make-small-psd.js 로 줄인 PSD예요 (검사 결과는 원본과 거의 같아요). 바로 앞에 연 샘플은 다시 고르지 않아요
@@ -2314,9 +2347,11 @@
       setView("both"); // 처음엔 항상 나란히
       setTimeout(() => Tour.maybeStart(), 700); // 처음 쓰는 사람에게 한 번만 사용 가이드
       $("startStatus").textContent = "";
+      S.pending = null; syncStart();
     } catch (err) {
       console.error(err);
       $("start").hidden = false; $("work").hidden = true;
+      S.pending = null; syncStart();
       $("startStatus").textContent = "읽지 못했어요: " + err.message;
     }
   }
