@@ -1203,21 +1203,21 @@
           <div class="half"><span class="lab">보통 눈</span><span class="txt">11월 8일 단 하루</span></div>
           <div class="half sim"><span class="lab">시력 0.3으로 보면</span><span class="txt blur">11월 8일 단 하루</span></div>
         </div>
-        <div class="body"><span class="tag">시력 0.3 이하</span><b>저시력인 사람</b><p>안경을 써도 잘 안 보여요. 글자가 작거나 배경과 색이 비슷하면 가까이 가도 못 읽어요.</p></div>
+        <div class="body"><span class="tag">시력 0.3 이하</span><b>저시력자</b></div>
       </li>
       <li class="rv" style="--d:0.12s">
         <div class="see see-color" role="img" aria-label="예시: 보통 눈에는 빨간 ‘마감’과 초록 ‘접수 중’이 달라 보이지만, 녹색맹이면 둘 다 비슷한 황갈색으로 보여요.">
           <div class="half"><span class="lab">보통 눈</span><div class="row"><span class="chip r">마감</span><span class="chip g">접수 중</span></div></div>
           <div class="half sim"><span class="lab">녹색맹으로 보면</span><div class="row"><span class="chip r2">마감</span><span class="chip g2">접수 중</span></div></div>
         </div>
-        <div class="body"><span class="tag">색을 다르게 봐요</span><b>색각이상인 사람</b><p>빨강과 초록처럼 색만 다르게 강조한 정보는 구분하지 못할 수 있어요.</p></div>
+        <div class="body"><span class="tag">색을 다르게 봐요</span><b>색각이상</b></div>
       </li>
       <li class="rv" style="--d:0.36s">
         <div class="see see-sr" role="img" aria-label="예시: 대체텍스트가 없으면 화면 낭독기는 ‘이미지’라고만 읽어요. 대체텍스트가 있으면 ‘가을 음악회, 11월 8일 저녁 7시, 시청 앞 광장’처럼 내용을 읽어 줘요.">
           <div class="half"><span class="lab">대체텍스트 없이</span><span class="txt">“이미지.”</span></div>
           <div class="half sim"><span class="lab">대체텍스트와 함께</span><span class="txt sm">“가을 음악회 포스터. 11월 8일 저녁 7시, 시청 앞 광장.”</span></div>
         </div>
-        <div class="body"><span class="tag">화면 낭독기로 들어요</span><b>앞이 보이지 않는 사람</b><p>SNS의 포스터는 그림이라, 대체텍스트가 없으면 무슨 내용인지 들을 수 없어요.</p></div>
+        <div class="body"><span class="tag">화면 낭독기로 들어요</span><b>전맹</b></div>
       </li>
     </ul>
   </section>
@@ -1859,21 +1859,8 @@
     }).join("");
     $("needBars").setAttribute("aria-label", `휴대폰 화면(${Math.round(d / 10)}cm)에서 읽기 편한 글자 높이: ` + rows.map((r) => `시력 ${r.v < 0.1 ? r.v.toFixed(2) : r.v.toFixed(1)} → 약 ${r.mm.toFixed(1)}mm`).join(", "));
   })();
-  // 스크롤해서 보이면 나타나기: 보통은 떠오르기 + 제목 초점 맞추기, 움직임 줄이기 설정이면 은은하게 나타나기만
-  if ("IntersectionObserver" in window) {
-    document.documentElement.classList.add(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "calm" : "motion");
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.18, rootMargin: "0px 0px -8% 0px" });
-    document.querySelectorAll("#home .rv").forEach((el) => io.observe(el));
-    // 혹시 관찰이 늦거나 안 되는 브라우저에서도 글이 숨은 채로 남지 않게, 스크롤할 때 한 번 더 확인해요
-    let ticking = false;
-    window.addEventListener("scroll", () => {
-      if (ticking) return; ticking = true;
-      requestAnimationFrame(() => {
-        ticking = false;
-        document.querySelectorAll("#home .rv:not(.in)").forEach((el) => { if (el.getBoundingClientRect().top < innerHeight * 0.92) el.classList.add("in"); });
-      });
-    }, { passive: true });
-  }
+  // 첫 화면 애니메이션은 뺐어요 (12/8 사용자 요청): 처음부터 모두 보여요
+  document.querySelectorAll("#home .rv").forEach((el) => el.classList.add("in"));
 
   // ------------------------------------------------------------------ 홈
   // 주소 끝이 #start 면 시작 화면, 아니면 홈 (뒤로 가기로 홈에 돌아올 수 있어요)
