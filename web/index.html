@@ -905,7 +905,11 @@
   .bubble .bn { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 13px; font-weight: 700; }
   .bubble .btitle { margin: 6px 0 2px; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
   .bubble .bissues { margin: 0 0 10px; padding: 0; list-style: none; font-size: 14px; color: var(--sub); }
-  .bubble .bissues li::before { content: "· "; }
+  .bubble .bissues li { display: inline; }
+  .bubble .bissues li + li::before { content: " · "; }
+  /* 하나씩 고치기 중: 지금 볼 곳(번호+말풍선)만 밝게, 나머지는 어둡게. 오른쪽 칸은 다 끝나면 보여요 (12/8 사용자 요청) */
+  .fixfocus { position: fixed; z-index: 60; border-radius: 18px; box-shadow: 0 0 0 9999px rgba(29,29,31,.55); pointer-events: none; transition: left .2s, top .2s, width .2s, height .2s; }
+  #work.walking .panel { visibility: hidden; }
   .bacts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
   .bacts .btn.primary { padding: 9px 18px; font-size: 15px; }
   .bacts .linkbtn { font-size: 14px; font-weight: 600; padding: 6px 2px; }
@@ -1593,6 +1597,7 @@
 
 <div id="tip" role="tooltip"></div>
 <!-- 사용 가이드: 실제 화면의 버튼을 하나씩 짚어 줘요 (설명만, 아무것도 고치지 않아요) -->
+<div class="fixfocus" id="fixFocus" hidden aria-hidden="true"></div>
 <div id="tour" hidden>
   <div class="tour-ring" id="tourRing" aria-hidden="true"></div>
   <section class="tour-card" id="tourCard" role="dialog" aria-modal="true" aria-labelledby="tourTitle" aria-describedby="tourBody">
@@ -1668,6 +1673,22 @@
   // 크기 수정이 겹침 경고로 꺼져 있고, 겹치지 않는 만큼 키울 자리도 없는 글자 (fitPtOf 가 없는 경우)
   function noRoomSize(x) {
     return !!(x && x.check === "size" && x.fix && x.fix.layoutWarning && !fitPtOf(x));
+  }
+  // 말풍선용 아주 짧은 문제 이름 (12/8 사용자 요청). 자세한 건 오른쪽 목록의 titleOf
+  function shortTitleOf(x) {
+    if (fitPtOf(x) || noRoomSize(x)) return "글씨가 작아요";
+    switch (x.check) {
+      case "size": return "글씨가 작아요";
+      case "contrast": return x.status === "conflict" ? "그림에 묻혀요" : "배경에 묻혀요";
+      case "weight": return "글씨가 얇아요";
+      case "spacing": return "간격이 좁아요";
+      case "font": return "글꼴이 어려워요";
+      case "colorOnly": return "색으로만 구분해요";
+      case "speech": return "낭독이 어색해요";
+      case "cvd": return "색각이상엔 흐려요";
+      case "layout": return "겹치거나 잘려요";
+    }
+    return titleOf(x);
   }
   function titleOf(x) {
     if (fitPtOf(x)) return "글씨가 작아서, 추천 크기로 키우면 다른 글자와 겹쳐요. 겹치지 않는 만큼만 키우도록 할게요";
@@ -2020,7 +2041,7 @@
     SETS.fix = { key: "clearview.tour.v1", btn: "tourOpen", ok: () => S.marks && S.marks.length && !$("work").hidden, steps: [
       { t: "고칠 곳을 하나씩 짚어 드려요", b: "올린 포스터에서 잘 안 보이는 곳을 찾았어요. 이 화면에서 어떻게 고치는지 다섯 가지만 알려 드릴게요.", note: "지금은 설명만 보여줘요. 포스터를 실제로 고치지 않아요.", sel: () => document.querySelector("#work .viewer") },
       { t: "지금 볼 곳과 말풍선", b: "포스터에는 지금 볼 곳의 번호만 떠요. 말풍선에 어떤 글자가 왜 잘 안 보이는지 짧게 적혀 있어요.", sel: () => $("bubble") },
-      { t: "고치거나 건너뛰기", b: "‘이렇게 고칠게요’를 누르면 그 곳을 고치고 다음 곳으로 가요. 고치고 싶지 않으면 ‘건너뛰기’를 눌러요.", sel: () => $("bubbleActs") },
+      { t: "고치거나 건너뛰기", b: "‘고치기’를 누르면 그 곳을 고치고 다음 곳으로 가요. 고치고 싶지 않으면 ‘건너뛰기’를 눌러요.", sel: () => $("bubbleActs") },
       { t: "지금 / 고친 뒤 비교", b: "오른쪽에서 원래 모습과 고친 모습을 나란히 봐요. ‘고친 뒤’ 그림을 누르면 그 수정만 골라서 넣을 수 있어요. 고른 뒤에는 목록 아래 버튼으로 다음 곳이나 앞 곳(← 이전)으로 가요.", sel: () => document.querySelector("#guideBody .pitem") || $("guide") },
       { t: "얼마나 확인했는지", b: "막대는 확인한 곳만큼 차요. 점을 누르면 그 곳으로 바로 가요.", sel: () => document.querySelector("#summary .fixprog") },
       { t: "한 번에 고치거나 다음으로", b: "‘자동으로 모두 고치기’는 고칠 수 있는 곳을 한 번에 고쳐요. 다 봤으면 ‘다음: 대체텍스트’로 넘어가 대체텍스트를 쓰고, 그다음 고친 파일을 받아요.", note: "이 가이드는 위 ‘사용 가이드’를 누르면 언제든 다시 볼 수 있어요.", sel: () => document.querySelector("#work .baracts") }
@@ -2316,7 +2337,7 @@
         psd = agPsd.readPsd(buf, { useImageData: true, useRawThumbnail: true });
       }
       S.source = isPdfLike ? "pdf" : "psd";
-      S.fileName = file.name; S.psd = psd; S.lpEdited = false; S.seen = new Set(); S.done = new Set();
+      S.fileName = file.name; S.psd = psd; S.lpEdited = false; S.seen = new Set(); S.done = new Set(); S.walkDone = false;
       S.purposeInfo = PurposeStore.readFromPsd(psd) || PurposeStore.empty();
       // 시작 화면에서 고른 용도가 있으면 그걸로 (PSD에 저장된 목적보다 우선)
       $("viewer").value = prepViewer();
@@ -2687,6 +2708,7 @@
     $("guideLive").textContent = `${k + 1}번째 곳 (전체 ${S.marks.length}곳): “${short(m.layer.text, 20)}”`;
     renderGuideActs();
     placeBubble();
+    syncWalk();
     fillPreviews();
     if (fromPin && window.matchMedia("(max-width: 900px)").matches) $("guide").scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -2712,6 +2734,30 @@
     b.style.left = x + "px"; b.style.top = y + "px";
   }
   if (window.ResizeObserver) new ResizeObserver(() => S.marks && placeBubble()).observe($("stage"));
+  // 하나씩 고치기 (처음 올린 뒤 마지막 곳까지): 화면을 어둡게 하고 지금 볼 곳만 밝게. 오른쪽 칸은 끝난 뒤에 보여요
+  const walking = () => !!(S.marks && S.marks.length && !S.walkDone);
+  function endWalk() {
+    S.walkDone = true; syncWalk();
+    $("status").textContent = "하나씩 고치기를 마쳤어요. 오른쪽에서 다시 보거나 ‘다음: 대체텍스트’로 넘어가요.";
+  }
+  function syncWalk() { $("work").classList.toggle("walking", walking()); placeFocus(); }
+  function placeFocus() {
+    const f = $("fixFocus");
+    const m = walking() && $("tour").hidden && !$("work").hidden ? S.marks[S.step] : null;
+    const els = m ? [$("bubble"), $("stage").querySelector(`.mark[data-layer="${m.layer.id}"]`)].filter((e) => e && !e.hidden && e.getClientRects().length) : [];
+    if (!els.length) { f.hidden = true; return; }
+    let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+    els.forEach((e) => { const q = e.getBoundingClientRect(); l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom); });
+    const pad = 10;
+    f.hidden = false;
+    Object.assign(f.style, { left: l - pad + "px", top: t - pad + "px", width: r - l + pad * 2 + "px", height: b - t + pad * 2 + "px" });
+  }
+  window.addEventListener("scroll", () => placeFocus(), { passive: true, capture: true });
+  window.addEventListener("resize", () => placeFocus());
+  if (window.ResizeObserver) new ResizeObserver(() => placeFocus()).observe($("stage"));
+  // 화면이 바뀌거나(고치기 ↔ 대체텍스트) 사용 가이드가 열리고 닫힐 때도 다시 맞춰요
+  new MutationObserver(() => requestAnimationFrame(placeFocus)).observe($("work"), { attributes: true, attributeFilter: ["hidden"] });
+  new MutationObserver(() => requestAnimationFrame(placeFocus)).observe($("tour"), { attributes: true, attributeFilter: ["hidden"] });
   // 한 번에 다 고치기 / 다 빼기 (엔진 추천 묶음)
   // 자동으로 모두 고치기: 엔진이 고칠 수 있는 건 다 넣어요
   //   · 기준을 넘는 수정 + 기준에는 못 미쳐도 나아지는 '가장 나은 수정'
@@ -2762,7 +2808,7 @@
       $("gallNote").textContent = !none ? ""
         : S.check.document.purpose === "art" ? "예술적 표현 포스터라 디자인을 지키려고 자동으로 고치지 않아요. 하나씩 보고 필요한 것만 골라 주세요."
         : "자동으로 고칠 수 있는 곳이 없어요. 하나씩 보고 직접 골라 주세요.";
-      $("autoFix").onclick = () => { if (autoFixAll()) showAlt(); };
+      $("autoFix").onclick = () => { if (autoFixAll()) { S.walkDone = true; syncWalk(); showAlt(); } };
       $("clearAll").hidden = !chosenFixes().length;
       $("clearAll").onclick = clearAll;
     }
@@ -2774,7 +2820,7 @@
     // 말풍선 위쪽 글: 몇 번째 곳인지, 어떤 글자인지, 무엇이 문제인지 (짧게)
     $("bStep").innerHTML = `<span class="bn">${m.n}</span>${k + 1} / ${n}`;
     $("bTitle").textContent = m.doc ? "포스터 전체" : `“${short(m.layer.text, 22)}”`;
-    $("bIssues").innerHTML = m.items.slice(0, 3).map((x) => `<li>${esc(titleOf(x))}</li>`).join("");
+    $("bIssues").innerHTML = [...new Set(m.items.map(shortTitleOf))].slice(0, 3).map((t) => `<li>${esc(t)}</li>`).join("");
     const qi = quickFixItems(m.layer.id), fixed = layerFixed(m), rest = restFixItems(m.layer.id);
     // 말풍선: '주 버튼 하나 + 글자 버튼'. 고치면 바로 다음 곳으로 넘어가요
     //   고칠 수 있으면: [이렇게 고칠게요] 건너뛰기  ·  고쳤으면: ✓ 고쳤어요 [다음] 빼기  ·  못 고치면: 안내 [다음]
@@ -2786,8 +2832,10 @@
     const advisoryOnly = m.items.length > 0 && m.items.every((x) => x.status === "advisory");
     const note = `<p class="gstate">${m.doc ? (m.items.every((x) => x.check === "keyInfoAsArt") ? "같은 정보를 대체텍스트나 안내문에도 넣어 주세요." : m.items.every((x) => x.check === "rasterText") ? "그림으로 된 글자는 검사할 수 없어요. 글자 레이어로 바꾼 뒤 다시 올려 주세요." : "배치는 자동으로 바꿀 수 없어요. 오른쪽 그림을 참고해 주세요.") : advisoryOnly ? "참고 항목이라 그대로 둬도 괜찮아요. 고치고 싶으면 오른쪽 ‘고친 뒤’ 그림을 눌러 주세요." : "자동으로 고치기 어려워요. 오른쪽 ‘고친 뒤’ 그림을 눌러 골라 주세요."}</p><button class="btn primary" type="button" data-g="${go}">${goText}</button>`;
     const doneHtml = `<p class="gstate ok">✓ 고쳤어요</p><button class="btn primary" type="button" data-g="${go}">${goText}</button><button class="linkbtn" type="button" data-g="undo">빼기</button>`;
-    const fixHtml = `<button class="btn primary" type="button" data-g="fix">이렇게 고칠게요</button><button class="linkbtn" type="button" data-g="${go}">건너뛰기</button>`;
-    const bubbleHtml = fixed ? doneHtml : qi.length ? fixHtml : note;
+    const fixHtml = `<button class="btn primary" type="button" data-g="fix">고치기</button><button class="linkbtn" type="button" data-g="${go}">건너뛰기</button>`;
+    // 하나씩 고치기 중에는 오른쪽 칸이 안 보이니까, '오른쪽 …' 안내 문장은 말풍선에서 빼요
+    const walkNote = walking() ? note.replace(/<p class="gstate">(.*?)<\/p>/, (_, t) => `<p class="gstate">${t.split(/(?<=요\.)\s*/).filter((x) => x && !/오른쪽/.test(x)).join(" ")}</p>`).replace('<p class="gstate"></p>', "") : note;
+    const bubbleHtml = fixed ? doneHtml : qi.length ? fixHtml : walkNote;
     let panelHtml;
     if (fixed && rest.length) {
       const total = fixSlotCount(m.layer.id, qi), done = total - rest.length;
@@ -2801,9 +2849,11 @@
       const fromPanel = box.id === "guideActs";
       const g = b.dataset.g;
       if (g === "fix" || g === "rest" || g === "next" || g === "finish") S.done.add(m.layer.id);
+      const walk = walking();
       if (g === "fix" || g === "rest") {
         if (g === "fix") quickFix(m.layer.id); else fixRest(m.layer.id);
-        if (last) document.querySelector('#work .stepbtn[data-go="alt"]').click(); else goStep(k + 1);
+        if (last && walk) { endWalk(); goStep(k); }
+        else if (last) document.querySelector('#work .stepbtn[data-go="alt"]').click(); else goStep(k + 1);
         focusGuide(fromPanel); return;
       }
       if (g === "undo") {
@@ -2813,6 +2863,7 @@
       }
       if (g === "next") goStep(k + 1);
       if (g === "prev") goStep(k - 1);
+      if (g === "finish" && walk) { endWalk(); goStep(k); focusGuide(false); return; }
       if (g === "finish") { document.querySelector('#work .stepbtn[data-go="alt"]').click(); return; }
       focusGuide(fromPanel);
     })));
