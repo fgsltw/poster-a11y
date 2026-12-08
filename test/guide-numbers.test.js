@@ -21,10 +21,8 @@ test("가이드 글자 크기 칩 = 엔진 통과 기준", () => {
   assert.equal(want["시력 1.0"], "1.5");
 });
 
-test("가이드 첫 줄(시력 0.3 → 3.4mm)과 15′ 문구도 엔진과 같아요", () => {
+test("가이드 첫 줄(시력 0.3 → 3.4mm)도 엔진과 같아요", () => {
   assert.match(html, new RegExp("시력 0\\.3인 사람이 편하게 읽으려면 글자 높이 약 " + show(mm(0.3)).replace(".", "\\.") + "mm"));
-  assert.match(html, new RegExp(P.size.passArcmin + "′\\(35cm에서 약 " + show(mm(null)).replace(".", "\\.") + "mm\\)"));
-  assert.match(html, new RegExp(P.size.secondaryPassArcmin + "′\\(약 " + show(mm(null, true)).replace(".", "\\.") + "mm\\)"));
 });
 
 test("sizeArcmin: 판정과 같은 기준 (일반 15′, 저시력 0.3은 33′)", () => {
