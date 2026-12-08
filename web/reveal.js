@@ -6,7 +6,8 @@
   var cur = document.querySelector(".topnav [aria-current]");
   if (cur && cur.parentNode.scrollWidth > cur.parentNode.clientWidth) cur.parentNode.scrollLeft = cur.offsetLeft - cur.parentNode.offsetLeft - 16;
   // 길잡이(guide.html)는 움직임 없이 바로 보여요 (12/8 사용자 요청)
-  if (!("IntersectionObserver" in window) || document.body.hasAttribute("data-noreveal")) return;
+  // 떠오르기 애니메이션은 모든 페이지에서 껐어요 (12/8 사용자 요청). 아래 코드는 쓰지 않아요
+  return;
   var SEL = [
     ".rule h2", ".rule .std", ".rule dt", ".rule dd", ".rule > p:not(.std)", ".conf-list li", ".rule .cta",
     ".card", ".note", ".scene > div", ".scene .win", ".letter"

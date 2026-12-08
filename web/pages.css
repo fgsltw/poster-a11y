@@ -109,3 +109,6 @@ h1 { font-size: 48px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
 .letter .win-body p:last-child { margin: 0; }
 .letter .sign { font-weight: 700; }
 @media (max-width: 600px) { .scene h2 { font-size: 28px; } .letter-sec { padding-top: 48px; padding-bottom: 64px; } .letter .win-body { padding: 24px 20px 28px; font-size: 16px; } }
+
+/* 모든 애니메이션·전환 효과를 꺼요 (12/8 사용자 요청) */
+*, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

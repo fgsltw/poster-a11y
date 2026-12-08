@@ -25,6 +25,8 @@
   /* 초점 표시: 짙은 파랑 + 노란 테두리 두 겹 (밝은·어두운 배경 모두에서 잘 보여요) */
   :focus-visible { outline: 4px solid #0071E3; outline-offset: 2px; box-shadow: 0 0 0 8px #2997FF; }
   [hidden] { display: none !important; }
+  /* 모든 애니메이션·전환 효과를 꺼요 (12/8 사용자 요청) */
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
   /* 머리글 */
@@ -1226,7 +1228,6 @@
   <section class="band nums" aria-labelledby="numsTitle">
     <div class="nums-head rv">
       <h2 id="numsTitle" class="focus">휴대폰으로 보는 SNS 이미지,<br>시력에 따라 이만큼 커야 읽혀요</h2>
-      <p class="sub2">휴대폰 화면을 35cm에서 볼 때, 화면 위 글자 높이예요. 시력표 글자(5′)를 시력으로 나누고 편하게 읽는 여유 2배를 곱했어요. 다만 시력이 좋아도 15′(약 1.5mm)보다 작게는 잡지 않아요 — 클리어 뷰가 검사할 때 쓰는 기준과 같아요.</p>
     </div>
     <div class="bars rv" id="needBars" role="img" aria-label="휴대폰 화면(35cm)에서 읽기 편한 글자 높이"></div>
     <ul class="stats">
@@ -1240,10 +1241,10 @@
       <h2 id="stepsTitle" class="focus">4단계면 끝나요</h2>
     </div>
     <ol class="how">
-      <li class="rv" style="--d:0s"><span class="n" aria-hidden="true">1</span><b>준비</b><p>포스터 파일을 올리고, 목적과 보는 사람을 골라요.</p></li>
-      <li class="rv" style="--d:.12s"><span class="n" aria-hidden="true">2</span><div class="ttl"><b>고치기</b><small class="kind">보이는 정보</small></div><p>잘 안 보이는 글자를 알려드려요. 고친 모습을 원본 옆에서 보고 골라요.</p></li>
-      <li class="rv" style="--d:.24s"><span class="n" aria-hidden="true">3</span><div class="ttl"><b>대체텍스트</b><small class="kind">들리는 정보</small></div><p>질문에 답하고 자동으로 찾은 답을 고르면 그림을 말로 옮긴 글이 만들어져요.</p></li>
-      <li class="rv" style="--d:.36s"><span class="n" aria-hidden="true">4</span><b>결과 확인</b><p>고친 포스터, 대체텍스트, 큰 글씨 안내문을 함께 받아요.</p></li>
+      <li class="rv" style="--d:0s"><span class="n" aria-hidden="true">1</span><b>준비</b></li>
+      <li class="rv" style="--d:.12s"><span class="n" aria-hidden="true">2</span><div class="ttl"><b>고치기</b><small class="kind">보이는 정보</small></div></li>
+      <li class="rv" style="--d:.24s"><span class="n" aria-hidden="true">3</span><div class="ttl"><b>대체텍스트</b><small class="kind">들리는 정보</small></div></li>
+      <li class="rv" style="--d:.36s"><span class="n" aria-hidden="true">4</span><b>결과 확인</b></li>
     </ol>
     <div class="steps-cta rv" style="--d:.48s"><button class="btn primary" type="button" id="goStart2">포스터 검수</button></div>
   </section>
@@ -1922,7 +1923,7 @@
     }
     const fromPrep = !$("start").hidden;
     if (fromPrep) applyPrep(); // 준비 화면에서 바꾼 설정을 반영해요
-    if (go === "fix") { showWork(); $("stages").scrollIntoView({ behavior: "smooth", block: "start" }); }
+    if (go === "fix") { showWork(); $("stages").scrollIntoView({ behavior: "auto", block: "start" }); }
     if (go === "alt") showAlt();
     if (go === "get") showFinish();
   }));
@@ -2199,7 +2200,7 @@
     let html = n ? `<p class="finbig stat"><span class="big">${done.length}<small>/ ${n}</small></span><span class="lbl">군데를 고쳤어요</span></p>` : `<p class="finbig">고칠 곳이 없는 포스터예요.</p>`;
     if (!nf && n) html += `<p class="finwarn">아직 넣은 수정이 없어서 받을 게 없어요. <button class="linkbtn" type="button" id="finFixAll">자동으로 모두 고치기</button> 또는 <button class="linkbtn" type="button" data-fin-go="0">하나씩 고치러 가기</button></p>`;
     $("finSum").innerHTML = html;
-    $("finSum").querySelectorAll("[data-fin-go]").forEach((b) => (b.onclick = () => { showWork(); goStep(+b.dataset.finGo); $("stages").scrollIntoView({ behavior: "smooth", block: "start" }); }));
+    $("finSum").querySelectorAll("[data-fin-go]").forEach((b) => (b.onclick = () => { showWork(); goStep(+b.dataset.finGo); $("stages").scrollIntoView({ behavior: "auto", block: "start" }); }));
     if ($("finFixAll")) $("finFixAll").onclick = () => { autoFixAll(); renderFinish(); };
     // 눈 고르기
     $("finEyes").innerHTML = FIN_EYES.map(([v, t]) => `<label><input type="radio" name="finEye" value="${v}"${v === finEye ? " checked" : ""}><span>${t}</span></label>`).join("");
@@ -2683,7 +2684,7 @@
     placeBubble();
     syncWalk();
     fillPreviews();
-    if (fromPin && window.matchMedia("(max-width: 900px)").matches) $("guide").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (fromPin && window.matchMedia("(max-width: 900px)").matches) $("guide").scrollIntoView({ behavior: "auto", block: "start" });
   }
   // 말풍선: 지금 볼 글자 바로 옆(아래, 자리가 없으면 위)에. 포스터 밖으로 나가지 않게
   function placeBubble() {
@@ -3002,7 +3003,7 @@
     const id = popMark && popMark.layer.id;
     closePop();
     const card = document.querySelector(`.issue[data-layer="${id}"]`);
-    if (card) { document.querySelectorAll(`.issue[data-layer="${id}"]`).forEach((c) => c.classList.add("hl")); card.scrollIntoView({ behavior: "smooth", block: "center" }); card.focus({ preventScroll: true }); }
+    if (card) { document.querySelectorAll(`.issue[data-layer="${id}"]`).forEach((c) => c.classList.add("hl")); card.scrollIntoView({ behavior: "auto", block: "center" }); card.focus({ preventScroll: true }); }
   };
   document.addEventListener("click", (e) => { if (popFor && !pop.contains(e.target) && !e.target.closest(".mark")) closePop(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && popFor) closePop(true); });
@@ -3494,7 +3495,7 @@
         if (e.target.closest("[data-qfix]")) return; // '직접 고르기'·줄 누르기 → 설명 창
         e.stopPropagation();
         if ($("heatToggle").getAttribute("aria-pressed") !== "true") toggleHeat(true);
-        $("stage").scrollIntoView({ behavior: "smooth", block: "start" });
+        $("stage").scrollIntoView({ behavior: "auto", block: "start" });
         // 지도 위 그 글자 영역에서 설명 창을 열어요 (스크롤이 끝난 뒤 자리를 맞춰요)
         setTimeout(() => { const z = document.querySelector(`#heat .hz[data-layer="${id}"]`); if (z) openFromMap(z, id); }, 350);
       };
@@ -3629,7 +3630,7 @@
     }, 30);
   }
   document.querySelectorAll("input[name=view]").forEach((r) => (r.onchange = () => setView(r.value)));
-  $("seeAfter").onclick = () => { setView("both"); $("stages").scrollIntoView({ behavior: "smooth", block: "start" }); };
+  $("seeAfter").onclick = () => { setView("both"); $("stages").scrollIntoView({ behavior: "auto", block: "start" }); };
 
   // 다른 눈으로 보기 (근사)
   //   흐림·대비·색은 그림을 다시 계산하고, 황반변성·녹내장·얼룩은 그림 위에 겹쳐요 (마우스 위치를 따라가요)
@@ -3971,7 +3972,7 @@
   $("altDoneEdit").onclick = () => showAlt();
 
   function lpDirty() { clearTimeout(lpTimer); lpTimer = setTimeout(renderLargePrintPreview, 250); }
-  function openLargePrint() { if (S.doc && $("finish").hidden) showFinish(); $("lpBox").open = true; $("lpBox").scrollIntoView({ behavior: "smooth", block: "center" }); }
+  function openLargePrint() { if (S.doc && $("finish").hidden) showFinish(); $("lpBox").open = true; $("lpBox").scrollIntoView({ behavior: "auto", block: "center" }); }
   $("lpText").addEventListener("input", () => { S.lpEdited = true; lpDirty(); });
   // 색마다 고르는 이유와 근거 (대비는 WCAG 계산식으로 그 자리에서 재요)
   const LP_WHY = {
