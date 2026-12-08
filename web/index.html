@@ -1424,10 +1424,10 @@
       </div>
       <div class="downloads" role="group" aria-labelledby="dlLabel">
         <span id="dlLabel">고친 포스터 받기</span>
-        <button class="btn primary" id="downloadPsd" data-help="dlPsd">PSD 받기 (포토샵 파일)</button>
+        <button class="btn primary" id="downloadPsd">PSD</button>
         <p class="pdfnote" id="pdfNote" hidden>PDF로 올린 포스터는 <b>원래 프로그램(인디자인·일러스트레이터·피그마)</b>에서 고쳐 주세요. 고친 모습은 PNG·JPG로 받아 참고할 수 있어요.</p>
-        <button class="btn" id="downloadPng" data-help="dlPng">PNG 이미지</button>
-        <button class="btn" id="downloadJpg" data-help="dlJpg">JPG 이미지</button>
+        <button class="btn" id="downloadPng">PNG</button>
+        <button class="btn" id="downloadJpg">JPG</button>
       </div>
       <p class="status" id="status" role="status"></p>
 
@@ -1478,11 +1478,10 @@
                 </div>
       </details>
       <details class="more-box" id="lpBox">
-        <summary>큰 글씨 안내문 만들기 (선택)</summary>
+        <summary>큰 글씨 안내문</summary>
         <div class="body">
           <p class="note" style="margin:0 0 8px;color:var(--sub);font-size:13px" hidden></p>
-          <label for="lpText" style="font-size:13px;font-weight:600">안내문 내용</label>
-          <textarea id="lpText" rows="6"></textarea>
+          <textarea id="lpText" rows="6" aria-label="큰 글씨 안내문 내용"></textarea>
           <div class="field" style="margin:8px 0;flex-wrap:wrap">
             <label for="lpTheme">색</label>
             <select id="lpTheme">
@@ -1502,8 +1501,8 @@
           </div>
           <p class="lp-why" id="lpWhy" aria-live="polite" hidden></p>
           <div class="lp-preview"><img id="lpPreview" alt="큰 글씨 안내문 미리보기"><span id="lpInfo"></span></div>
-          <div class="downloads" style="margin-top:8px"><span>받기</span>
-            <button class="btn" id="lpPdf">PDF</button><button class="btn" id="lpPng">이미지 PNG</button><button class="btn" id="lpJpg">이미지 JPG</button></div>
+          <div class="downloads" style="margin-top:8px">
+            <button class="btn" id="lpPdf">PDF</button><button class="btn" id="lpPng">PNG</button><button class="btn" id="lpJpg">JPG</button></div>
         </div>
       </details>
       <details class="more-box" id="passBox" hidden>
@@ -1586,8 +1585,6 @@
         <figcaption class="fincap" id="finCap"></figcaption>
       </figure>
       <div class="finget" id="finGet">
-        <h2>받기</h2>
-        <p class="finnote">원본 파일은 그대로 두고, 고친 것만 담은 새 파일을 만들어요.</p>
       </div>
     </div>
   </div>
@@ -1790,7 +1787,7 @@
     dlJpg: "<h4>JPG 이미지로 받기</h4>파일이 작아서 SNS에 바로 올리기 좋아요.<div class='row'>크기를 키운 글자는 미리보기처럼 조금 흐릴 수 있어요.</div>",
     viewer: "<h4>누가 보나요?</h4>보는 사람의 시력(좋은 눈, 안경을 쓴 시력)에 맞춰 기준을 정해요.<div class='row'><b>저시력 0.3</b>: WHO가 중등도 시각손상으로 보는 시작점(6/18)</div><div class='row'><b>시각장애 0.2</b>: 한국 장애정도판정기준 '심하지 않은 장애'</div><div class='row'><b>심한 시각장애 0.06</b>: 같은 기준의 '심한 장애'</div><div class='row'>저시력을 고르면 글자는 '겨우 보이는 크기의 2배', 정보 글자 대비는 7:1(WCAG AAA)로 봐요.</div>",
     heat: "<h4>정보 전달 지도</h4>중요한 정보가 어디에 있고 얼마나 알아보기 쉬운지 색으로 보여줘요.<div class='row'><b>빨강</b>: 중요한데 잘 안 보여요 (먼저 검토) · <b>주황</b>: 확인 · <b>초록</b>: 괜찮아요 (잘 보이거나 덜 중요한 정보)</div><div class='row'>실제 사람의 시선을 잰 것이 아니라, 글자 크기·대비·위치·정보 중요도(일시·장소가 가장 중요)를 조합한 <b>검토 우선순위</b>예요.</div><div class='row'>'고친 모습'을 고르면 고친 뒤의 지도가 보여요.</div>",
-    largePrint: "<h4>큰 글씨 안내문</h4>A4 세로, 300ppi로 만들어요. 줄 간격은 글자 크기의 1.5배예요.<div class='row'>저시력자는 검은 바탕에 노랑·흰 글씨를 더 편하게 느끼는 경우가 많아요. 받는 분께 맞는 색을 고르세요.</div><div class='row'>PDF는 그림으로 된 PDF예요. 화면낭독기용으로는 대체텍스트를 함께 주세요.</div>",
+    largePrint: "<h4>큰 글씨 안내문</h4>포스터의 중요한 정보만 큰 글씨로 담은 A4 한 장이에요. 시력이 약한 분은 검은 바탕에 노란 글씨를 편하게 느끼는 경우가 많아요.",
     sim: "<h4>다른 눈으로 보기</h4>근거가 있는 것만 보여줘요. 저시력: 시력의 정의와 거리로 계산한 흐림. 색각이상: Machado 외(2009) 모델. 판정은 검사 결과가 해요."
   };
 
@@ -2213,7 +2210,6 @@
     // 요약: 고친 곳 / 남은 곳
     const n = S.marks.length, done = S.marks.filter(layerFixed), left = S.marks.filter((m) => !layerFixed(m)), nf = chosenFixes().length;
     let html = n ? `<p class="finbig stat"><span class="big">${done.length}<small>/ ${n}</small></span><span class="lbl">군데를 고쳤어요</span></p>` : `<p class="finbig">고칠 곳이 없는 포스터예요.</p>`;
-    if (left.length) html += `<p class="finleft">아직: ${left.slice(0, 4).map((m) => `<button class="linkbtn" type="button" data-fin-go="${S.marks.indexOf(m)}">${m.n}. ${m.doc ? "포스터 전체 (배치)" : `“${esc(short(m.layer.text, 12))}”`}</button>`).join(" ")}${left.length > 4 ? ` 외 ${left.length - 4}곳` : ""}</p>`;
     if (!nf && n) html += `<p class="finwarn">아직 넣은 수정이 없어서 받을 게 없어요. <button class="linkbtn" type="button" id="finFixAll">자동으로 모두 고치기</button> 또는 <button class="linkbtn" type="button" data-fin-go="0">하나씩 고치러 가기</button></p>`;
     $("finSum").innerHTML = html;
     $("finSum").querySelectorAll("[data-fin-go]").forEach((b) => (b.onclick = () => { showWork(); goStep(+b.dataset.finGo); $("stages").scrollIntoView({ behavior: "smooth", block: "start" }); }));
@@ -3636,7 +3632,7 @@
         if (two) drawAfter(r.psd.imageData); else drawPoster(r.psd.imageData);
         $("afterCapN").textContent = `(수정 ${r.applied.length}개)`;
         const notes = r.warnings.filter((w) => /줄 간격|밖으로|겹쳐/.test(w));
-        $("status").textContent = `수정 ${r.applied.length}개를 적용한 모습이에요.` + (notes.length ? " ⚠ " + notes.join(" ") : "");
+        $("status").textContent = notes.length ? "⚠ " + notes.join(" ") : "";
         $("hint").textContent = two ? "왼쪽은 원본, 오른쪽은 고친 모습이에요. 원본의 번호를 누르면 설명이 떠요. 설명 창의 '고친 뒤' 그림을 누르면 고친 모습이 바로 바뀌어요."
           : "고친 모습이에요. 번호는 원래 문제가 있던 곳이에요.";
         updateAfterBox();
