@@ -1371,7 +1371,7 @@
         <div class="seg" role="radiogroup" aria-label="보기">
           <label><input type="radio" name="view" value="both" checked><span>나란히</span></label>
           <label><input type="radio" name="view" value="before"><span>원본</span></label>
-          <label><input type="radio" name="view" value="after"><span>고친 모습</span></label>
+          <label><input type="radio" name="view" value="after"><span>수정본</span></label>
         </div>
         <button type="button" class="btn small heatbtn" id="heatToggle" aria-pressed="false" hidden>정보 전달 지도</button>
         <div class="field" hidden><label for="sim">다른 눈으로 보기</label>
@@ -1391,7 +1391,7 @@
       <div class="stages" id="stages">
         <figure class="sfig"><figcaption class="scap" id="beforeCap" hidden>원본</figcaption>
           <div class="stage" id="stage"><img id="poster" alt="올린 포스터"><div class="bubble" id="bubble" hidden role="group" aria-labelledby="bTitle"><p class="bstep" id="bStep"></p><p class="btitle" id="bTitle"></p><ul class="bissues" id="bIssues"></ul><div class="bacts" id="bubbleActs"></div></div><div class="simfx" id="simfx" aria-hidden="true"></div><div class="heat" id="heat" hidden></div><div class="busy">만드는 중…</div></div></figure>
-        <figure class="sfig" id="afterFig" hidden><figcaption class="scap">고친 모습 <span id="afterCapN"></span></figcaption>
+        <figure class="sfig" id="afterFig" hidden><figcaption class="scap">수정본 <span id="afterCapN"></span></figcaption>
           <div class="stage" id="stageAfter"><img id="posterAfter" alt="수정을 적용한 포스터"><div class="heat" id="heatAfter" hidden></div><div class="busy">만드는 중…</div></div></figure>
       </div>
       <p class="hint simhint" id="simhint" hidden></p>
@@ -1416,7 +1416,7 @@
       </details>
       <div id="issues" hidden></div>
       <div class="actions" hidden>
-        <button class="btn primary" id="seeAfter">고친 모습 보기</button>
+        <button class="btn primary" id="seeAfter">수정본 보기</button>
       </div>
       <div class="downloads" role="group" aria-labelledby="dlLabel">
         <span id="dlLabel">고친 포스터 받기</span>
@@ -2499,10 +2499,10 @@
   function renderSummary() {
     const env = S.check.environment, n = S.marks.length;
     $("autoFix").hidden = !n;
-    $("summary").innerHTML = `${n ? `<h2 class="stat"><span class="big">${n}<small>군데</small></span><span class="lbl">잘 안 보이는 곳</span></h2>` : `<h2>고칠 곳이 없어요</h2>`}
+    $("summary").innerHTML = `${n ? `<h2 class="stat"><span class="big">${n}<small>군데</small></span></h2>` : `<h2>고칠 곳이 없어요</h2>`}
       ${n ? `<div class="fixprog"><div class="pbar"><span id="fixBar" style="width:0%"></span></div><span id="fixCount">확인 0 / ${n} · 고침 0</span></div>
         <p class="gallnote"><span id="gallNote"></span> <button class="linkbtn" type="button" id="clearAll" hidden>넣은 수정 모두 빼기</button></p>` : `<p class="lead2">모든 검사를 통과했어요. 바로 받아도 돼요.</p>`}
-      <p class="cond">${esc(env.viewerLabel)}${env.colorVision ? (env.cvdTypes && env.cvdTypes.length < CVD_ALL.length ? " · " + env.cvdTypes.map((x) => CVD_NAME[x]).join("·") : " · 색각이상") : ""} · ${esc(env.mediumLabel)} 기준으로 포스터 검수 중
+      <p class="cond" hidden>${esc(env.viewerLabel)}${env.colorVision ? (env.cvdTypes && env.cvdTypes.length < CVD_ALL.length ? " · " + env.cvdTypes.map((x) => CVD_NAME[x]).join("·") : " · 색각이상") : ""} · ${esc(env.mediumLabel)} 기준으로 포스터 검수 중
         <button class="btn small critbtn" type="button" id="openSettings" aria-expanded="false" aria-controls="critPanel">목적 및 대상자 검사 기준 바꾸기</button></p>
       <div class="crit" id="critPanel" hidden></div>
       <div class="after-box" id="afterBox"></div>
@@ -2584,7 +2584,7 @@
       return where.length ? { r, where } : null;
     }).filter(Boolean);
     if (!found.length) return "";
-    return `<details class="conf"><summary>저시력자가 헷갈릴 수 있는 글자가 ${found.length}가지 있어요. 확인해 주세요 <span>참고</span></summary>
+    return `<details class="conf"><summary>저시력자가 헷갈릴 수 있는 글자 <span>참고</span></summary>
       <p class="conf-lead">저시력자가 흐리게 보면 헷갈리기 쉬운 글자예요. 서체는 바꾸지 않아도 돼요 — 이 글자가 든 정보만 조금 더 또렷하게 챙겨 주세요.</p>
       <ul>${found.map(({ r, where }) => `<li><b>${esc(r.label)}</b> <span class="conf-ex">“${esc(short(where[0], 18))}”${where.length > 1 ? ` 외 ${where.length - 1}곳` : ""}</span><p>${esc(r.tip)}</p></li>`).join("")}</ul></details>`;
   }
@@ -2759,7 +2759,7 @@
     if ($("gallNote")) {
       const plan = autoFixPlan(), none = !plan.chosen.size && !plan.custom.size;
       $("autoFix").hidden = none;
-      $("gallNote").textContent = !none ? "위 ‘자동으로 모두 고치기’로 한 번에, 또는 아래에서 한 곳씩 고쳐요."
+      $("gallNote").textContent = !none ? ""
         : S.check.document.purpose === "art" ? "예술적 표현 포스터라 디자인을 지키려고 자동으로 고치지 않아요. 하나씩 보고 필요한 것만 골라 주세요."
         : "자동으로 고칠 수 있는 곳이 없어요. 하나씩 보고 직접 골라 주세요.";
       $("autoFix").onclick = () => { if (autoFixAll()) showAlt(); };
@@ -3358,7 +3358,7 @@
     const box = $("afterBox");
     if (!box) return;
     const n = chosenFixes().length;
-    $("seeAfter").textContent = n ? `고친 모습 보기 (수정 ${n}개)` : "고친 모습 보기";
+    $("seeAfter").textContent = n ? `수정본 보기 (수정 ${n}개)` : "수정본 보기";
     $("seeAfter").disabled = !n;
     ["downloadPsd", "downloadPng", "downloadJpg"].forEach((id) => ($(id).disabled = !n));
     if (!S.afterCheck || S.fixedKey !== JSON.stringify(chosenFixes())) { box.classList.remove("on"); return; }
@@ -3578,8 +3578,8 @@
     if (!chosenFixes().length) {
       // 고칠 게 없어도 나란히·고친 모습을 띄워요 (원본과 같은 그림)
       if (two) { drawPoster(S.psd.imageData); drawAfter(S.psd.imageData); } else drawPoster(S.psd.imageData);
-      $("afterCapN").textContent = "(고친 곳 없음 · 원본과 같아요)";
-      $("status").textContent = "적용한 수정이 없어서 고친 모습이 원본과 같아요. 번호를 눌러 '고친 뒤' 그림을 누르면 바로 바뀌어요.";
+      $("afterCapN").textContent = "";
+      $("status").textContent = "";
       $("hint").textContent = two ? "왼쪽은 원본, 오른쪽은 고친 모습이에요. 지금은 적용한 수정이 없어서 같아요." : "적용한 수정이 없어서 원본과 같아요.";
       updateAfterBox();
       renderHeat();
