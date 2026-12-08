@@ -1129,7 +1129,7 @@
   <span class="topgap"></span>
   <!-- 11/30 인터뷰: 가이드를 쭉 살펴보는 페이지 + 실시간으로 고치는 페이지(여기) + 사례 모음 -->
   <nav class="topnav" aria-label="페이지">
-    <a href="./#start" id="navCheck">검수하기</a>
+    <a href="./#start" id="navCheck">내 포스터 검수하기</a>
     <a href="./guide.html">접근성 디자인 길잡이</a>
     <a href="./archive.html">포스터 예시 둘러보기</a>
     <a href="./about.html" lang="en">from Team NOKI</a>
@@ -1865,7 +1865,7 @@
     ["start", "work", "altStep", "finish"].forEach((id) => ($(id).hidden = true)); $("home").hidden = false;
     window.scrollTo(0, 0);
   }
-  // 위 메뉴 '검수하기'에 '지금 여기' 표시 (12/8 디자인 피드백): 준비·고치기·대체텍스트·받기 화면에 있으면 켜요.
+  // 위 메뉴 '내 포스터 검수하기'에 '지금 여기' 표시 (12/8 디자인 피드백): 준비·고치기·대체텍스트·받기 화면에 있으면 켜요.
   //   다른 페이지(길잡이·예시·from NOKI)와 같은 aria-current="page" — 화면은 파란 글자·밑줄, 화면 낭독기는 '현재 페이지'
   function syncNav() {
     const on = $("home").hidden;
