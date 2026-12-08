@@ -1300,7 +1300,7 @@
   <fieldset class="usage">
     <legend>어떤 목적의 포스터인가요?</legend>
     <div class="uses">
-      <label class="use"><input type="radio" name="usage" value="info">
+      <label class="use"><input type="radio" name="usage" value="info" checked>
         <span><b>정보 전달이 주 목적인 포스터 <button class="help" type="button" data-help="usageInfo" aria-label="정보 전달 목적 설명">?</button></b><small>날짜·장소가 꼭 읽혀야 하는 포스터예요.</small></span></label>
       <label class="use"><input type="radio" name="usage" value="art">
         <span><b>표현이 중심인 포스터 <button class="help" type="button" data-help="usageArt" aria-label="표현 중심 목적 설명">?</button></b><small>글자도 그림처럼 쓴, 디자인이 중요한 포스터예요.</small></span></label>
@@ -1988,7 +1988,8 @@
       $("gCvd").checked = S.cvd !== false;
       document.querySelectorAll("input[name=cvdType]").forEach((x) => (x.checked = !$("gCvd").checked || cvdTypesNow().includes(x.value)));
       syncGroups(); set("medium0", medium());
-      set("usage", ["info", "art"].includes(S.purposeInfo.document) ? S.purposeInfo.document : "");
+      const du = ["info", "art"].includes(S.purposeInfo.document) ? S.purposeInfo.document : null;
+      document.querySelectorAll("input[name=usage]").forEach((x) => (x.checked = x.value === du)); // 복합 목적이면 둘 다 비워요
       prepSum();
     }
     $("work").hidden = true; $("finish").hidden = true; $("home").hidden = true; $("start").hidden = false;
@@ -2159,6 +2160,9 @@
       ` <b>${mt}(${dist})</b>${mj} 본다고 보고, <b>${USAGE_TEXT[pick("usage")]}</b>으로 검사해요.`;
   }
   document.querySelectorAll("input[name=usage], input[name=viewer0], input[name=medium0], .gchk input").forEach((r) => r.addEventListener("change", () => { syncGroups(); prepSum(); }));
+  // 목적은 처음부터 '정보 전달'로 골라 둬요 ('잘 모르겠어요'는 뺐어요, 12/8). 디자이너가 직접 고르지 않았으면
+  //   PSD에 저장된 목적(포토샵 플러그인에서 정한 정보·표현·복합)을 그대로 써요
+  document.querySelectorAll("input[name=usage]").forEach((r) => r.addEventListener("change", () => (S.usageTouched = true)));
   syncGroups();
   prepSum();
 
@@ -2272,6 +2276,7 @@
   document.querySelectorAll("[data-sample]").forEach((b) => (b.onclick = async () => {
     // 샘플마다 어울리는 쓰는 곳 (색 샘플은 벽에 붙이는 큰 현수막)
     ["medium", "usage"].forEach((k) => { const v = b.dataset[k]; const r = v && document.querySelector(`input[name=${k === "medium" ? "medium0" : "usage"}][value=${v}]`); if (r) r.checked = true; });
+    if (b.dataset.usage) S.usageTouched = true; // 예시는 정해 둔 목적으로 검사해요
     prepSum();
     $("startStatus").textContent = "샘플을 불러오는 중…";
     try {
@@ -2323,7 +2328,9 @@
       const m0 = document.querySelector("input[name=medium0]:checked").value;
       document.querySelector(`input[name=medium][value=${m0}]`).checked = true;
       $("dist").value = EnginePolicies.environments[m0].distanceM;
-      const usage = pick("usage");
+      const saved = S.purposeInfo.document;
+      const usage = S.usageTouched || !["info", "art", "mixed"].includes(saved) ? pick("usage") : null;
+      if (!usage) { const r = document.querySelector(`input[name=usage][value="${saved}"]`); if (r) r.checked = true; else document.querySelectorAll("input[name=usage]").forEach((x) => (x.checked = false)); prepSum(); }
       if (usage) {
         S.purposeInfo.document = usage;
         PurposeStore.writeToPsd(psd, S.purposeInfo); // 메모리의 PSD에만 반영
@@ -2541,7 +2548,7 @@
     const usage = ["info", "art"].includes(S.purposeInfo.document) ? S.purposeInfo.document : "";
     const n = S.marks.filter(layerFixed).length; // 요약의 '고침 N'과 같은 수 (고친 곳)
     const lv = [["low", "0.3", "저시력"], ["disability", "0.2", "시각장애"], ["severe", "0.06", "심한 시각장애"]];
-    const us = [["info", "정보 전달"], ["art", "표현 중심"], ["", "잘 모르겠어요"]];
+    const us = [["info", "정보 전달"], ["art", "표현 중심"]]; // '잘 모르겠어요'는 뺐어요 (12/8, 준비 화면과 같게). 복합 목적이면 둘 다 안 골라져 있어요
     return `<fieldset><legend>누가 보나요?</legend>
         <label class="crow"><input type="checkbox" id="critLow"${low ? " checked" : ""}> <b>저시력</b></label>
         <span class="copts">${lv.map(([v, a, t]) => `<label><input type="radio" name="critViewer" value="${v}"${(low ? viewer : "low") === v ? " checked" : ""}> ${a} <small>${t}</small></label>`).join("")}</span>
@@ -2563,7 +2570,8 @@
     const ct = [...document.querySelectorAll("input[name=critCvdType]:checked")].map((x) => x.value);
     $("gCvd").checked = $("critCvd").checked && ct.length > 0;
     document.querySelectorAll("input[name=cvdType]").forEach((x) => (x.checked = !$("gCvd").checked || ct.includes(x.value)));
-    set("usage", document.querySelector("input[name=critUsage]:checked").value);
+    const cu = document.querySelector("input[name=critUsage]:checked");
+    if (cu) { set("usage", cu.value); S.usageTouched = true; } // 안 고르면(복합 목적) 그대로
     syncGroups(); prepSum();
     applyPrep(); // 바뀐 게 없으면 다시 검사하지 않아요
     toggleCrit(false);
