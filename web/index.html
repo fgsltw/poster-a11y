@@ -1480,8 +1480,8 @@
       <details class="more-box" id="lpBox">
         <summary>큰 글씨 안내문 만들기 (선택)</summary>
         <div class="body">
-          <p class="note" style="margin:0 0 8px;color:var(--sub);font-size:13px">저시력자를 위한 A4 한 장짜리 안내문이에요. 정보만 큰 글씨·고대비로 담아요. 포스터 옆에 붙이거나, 파일을 QR로 연결해 주세요.</p>
-          <label for="lpText" style="font-size:13px;font-weight:600">안내문 내용 <span style="font-weight:400;color:var(--sub)">(첫 줄은 제목, "항목: 내용" 형식. 자유롭게 고쳐 쓰세요)</span></label>
+          <p class="note" style="margin:0 0 8px;color:var(--sub);font-size:13px" hidden></p>
+          <label for="lpText" style="font-size:13px;font-weight:600">안내문 내용</label>
           <textarea id="lpText" rows="6"></textarea>
           <div class="field" style="margin:8px 0;flex-wrap:wrap">
             <label for="lpTheme">색</label>
@@ -2606,7 +2606,6 @@
     }).filter(Boolean);
     if (!found.length) return "";
     return `<details class="conf"><summary>저시력자가 헷갈릴 수 있는 글자 <span>참고</span></summary>
-      <p class="conf-lead">저시력자가 흐리게 보면 헷갈리기 쉬운 글자예요. 서체는 바꾸지 않아도 돼요 — 이 글자가 든 정보만 조금 더 또렷하게 챙겨 주세요.</p>
       <ul>${found.map(({ r, where }) => `<li><b>${esc(r.label)}</b> <span class="conf-ex">“${esc(short(where[0], 18))}”${where.length > 1 ? ` 외 ${where.length - 1}곳` : ""}</span><p>${esc(r.tip)}</p></li>`).join("")}</ul></details>`;
   }
 
@@ -2738,7 +2737,7 @@
   const walking = () => !!(S.marks && S.marks.length && !S.walkDone);
   function endWalk() {
     S.walkDone = true; syncWalk();
-    $("status").textContent = "하나씩 고치기를 마쳤어요. 오른쪽에서 다시 보거나 ‘다음: 대체텍스트’로 넘어가요.";
+    $("status").textContent = "";
   }
   function syncWalk() { $("work").classList.toggle("walking", walking()); placeFocus(); }
   function placeFocus() {
@@ -4045,8 +4044,7 @@
     if (!$("lpBox").open || !S.check) return;
     const { pages, lay } = renderLargePrintPages();
     $("lpPreview").src = pages[0].toDataURL("image/jpeg", 0.7);
-    $("lpInfo").textContent = `A4 ${pages.length}쪽 · 본문 ${$("lpSize").value}pt (제목 ${Math.round(lay.titlePx * 72 / 300)}pt, 항목 이름 ${Math.round(lay.labelPx * 72 / 300)}pt)` +
-      (pages.length > 1 ? " · 한 장에 다 들어가지 않아 여러 쪽이 됐어요. 글자 크기를 줄이거나 내용을 줄여 보세요." : "");
+    $("lpInfo").textContent = (pages.length > 1 ? `A4 ${pages.length}쪽 · 한 장에 다 들어가지 않아 여러 쪽이 됐어요. 글자 크기를 줄이거나 내용을 줄여 보세요.` : "");
   }
   $("lpBox").addEventListener("toggle", () => { if ($("lpBox").open) renderLargePrintPreview(); });
   const lpName = () => S.fileName.replace(/\.psd$/i, "") + ".큰글씨안내문";
