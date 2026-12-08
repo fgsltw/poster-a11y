@@ -5,7 +5,8 @@
   // 휴대폰에서 메뉴가 넘치면 지금 보고 있는 탭이 보이게 옆으로 밀어 둬요
   var cur = document.querySelector(".topnav [aria-current]");
   if (cur && cur.parentNode.scrollWidth > cur.parentNode.clientWidth) cur.parentNode.scrollLeft = cur.offsetLeft - cur.parentNode.offsetLeft - 16;
-  if (!("IntersectionObserver" in window)) return;
+  // 길잡이(guide.html)는 움직임 없이 바로 보여요 (12/8 사용자 요청)
+  if (!("IntersectionObserver" in window) || document.body.hasAttribute("data-noreveal")) return;
   var SEL = [
     ".rule h2", ".rule .std", ".rule dt", ".rule dd", ".rule > p:not(.std)", ".conf-list li", ".rule .cta",
     ".card", ".note", ".scene > div", ".scene .win", ".letter"
