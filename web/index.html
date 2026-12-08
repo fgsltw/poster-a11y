@@ -1500,7 +1500,7 @@
             </select>
             <button class="help" type="button" data-help="largePrint" aria-label="큰 글씨 안내문 설명">?</button>
           </div>
-          <p class="lp-why" id="lpWhy" aria-live="polite"></p>
+          <p class="lp-why" id="lpWhy" aria-live="polite" hidden></p>
           <div class="lp-preview"><img id="lpPreview" alt="큰 글씨 안내문 미리보기"><span id="lpInfo"></span></div>
           <div class="downloads" style="margin-top:8px"><span>받기</span>
             <button class="btn" id="lpPdf">PDF</button><button class="btn" id="lpPng">이미지 PNG</button><button class="btn" id="lpJpg">이미지 JPG</button></div>
@@ -1572,11 +1572,11 @@
 
     <!-- 대체텍스트는 3단계 화면에서 써요. 받기 화면에는 다 쓴 글만 작게 (복사용) -->
     <section class="altdone" id="altDone" aria-labelledby="altDoneTitle">
-      <div><h2 id="altDoneTitle">대체텍스트</h2><small class="altdone-sub">들리는 정보 · SNS에 올릴 때 이미지 설명 칸에 붙여 넣어요</small><p id="altDoneText"></p></div>
+      <div><h2 id="altDoneTitle">대체텍스트</h2><p id="altDoneText"></p></div>
       <div class="altdone-acts"><button class="btn primary" type="button" id="altDoneCopy">복사</button><button class="linkbtn" type="button" id="altDoneEdit">다시 쓰기</button></div>
     </section>
     <div class="fingrid">
-      <figure class="fineye" aria-labelledby="finCap">
+      <figure class="fineye" aria-label="다른 눈으로 본 고친 포스터">
         <div class="seg eyeseg" role="radiogroup" aria-label="어떤 눈으로 볼까요" id="finEyes"></div>
         <div class="pair finpair" id="finCmp">
           <figure><span class="tag l">원본</span><img id="finBefore" alt=""></figure>
@@ -2213,7 +2213,6 @@
     // 요약: 고친 곳 / 남은 곳
     const n = S.marks.length, done = S.marks.filter(layerFixed), left = S.marks.filter((m) => !layerFixed(m)), nf = chosenFixes().length;
     let html = n ? `<p class="finbig stat"><span class="big">${done.length}<small>/ ${n}</small></span><span class="lbl">군데를 고쳤어요</span></p>` : `<p class="finbig">고칠 곳이 없는 포스터예요.</p>`;
-    if (S.autoNote && nf) html += `<p class="finauto">${esc(S.autoNote)}</p>`;
     if (left.length) html += `<p class="finleft">아직: ${left.slice(0, 4).map((m) => `<button class="linkbtn" type="button" data-fin-go="${S.marks.indexOf(m)}">${m.n}. ${m.doc ? "포스터 전체 (배치)" : `“${esc(short(m.layer.text, 12))}”`}</button>`).join(" ")}${left.length > 4 ? ` 외 ${left.length - 4}곳` : ""}</p>`;
     if (!nf && n) html += `<p class="finwarn">아직 넣은 수정이 없어서 받을 게 없어요. <button class="linkbtn" type="button" id="finFixAll">자동으로 모두 고치기</button> 또는 <button class="linkbtn" type="button" data-fin-go="0">하나씩 고치러 가기</button></p>`;
     $("finSum").innerHTML = html;
@@ -2227,7 +2226,7 @@
   }
   function drawFinish() {
     const token = ++finToken;
-    $("finCap").textContent = finCaption(finEye);
+    $("finCap").textContent = "";
     $("finBusy").hidden = false;
     setTimeout(() => {
       if (token !== finToken) return;
