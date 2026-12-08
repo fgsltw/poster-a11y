@@ -1159,7 +1159,7 @@
   <section class="hero" aria-labelledby="homeTitle">
     <div>
       <h1 id="homeTitle" class="chart"><span class="l1">내 포스터,</span> <span class="l2">누구에게나</span> <span class="l3">보이고 들릴까요?</span></h1>
-      <p class="lead">PSD·PDF를 올리면 저시력·색각이상인의 눈으로 보여 주고,<br>글자 고치기와 대체텍스트까지 도와드려요.</p>
+      <p class="lead">잘 안 보이는 글자를 찾아 고쳐요.<br>저시력, 색각이상인의 눈으로 전후를 비교하고 대체텍스트도 만들어요.</p>
       <div class="cta">
         <button class="btn primary" type="button" id="goStart">포스터 검수</button>
       </div>
@@ -1365,7 +1365,7 @@
     <div class="file"><span class="sr">파일</span><b id="fileName"></b><button class="btn small" id="another">다른 파일</button></div>
     <div class="baracts">
       <button class="linkbtn tourbtn" type="button" id="tourOpen">사용 가이드</button>
-      <button class="btn autotop" type="button" id="autoFix" hidden>자동으로 모두 고치기</button>
+      <button class="btn autotop" type="button" id="autoFix" hidden>모두 고치기</button>
       <button class="btn primary" type="button" id="toFinish">다음: 대체텍스트 →</button>
     </div>
   </div>
@@ -2024,7 +2024,7 @@
     SETS.fix = { key: "clearview.tour.v1", btn: "tourOpen", ok: () => S.marks && S.marks.length && !$("work").hidden, steps: [
       { t: "지금 고칠 곳", b: "번호와 말풍선이 지금 고칠 곳이에요. 무엇이 문제인지 짧게 적혀 있어요.", sel: () => $("bubble") },
       { t: "고치기 / 건너뛰기", b: "‘고치기’를 누르면 고치고 다음 곳으로 가요. 그대로 두려면 ‘건너뛰기’.", sel: () => $("bubbleActs") },
-      { t: "한 번에 고치기", b: "‘자동으로 모두 고치기’로 한 번에 고칠 수도 있어요. 다 되면 ‘다음: 대체텍스트’로 가요.", sel: () => document.querySelector("#work .baracts") }
+      { t: "한 번에 고치기", b: "‘모두 고치기’로 한 번에 고칠 수도 있어요. 다 되면 ‘다음: 대체텍스트’로 가요.", sel: () => document.querySelector("#work .baracts") }
     ] };
     // 대체텍스트 단계: 질문에 답하고 자동 답을 골라 한 문단을 만드는 법
     const altQ = (n) => document.querySelectorAll("#altQs .alt-q")[n];
@@ -2198,7 +2198,7 @@
     // 요약: 고친 곳 / 남은 곳
     const n = S.marks.length, done = S.marks.filter(layerFixed), left = S.marks.filter((m) => !layerFixed(m)), nf = chosenFixes().length;
     let html = n ? `<p class="finbig stat"><span class="big">${done.length}<small>/ ${n}</small></span><span class="lbl">군데를 고쳤어요</span></p>` : `<p class="finbig">고칠 곳이 없는 포스터예요.</p>`;
-    if (!nf && n) html += `<p class="finwarn">아직 넣은 수정이 없어서 받을 게 없어요. <button class="linkbtn" type="button" id="finFixAll">자동으로 모두 고치기</button> 또는 <button class="linkbtn" type="button" data-fin-go="0">하나씩 고치러 가기</button></p>`;
+    if (!nf && n) html += `<p class="finwarn">아직 넣은 수정이 없어서 받을 게 없어요. <button class="linkbtn" type="button" id="finFixAll">모두 고치기</button> 또는 <button class="linkbtn" type="button" data-fin-go="0">하나씩 고치러 가기</button></p>`;
     $("finSum").innerHTML = html;
     $("finSum").querySelectorAll("[data-fin-go]").forEach((b) => (b.onclick = () => { showWork(); goStep(+b.dataset.finGo); $("stages").scrollIntoView({ behavior: "auto", block: "start" }); }));
     if ($("finFixAll")) $("finFixAll").onclick = () => { autoFixAll(); renderFinish(); };
