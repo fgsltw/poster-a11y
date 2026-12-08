@@ -1043,6 +1043,7 @@
   /* 머리글 페이지 이동 */
   .topnav { display: flex; gap: 18px; flex-wrap: wrap; }
   .topnav a { color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 600; padding: 4px 2px; }
+  .topnav a[aria-current="page"] { color: var(--blue); border-bottom: 2px solid var(--blue); }
   .topnav a:hover { color: var(--blue); }
   @media (max-width: 600px) { .topnav { gap: 12px; } .topnav a { font-size: 14px; } .top a.dev { display: none; } }
   /* 단계 표시줄 4단계: 지금 = 파란 원, 지난 단계 = 옅은 하늘색 */
@@ -1861,6 +1862,14 @@
     ["start", "work", "altStep", "finish"].forEach((id) => ($(id).hidden = true)); $("home").hidden = false;
     window.scrollTo(0, 0);
   }
+  // 위 메뉴 '검수하기'에 '지금 여기' 표시 (12/8 디자인 피드백): 준비·고치기·대체텍스트·받기 화면에 있으면 켜요.
+  //   다른 페이지(길잡이·예시·from NOKI)와 같은 aria-current="page" — 화면은 파란 글자·밑줄, 화면 낭독기는 '현재 페이지'
+  function syncNav() {
+    const on = $("home").hidden;
+    if (on) $("navCheck").setAttribute("aria-current", "page"); else $("navCheck").removeAttribute("aria-current");
+  }
+  new MutationObserver(syncNav).observe($("home"), { attributes: true, attributeFilter: ["hidden"] });
+  syncNav();
   // 화면을 바꿀 때 주소에 단계를 남겨요 (같으면 그대로)
   const markStep = (h) => { if (location.hash !== "#" + h) history.pushState(null, "", "#" + h); };
   window.addEventListener("hashchange", route);
