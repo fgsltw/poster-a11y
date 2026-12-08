@@ -60,6 +60,8 @@
   .cmp:has(input:focus-visible) { outline: 4px solid #0071E3; outline-offset: 2px; box-shadow: 0 0 0 8px #2997FF; }
   .demo .cap { margin: 10px 2px 0; font-size: 14px; color: var(--sub); }
   .demo .cap b { color: var(--ink); }
+  .demo .demo-try { margin: 8px 2px 0; text-align: right; }
+  .demo .demo-try .linkbtn { font-size: 14px; font-weight: 700; color: var(--navy); padding: 6px 2px; text-underline-offset: 3px; }
   /* 홈 설명 (B안): 띠 배경은 화면 끝까지, 글은 .home 폭 안에. box-shadow+clip-path라 가로 스크롤이 생기지 않아요 */
   .home { padding-bottom: 0; }
   .band { padding: 140px 0; }
@@ -1143,8 +1145,7 @@
       <p class="lead">포스터가 내 눈에는 선명해도, 시력이 약한 사람에게는 흐릿하게 보일 수 있어요.</p>
       <p class="lead">PSD나 PDF를 올리면 저시력·색각이상인의 눈으로 다시 보여 주고, 읽기 어려운 글자를 고친 모습과 대체텍스트까지 만들어 드려요.</p>
       <div class="cta">
-        <button class="btn primary" type="button" id="goStart">내 포스터 확인하기</button>
-        <button class="linkbtn big" type="button" id="goSample">샘플로 해보기</button>
+        <button class="btn primary" type="button" id="goStart">내 포스터 검수하기</button>
       </div>
       <p class="fine">설치 없이 브라우저에서 바로 써요. 파일은 서버로 올라가지 않아요.</p>
     </div>
@@ -1160,6 +1161,8 @@
         <figure><span class="tag r" id="demoTagR">고친 뒤</span><p class="say" id="demoSayA" hidden><b>들리는 말</b>“대체텍스트를 아직 넣는 중이에요.”</p><img id="demoAfter" src="home/car-after-low.jpg" width="720" height="1113" fetchpriority="high" alt="대체텍스트 아직 넣는 중"></figure>
       </div>
       <figcaption class="cap" id="demoCap"><span id="demoNote">시력 0.3인 사람이 휴대폰 화면(35cm)으로 본 모습이에요. 원본은 빨간 바탕 위 흰 정보 글자(날짜·운영 시간·주소)가 작고 대비가 낮아 흐려 보여요. 고치면 정보 글자 뒤에 진한 받침이 생기고, 날짜와 운영 시간 글자가 커져요.</span></figcaption>
+      <!-- 12/8 디자인 피드백: '내 포스터 검수하기'를 강조하려고 '샘플로 해보기'는 예시 그림 아래 작은 링크로 옮겼어요 -->
+      <p class="demo-try"><button class="linkbtn" type="button" id="goSample">샘플 포스터로 해보기 →</button></p>
     </figure>
   </section>
 
@@ -1231,7 +1234,7 @@
       <li class="rv" style="--d:.24s"><span class="n" aria-hidden="true">3</span><div class="ttl"><b>대체텍스트</b><small class="kind">들리는 정보</small></div><p>질문에 답하고 자동으로 찾은 답을 고르면 그림을 말로 옮긴 글이 만들어져요.</p></li>
       <li class="rv" style="--d:.36s"><span class="n" aria-hidden="true">4</span><b>받기</b><p>고친 포스터, 대체텍스트, 큰 글씨 안내문을 함께 받아요.</p></li>
     </ol>
-    <div class="steps-cta rv" style="--d:.48s"><button class="btn primary" type="button" id="goStart2">내 포스터 확인하기</button></div>
+    <div class="steps-cta rv" style="--d:.48s"><button class="btn primary" type="button" id="goStart2">내 포스터 검수하기</button></div>
   </section>
 
   <section class="band faq-sec" aria-labelledby="faqTitle">
