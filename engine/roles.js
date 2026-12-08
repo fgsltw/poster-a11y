@@ -234,7 +234,8 @@
   function listLines(t) { return String(t || "").replace(/\s*\n\s*/g, " · "); }
 
   function clean(t) {
-    return String(t || "").replace(/\s*·\s*/g, ", ").replace(/\s+/g, " ").trim();
+    // 끝에 남은 쉼표·가운뎃점·줄표 등은 빼요 (12/8, 7.psd 주소 '…Dongdaemun-gu, ' → 대체텍스트 끝이 ',.' 였어요)
+    return String(t || "").replace(/\s*·\s*/g, ", ").replace(/\s+/g, " ").trim().replace(/[\s,;:·\/\-–—]+$/, "");
   }
 
   // ---------------------------------------------------------------- 화면 낭독기가 읽기 좋은 글로 (11/27)
@@ -327,10 +328,32 @@
   // 대체텍스트 초안 (SNS·웹용). 디자이너·기획자가 다듬어서 쓰는 '초안'이에요.
   //   opts.altText (policies.altText) 가 있으면 그 순서·종류·분위기 칸으로 (11/30 팀 기본안), 없으면 예전 모양
   // 대체텍스트 재료: 무엇인지·제목·일시·장소·가격·접근성 (화면의 '줄글' 만들기도 이걸 써요)
+  // 날짜 조각은 이른 날짜·시간부터 (12/8, 7.psd 레이어 순서대로 '10월 15일, 10월 9일'로 뒤집혔어요).
+  //   월·일을 둘 다 읽을 수 있고 다르면 날짜로, 같거나 없으면 시간으로(15.psd '7PM -' + '10PM'), 그래도 모르면 원래 순서
+  function dateKey(t) {
+    t = String(t || "");
+    var md = /(\d{1,2})\s*(?:월|[.\/])\s*(\d{1,2})/.exec(t);
+    var hm = /(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i.exec(t), min = null;
+    if (hm) min = (+hm[1] % 12 + (/pm/i.test(hm[3]) ? 12 : 0)) * 60 + (+hm[2] || 0);
+    else {
+      var ko = /(오전|오후|저녁|밤|낮|아침)?\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?/.exec(t);
+      if (ko) min = (+ko[2] % 12 + (/오후|저녁|밤|낮/.test(ko[1] || "") && +ko[2] < 12 ? 12 : 0)) * 60 + (+ko[3] || 0);
+    }
+    return { md: md ? +md[1] * 100 + +md[2] : null, min: min };
+  }
+  function dateOrder(a, b) {
+    var A = dateKey(a), B = dateKey(b);
+    if (A.md != null && B.md != null && A.md !== B.md) return A.md - B.md;
+    if (A.min != null && B.min != null && A.min !== B.min) return A.min - B.min;
+    return 0;
+  }
+
   function altTextParts(layers, roles, opts) {
     opts = opts || {};
     function pick(role) {
-      return layers.filter(function (l) { return roles[l.id] && roles[l.id].role === role && l.visible !== false; }).map(function (l) {
+      var ls = layers.filter(function (l) { return roles[l.id] && roles[l.id].role === role && l.visible !== false; });
+      if (role === "date") ls = ls.slice().sort(function (a, b) { return dateOrder(a.text, b.text); });
+      return ls.map(function (l) {
         var t = role === "price" || role === "access" ? listLines(l.text) : l.text; // 줄마다 한 항목
         return opts.speech ? speakable(t, opts.speech).text : t; // 화면 낭독기가 읽기 좋은 글로
       }).filter(Boolean);
