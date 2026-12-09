@@ -545,12 +545,11 @@
   /* 홈 */
   .home { padding-top: 56px; }
   .hero { gap: 56px; }
-  h1.chart { margin: 0 0 20px; color: var(--navy); font-weight: 650; letter-spacing: -0.045em; line-height: 1.1; }
+  /* 첫 화면 제목: 세 줄을 같은 크기·같은 줄 간격으로 (12/10 사용자 요청: 크기가 제각각이었어요). 강조는 크기 대신 '누구에게나'를 파란색으로 */
+  h1.chart { margin: 0 0 20px; color: var(--navy); font-size: 52px; font-weight: 700; letter-spacing: -0.045em; line-height: 1.18; }
   h1.chart span { display: block; }
-  h1.chart .l1 { font-size: 64px; }
-  h1.chart .l2 { font-size: 44px; margin-top: 6px; }
-  h1.chart .l3 { font-size: 30px; margin-top: 8px; }
-  @media (max-width: 600px) { h1.chart .l1 { font-size: 42px; } h1.chart .l2 { font-size: 30px; } h1.chart .l3 { font-size: 22px; } }
+  h1.chart .l2 { color: var(--blue); }
+  @media (max-width: 600px) { h1.chart { font-size: 38px; } }
   .hero .lead { font-size: 18px; color: var(--sub); max-width: 34em; line-height: 1.65; word-break: keep-all; }
   .hero .lead:has(+ .lead) { margin-bottom: 12px; } /* 두 문단 사이는 좁게 */
   .hero .cta { align-items: center; }
