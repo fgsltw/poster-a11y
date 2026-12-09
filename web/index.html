@@ -2124,7 +2124,7 @@
   if ("ResizeObserver" in window) new ResizeObserver(() => document.documentElement.style.setProperty("--bar-h", workBar.offsetHeight + 12 + "px")).observe(workBar);
   // '검사 시작' (12/8): 올린 파일이 있으면 그 파일로 검사, 없고 지금 파일이 있으면 바꾼 설정으로 다시 검사
   $("startCheck").onclick = () => {
-    if (S.pending) { const f = S.pending; load(f); }
+    if (S.pending) { const f = S.pending; S.docSample = !!S.pendingSample; load(f); }
     else if (S.doc) { applyPrep(); showWork(); window.scrollTo(0, 0); }
   };
   function syncStart() {
@@ -2134,6 +2134,8 @@
       $("pickedName").textContent = f.name;
       $("pickedSize").textContent = S.pending ? `(${S.pending.size >= 1e6 ? (S.pending.size / 1e6).toFixed(1) + "MB" : Math.max(1, Math.round(S.pending.size / 1e3)) + "KB"})` : "(지금 검사 중인 파일)";
     }
+    // 예시 포스터가 올라가 있으면 '다른 파일 고르기' 대신 '내 포스터로 해보기' (하는 일은 같아요: 파일 고르기)
+    $("pickAgain").textContent = (S.pending ? S.pendingSample : S.docSample) ? "내 포스터로 해보기" : "다른 파일 고르기";
     $("startCheck").disabled = !f;
     $("startCheck").textContent = S.pending || !S.doc ? "시작" : "이 설정으로 다시 검사하기";
     $("startHint").textContent = !f ? "포스터 파일을 먼저 올려 주세요." : "";
@@ -2253,9 +2255,10 @@
   window.addEventListener("dragover", (e) => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = "copy"; });
   window.addEventListener("dragleave", (e) => { if (!hasFiles(e)) return; if (--dragDepth <= 0) dropOff(); });
   // 준비 화면에서는 올려 두기만 하고 '검사 시작'을 기다려요 (12/8). 검사 화면('다른 파일')에서는 바로 열어요 (설정은 이미 골랐어요)
-  const take = (f) => {
-    if ($("start").hidden) { load(f); return; }
-    S.pending = f; $("startStatus").textContent = ""; syncStart();
+  //   예시 포스터인지 기억해서 1번 칸 링크를 '내 포스터로 해보기'로 보여요 (12/9 사용자 요청)
+  const take = (f, sample = false) => {
+    if ($("start").hidden) { S.docSample = sample; load(f); return; }
+    S.pending = f; S.pendingSample = sample; $("startStatus").textContent = ""; syncStart();
     $("startCheck").focus({ preventScroll: true });
   };
   window.addEventListener("drop", (e) => { if (!hasFiles(e)) return; e.preventDefault(); dropOff(); const f = e.dataTransfer.files[0]; if (f) take(f); });
@@ -2284,7 +2287,7 @@
       const res = await fetch(SAMPLE_BASE + name, { cache: "no-cache" });
       if (!res.ok) throw new Error(res.status);
       // 예시도 내 파일처럼 올려 두기만 하고, 목적·보는 사람을 고른 뒤 '검사 시작'을 기다려요 (12/8 B 요청: 고를 틈 없이 바로 검사로 넘어갔어요)
-      take(new File([await res.blob()], name));
+      take(new File([await res.blob()], name), true);
     } catch (e) { $("startStatus").textContent = "예시 포스터를 불러오지 못했어요: " + e.message; }
   }));
 
