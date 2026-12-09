@@ -70,6 +70,10 @@ h1 { font-size: 48px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
 .pair figure.after figcaption { background: var(--blue); }
 .changes { margin: 16px 0 0; padding-left: 20px; }
 .changes li { margin: 4px 0; }
+/* 포스터 예시: 대체텍스트 예시 (화면 낭독기가 읽어 줄 글) */
+.altex { margin: 16px 0 0; max-width: 640px; padding: 14px 16px; border-radius: 14px; background: var(--mist); }
+.altex h3 { margin: 0 0 6px; font-size: 14px; font-weight: 700; color: var(--sub); }
+.altex p { margin: 0; font-size: 15px; line-height: 1.7; word-break: keep-all; }
 .note { margin-top: 40px; padding: 20px 24px; border-radius: 18px; background: var(--mist); color: #3A3A3C; }
 .note h2 { font-size: 20px; margin: 0 0 6px; }
 .howto { margin: 6px 0 4px; padding-left: 22px; }
