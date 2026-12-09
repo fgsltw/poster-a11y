@@ -2275,16 +2275,17 @@
   document.querySelectorAll("[data-sample]").forEach((b) => (b.onclick = async () => {
     // 샘플마다 어울리는 쓰는 곳 (색 샘플은 벽에 붙이는 큰 현수막)
     ["medium", "usage"].forEach((k) => { const v = b.dataset[k]; const r = v && document.querySelector(`input[name=${k === "medium" ? "medium0" : "usage"}][value=${v}]`); if (r) r.checked = true; });
-    if (b.dataset.usage) S.usageTouched = true; // 예시는 정해 둔 목적으로 검사해요
+    if (b.dataset.usage) S.usageTouched = true; // 예시는 화면에 골라 둔 목적으로 검사해요 (바꿔도 돼요)
     prepSum();
-    $("startStatus").textContent = "샘플을 불러오는 중…";
+    $("startStatus").textContent = "예시 포스터를 불러오는 중…";
     try {
       // 샘플은 하루 동안 브라우저에 저장돼요(vercel.json). 바뀌었는지 서버에 물어보고, 그대로면 저장한 것을 써요 (12/4, 샘플을 새 포스터로 바꾼 뒤 옛 샘플이 열리던 문제)
       const name = b.dataset.sample === "random" ? pickSample() : b.dataset.sample;
       const res = await fetch(SAMPLE_BASE + name, { cache: "no-cache" });
       if (!res.ok) throw new Error(res.status);
-      await load(new File([await res.blob()], name));
-    } catch (e) { $("startStatus").textContent = "샘플을 불러오지 못했어요: " + e.message; }
+      // 예시도 내 파일처럼 올려 두기만 하고, 목적·보는 사람을 고른 뒤 '검사 시작'을 기다려요 (12/8 B 요청: 고를 틈 없이 바로 검사로 넘어갔어요)
+      take(new File([await res.blob()], name));
+    } catch (e) { $("startStatus").textContent = "예시 포스터를 불러오지 못했어요: " + e.message; }
   }));
 
   // PDF 읽는 도구(pdf.js, Mozilla, Apache-2.0)는 PDF를 올릴 때만 불러와요 (web/vendor, 버전 고정)
