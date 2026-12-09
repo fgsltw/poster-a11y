@@ -908,6 +908,22 @@
   .bubble .btitle { margin: 6px 0 2px; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
   .bubble .bissues { margin: 0 0 10px; padding: 0; list-style: none; font-size: 14px; color: var(--sub); }
   .bubble .bissues li { display: inline; }
+  /* 닫기 X (12/10 사용자 요청): 닫으면 번호를 눌러 다시 열어요 */
+  .bubble .bclose { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--sub); font-size: 22px; line-height: 1; cursor: pointer; }
+  .bubble .bclose:hover { background: #F2F2F7; color: var(--ink); }
+  .bubble .bstep { padding-right: 34px; }
+  .bubble .bstep .bback { margin-left: auto; font-size: 13px; font-weight: 600; padding: 4px 2px; }
+  /* 고치면 어떻게 되는지: 한 줄 + 지금 → 고친 뒤 작은 그림 */
+  .bubble .bfix:empty { display: none; }
+  .bubble .bfix { margin: 0 0 12px; }
+  .bubble .bfix .bsum { margin: 0 0 6px; font-size: 14px; color: var(--ink); }
+  .bubble .bfix .bsum b { color: var(--blue); margin-right: 4px; }
+  .bubble .bpv { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: center; }
+  .bubble .bpv figure { margin: 0; }
+  .bubble .bpv img { display: block; width: 100%; height: 72px; object-fit: contain; border-radius: 8px; background: #F2F2F7; }
+  .bubble .bpv figcaption { margin-top: 3px; font-size: 12px; color: var(--sub); text-align: center; }
+  .bubble .bpv .bpa { color: var(--sub); font-size: 16px; }
+  .bubble.tight .bpv { display: none; }
   .bubble .bissues li + li::before { content: " · "; }
   /* 하나씩 고치기 중: 지금 볼 곳(번호+말풍선)만 밝게, 나머지는 어둡게. 오른쪽 칸은 다 끝나면 보여요 (12/8 사용자 요청) */
   .fixfocus { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
@@ -1403,7 +1419,7 @@
       </div>
       <div class="stages" id="stages">
         <figure class="sfig"><figcaption class="scap" id="beforeCap" hidden>원본</figcaption>
-          <div class="stage" id="stage"><img id="poster" alt="올린 포스터"><div class="bubble" id="bubble" hidden role="group" aria-labelledby="bTitle"><p class="bstep" id="bStep"></p><p class="btitle" id="bTitle"></p><ul class="bissues" id="bIssues"></ul><div class="bacts" id="bubbleActs"></div></div><div class="simfx" id="simfx" aria-hidden="true"></div><div class="heat" id="heat" hidden></div><div class="busy">만드는 중…</div></div></figure>
+          <div class="stage" id="stage"><img id="poster" alt="올린 포스터"><div class="bubble" id="bubble" hidden role="group" aria-labelledby="bTitle"><button type="button" class="bclose" id="bubbleClose" aria-label="말풍선 닫기">×</button><p class="bstep" id="bStep"></p><p class="btitle" id="bTitle"></p><ul class="bissues" id="bIssues"></ul><div class="bfix" id="bPreview"></div><div class="bacts" id="bubbleActs"></div></div><div class="simfx" id="simfx" aria-hidden="true"></div><div class="heat" id="heat" hidden></div><div class="busy">만드는 중…</div></div></figure>
         <figure class="sfig" id="afterFig" hidden><figcaption class="scap">수정본 <span id="afterCapN"></span></figcaption>
           <div class="stage" id="stageAfter"><img id="posterAfter" alt="수정을 적용한 포스터"><div class="heat" id="heatAfter" hidden></div><div class="busy">만드는 중…</div></div></figure>
       </div>
@@ -1560,7 +1576,7 @@
             <li><b>“NOKEY We’ll be the key to every knock 두드리면 열리게 …”</b> — 글자만 순서 없이 옮겨 적었어요. 그림이 어떤지 알 수 없어요.</li>
           </ul>
         </details>
-        <div class="alt-next"><button class="btn primary" type="button" id="altNext">결과 확인</button></div>
+        <div class="alt-next"><button class="btn primary" type="button" id="altNext">다음: 결과 확인 →</button></div>
       </aside>
     </div>
   </div>
@@ -2323,7 +2339,7 @@
         psd = agPsd.readPsd(buf, { useImageData: true, useRawThumbnail: true });
       }
       S.source = isPdfLike ? "pdf" : "psd";
-      S.fileName = file.name; S.psd = psd; S.lpEdited = false; S.seen = new Set(); S.done = new Set(); S.walkDone = false;
+      S.fileName = file.name; S.psd = psd; S.lpEdited = false; S.seen = new Set(); S.done = new Set(); S.walkDone = false; S.bubbleOff = false;
       S.detail = false; $("work").classList.remove("detail"); $("detailToggle").setAttribute("aria-expanded", "false"); $("detailToggle").textContent = "자세히 보기";
       S.purposeInfo = PurposeStore.readFromPsd(psd) || PurposeStore.empty();
       // 시작 화면에서 고른 용도가 있으면 그걸로 (PSD에 저장된 목적보다 우선)
@@ -2680,7 +2696,7 @@
   function goStep(k, fromPin) {
     if (!S.marks.length || !$("guide")) return;
     k = Math.max(0, Math.min(S.marks.length - 1, k));
-    S.step = k;
+    S.step = k; S.bubbleOff = false; // 번호를 누르거나 다른 곳으로 가면 닫았던 말풍선도 다시 열어요
     const m = S.marks[k];
     S.seen.add(m.layer.id);
     document.querySelectorAll("#stage .mark").forEach((el) => {
@@ -2701,17 +2717,21 @@
   // 말풍선: 지금 볼 글자 바로 옆(아래, 자리가 없으면 위)에. 포스터 밖으로 나가지 않게
   function placeBubble() {
     const b = $("bubble"), stage = $("stage"), m = S.marks[S.step];
-    if (!m || !S.marks.length) { b.hidden = true; return; }
+    if (!m || !S.marks.length || S.bubbleOff) { b.hidden = true; return; }
     b.hidden = false;
     const W = stage.clientWidth, H = stage.clientHeight;
     if (!W) return;
     const el = stage.querySelector(`.mark[data-layer="${m.layer.id}"]`), bw = Math.min(300, W - 16);
     b.style.width = bw + "px";
-    const bh = b.offsetHeight, gap = 12;
+    b.classList.remove("tight");
+    let bh = b.offsetHeight;
+    const gap = 12;
     let x = 8, y = 8;
     if (el) {
       const r = { l: el.offsetLeft, t: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
       x = Math.max(8, Math.min(W - bw - 8, r.l));
+      // 위아래 어디에도 안 들어가면 미리보기 그림을 빼고 작게 (글자를 가리지 않게)
+      if (r.t + r.h + gap + bh > H - 8 && r.t - bh - gap < 8) { b.classList.add("tight"); bh = b.offsetHeight; }
       y = r.t + r.h + gap;
       if (y + bh > H - 8) y = r.t - bh - gap;
       if (y < 8) y = Math.max(8, Math.min(H - bh - 8, r.t + r.h / 2 - bh / 2));
@@ -2720,6 +2740,74 @@
     b.style.left = x + "px"; b.style.top = y + "px";
   }
   if (window.ResizeObserver) new ResizeObserver(() => S.marks && placeBubble()).observe($("stage"));
+  // 말풍선 닫기 (X · Esc): 하나씩 고치기(화면 어둡게)도 끝나요. 번호를 누르면 다시 열려요
+  function closeBubble() {
+    S.bubbleOff = true;
+    if (walking()) endWalk();
+    $("bubble").hidden = true; placeFocus();
+    const m = S.marks[S.step], mk = m && $("stage").querySelector(`.mark[data-layer="${m.layer.id}"]`);
+    if (mk) mk.focus({ preventScroll: true });
+    $("status").textContent = "말풍선을 닫았어요. 포스터의 번호를 누르면 다시 열려요.";
+  }
+  $("bubbleClose").onclick = closeBubble;
+  if (window.ResizeObserver) new ResizeObserver(() => placeFocus()).observe($("bubble")); // 미리보기 그림이 들어와 커져도 밝은 자리를 맞춰요
+  $("bubble").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); closeBubble(); } });
+  // 고치면 어떻게 되는지: 말풍선에 넣을 짧은 말
+  function fixShort(f) {
+    switch (f.type) {
+      case "size": return `${f.valuePt}pt로 키우기`;
+      case "color": return f.blendMode && f.colorUnchanged ? "혼합 모드를 표준으로" : "글자색 바꾸기";
+      case "backplate": return "글자 뒤에 띠 깔기";
+      case "outline": return "글자 둘레에 선 두르기";
+      case "weight": return "조금 굵게";
+      case "caps": return "'모두 대문자' 끄기";
+      case "font": return "읽기 쉬운 글꼴로";
+      case "emphasis": return "강조를 모양으로도";
+      case "spacing": return "간격 넓히기";
+    }
+    return fixText(f);
+  }
+  // 이 곳의 추천 수정을 모두 넣은 모습을 잘라서 (지금 / 고친 뒤). 원본은 그대로 두고 복사본에만 넣어요
+  function bubblePreview(fixes) {
+    const r = PsdApply.applyFixes(S.psd, fixes, Object.assign({ quick: true }, APPLY_OPTS));
+    if (!r.applied.length) return null;
+    const boxes = [];
+    fixes.forEach((f) => {
+      const l = layerOf(f.layerId);
+      if (l && l.bounds) boxes.push(l.bounds);
+      const fl = f.layerId != null && PsdApply.findLayer(r.psd.children, f.layerId);
+      if (fl && fl.layer) boxes.push(boxOfLayer(fl.layer));
+    });
+    r.applied.forEach((a) => {
+      const ml = a.createdLayerId != null && PsdApply.findLayer(r.psd.children, a.createdLayerId);
+      if (ml && ml.layer) boxes.push(boxOfLayer(ml.layer));
+    });
+    if (!boxes.length) return null;
+    const rect = regionAround(boxes);
+    return { before: crop(S.psd, rect), after: crop(r.psd, rect) };
+  }
+  function renderBubbleFix(m, qi, fixed) {
+    const bp = $("bPreview");
+    const fixes = fixed ? [] : qi.map((i) => applyFixOf(i)).filter(Boolean);
+    if (!fixes.length) { bp.innerHTML = ""; bp.dataset.key = ""; return; }
+    const key = "bubble:" + fixes.map(fixKey).join("|");
+    const sum = `<p class="bsum"><b>고치면</b>${esc([...new Set(fixes.map(fixShort))].join(" · "))}</p>`;
+    const draw = (p) => {
+      if (bp.dataset.key !== key) return;
+      bp.innerHTML = sum + (p && p.before && p.after ? `<div class="bpv" aria-hidden="true"><figure><img src="${p.before}" alt=""><figcaption>지금</figcaption></figure><span class="bpa">→</span><figure><img src="${p.after}" alt=""><figcaption>고친 뒤</figcaption></figure></div>` : "");
+      placeBubble(); placeFocus();
+      bp.querySelectorAll("img").forEach((im) => { if (!im.complete) im.onload = () => { placeBubble(); placeFocus(); }; });
+    };
+    bp.dataset.key = key;
+    if (S.previews.has(key)) { draw(S.previews.get(key)); return; }
+    bp.innerHTML = sum;
+    setTimeout(() => {
+      if (bp.dataset.key !== key) return;
+      let p = null;
+      try { p = bubblePreview(fixes); } catch (e) { console.warn("말풍선 미리보기를 못 만들었어요", e); }
+      S.previews.set(key, p); draw(p);
+    }, 30);
+  }
   // 하나씩 고치기 (처음 올린 뒤 마지막 곳까지): 화면을 어둡게 하고 지금 볼 곳만 밝게. 오른쪽 칸은 끝난 뒤에 보여요
   const walking = () => !!(S.marks && S.marks.length && !S.walkDone);
   function endWalk() {
@@ -2849,7 +2937,13 @@
     const walkNote = sideHidden ? note.replace(/<p class="gstate">(.*?)<\/p>/, (_, t) => `<p class="gstate">${t.split(/(?<=요\.)\s*/).filter((x) => x && !/오른쪽/.test(x)).join(" ")}</p>`).replace('<p class="gstate"></p>', "") : note;
     let bubbleHtml = fixed ? doneHtml : qi.length ? fixHtml : walkNote;
     // 오른쪽 칸이 닫혀 있으면 말풍선에서 이전으로 가고, 자세한 설명(고친 뒤 그림 등)을 열 수 있게
-    if (sideHidden) bubbleHtml += (k > 0 ? `<button class="linkbtn" type="button" data-g="prev">← 이전</button>` : "") + `<button class="linkbtn bmore" type="button" data-g="detail" aria-controls="sidePanel">자세히 보기</button>`;
+    // '← 이전'은 말풍선 맨 위 줄(1 / 5 옆)에 두어 아래 버튼이 한 줄에 들어가게 해요
+    if (sideHidden) bubbleHtml += `<button class="linkbtn bmore" type="button" data-g="detail" aria-controls="sidePanel">자세히 보기</button>`;
+    if (k > 0) {
+      $("bStep").insertAdjacentHTML("beforeend", `<button class="linkbtn bback" type="button">← 이전</button>`);
+      $("bStep").querySelector(".bback").onclick = () => { goStep(k - 1); focusGuide(false); };
+    }
+    renderBubbleFix(m, qi, fixed || !sideHidden); // 오른쪽 칸이 열려 있으면 거기에 같은 그림이 있어서 말풍선엔 안 넣어요
     let panelHtml;
     if (fixed && rest.length) {
       const total = fixSlotCount(m.layer.id, qi), done = total - rest.length;
@@ -3942,7 +4036,8 @@
       add("mood", `${bgName} 바탕`);
       const md = (S.check.altTextDraft.match(/\[분위기:\s*([^\]—]+)/) || [])[1];
       if (md) md.split(",").map((t) => t.trim()).filter(Boolean).forEach((t) => add("mood", t));
-      ((S.doc.document && S.doc.document.artLayers) || []).filter((a2) => a2.name && !/배경|background|bg|layer|레이어|rectangle|사각형|group|그룹|copy|복사|아트워크|artwork|이미지|image/i.test(a2.name)).slice(0, 3).forEach((a2) => add("what", a2.name.replace(/\s*\(.*?\)\s*/g, "")));
+      // 'Raster 2'·'Shape 1'처럼 프로그램이 붙인 이름은 그림 설명이 아니라서 빼요 (12/10)
+      ((S.doc.document && S.doc.document.artLayers) || []).filter((a2) => a2.name && !/배경|background|bg|layer|레이어|rectangle|사각형|group|그룹|copy|복사|아트워크|artwork|이미지|image|raster|shape|vector|smart ?object|untitled|ellipse|polygon|path|blineb|bframeb|bmaskb|clipping|모양|벡터|타원|다각형|개체|제목 없음/i.test(a2.name) && !/^[\s\d_.-]*$|^[a-z\s_-]+\d+$/i.test(a2.name.trim())).slice(0, 3).forEach((a2) => add("what", a2.name.replace(/\s*\(.*?\)\s*/g, "")));
       // 글자 모양: 제목(자리·크기·색·줄 수), 정보 글 배치
       const tl = S.doc.layers.find((l) => S.check.roles[l.id] === "title");
       if (tl && tl.bounds) {
@@ -3973,15 +4068,21 @@
         ${chips.length ? `<div class="alt-chips" role="group" aria-label="${esc(q.title)} — 눌러서 넣기">${chips.map((c, j) => `<button type="button" class="alt-chip${j < (q.key === "mood" ? Math.min(2, (sug.mood || []).length) : (sug[q.key] || []).length) ? " auto" : ""}" data-q="${q.key}" data-v="${esc(c)}">${j < (q.key === "mood" ? Math.min(2, (sug.mood || []).length) : (sug[q.key] || []).length) ? '<span class="alt-auto">자동</span>' : ""}${esc(c)}</button>`).join("")}</div>` : ""}
       </section>`;
     }).join("");
+    // 답한 질문은 번호 대신 ✓ (어디까지 했는지 한눈에, 12/10)
+    const markQ = (key) => {
+      const i = ALT_QS.findIndex((q) => q.key === key), n = document.querySelector(`#altQ_${key}_t .alt-qn`);
+      if (n && i > 0) { const done = !!String(S.alt.ans[key] || "").trim(); n.textContent = done ? "✓" : i; n.classList.toggle("done", done); }
+    };
     ALT_QS.forEach((q) => {
       const el = $("altQ_" + q.key);
       el.value = S.alt.ans[q.key] || "";
-      el.addEventListener("input", () => { S.alt.ans[q.key] = el.value; altSetText(); });
+      markQ(q.key);
+      el.addEventListener("input", () => { S.alt.ans[q.key] = el.value; markQ(q.key); altSetText(); });
     });
     $("altQs").querySelectorAll(".alt-chip").forEach((b) => (b.onclick = () => {
       const q = b.dataset.q, el = $("altQ_" + q), cur = el.value.trim();
       el.value = cur ? cur.replace(/[,.\s]+$/, "") + ", " + b.dataset.v : b.dataset.v;
-      S.alt.ans[q] = el.value; b.classList.add("used"); altSetText(); el.focus();
+      S.alt.ans[q] = el.value; b.classList.add("used"); markQ(q); altSetText(); el.focus();
     }));
   }
   function altReset() {
