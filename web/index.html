@@ -558,10 +558,9 @@
   .home { padding-top: 56px; }
   .hero { gap: 56px; }
   /* 첫 화면 제목: 세 줄을 같은 크기·같은 줄 간격으로 (12/10 사용자 요청: 크기가 제각각이었어요). 강조는 크기 대신 '누구에게나'를 파란색으로 */
-  /* 12/10 다시: 파란 글자는 빼고 세 줄 모두 같은 먹색. 굵기를 조금 덜고 줄 사이를 여유 있게. 강조는 형광펜처럼 옅은 하늘색 띠 */
+  /* 12/10 다시: 세 줄 모두 같은 크기·같은 먹색. 굵기를 조금 덜고 줄 사이를 여유 있게. 파란 글자·형광펜 띠 같은 강조는 빼요 (사용자 요청) */
   h1.chart { margin: 0 0 22px; color: var(--navy); font-size: 50px; font-weight: 680; letter-spacing: -0.035em; line-height: 1.24; }
   h1.chart span { display: block; }
-  h1.chart em { font-style: normal; padding: 0 .04em; background: linear-gradient(transparent 56%, rgba(0,113,227,.22) 56%, rgba(0,113,227,.22) 94%, transparent 94%); }
   @media (max-width: 600px) { h1.chart { font-size: 36px; } }
   .hero .lead { font-size: 18px; color: var(--sub); max-width: 34em; line-height: 1.65; word-break: keep-all; }
   .hero .lead:has(+ .lead) { margin-bottom: 12px; } /* 두 문단 사이는 좁게 */
@@ -1194,7 +1193,7 @@
 <main class="home" id="home" tabindex="-1">
   <section class="hero" aria-labelledby="homeTitle">
     <div>
-      <h1 id="homeTitle" class="chart"><span class="l1">내 포스터,</span> <span class="l2"><em>누구에게나</em></span> <span class="l3">보이고 들릴까요?</span></h1>
+      <h1 id="homeTitle" class="chart"><span class="l1">내 포스터,</span> <span class="l2">누구에게나</span> <span class="l3">보이고 들릴까요?</span></h1>
       <p class="lead">잘 안 보이는 글자를 찾아 고쳐요.<br>저시력, 색각이상인의 눈으로 전후를 비교하고 대체텍스트도 만들어요.</p>
       <div class="cta">
         <button class="btn primary" type="button" id="goStart">포스터 검수</button>
