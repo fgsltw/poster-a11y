@@ -73,6 +73,7 @@
    *   가장 큰 글자가 여럿이면 (11/26, Pride 포스터: FOREVER PROUD · 01 · 06 · 10AM_08PM 이 모두 같은 크기)
    *     ① 일시·장소·가격·접근성 정보가 아니고 ② 글자(숫자 말고)가 있는 것 → ③ 글자가 많은 것 → ④ 위에 있는 것
    */
+  var CONNECTOR = /^\s*(?:vs\.?|v\.?|versus|x|×|&|\+|and|대|와|과)\s*$/i; // 두 이름을 잇는 말만 있는 글자
   var TIE_RATIO = 0.98; // 가장 큰 글자의 98% 이상이면 '같은 크기'로 봐요
   // ---------------------------------------------------------------- 이름표 + 내용 (12/1)
   //   "일시 | 12.3 (목) 오후 2시", "접근성 | 문자통역" 처럼 이름표만 적힌 글자 옆(같은 줄 오른쪽) 또는 바로 아래 글자는
@@ -109,8 +110,11 @@
   // L = policies.labelLayout. 없으면 이름표 짝짓기는 건너뛰어요
   function classify(layers, L) {
     var visible = layers.filter(function (l) { return l.visible !== false && l.text && l.text.trim(); });
-    var max = visible.reduce(function (m, l) { return Math.max(m, l.sizePt || 0); }, 0);
-    var tied = visible.filter(function (l) { return (l.sizePt || 0) >= max * TIE_RATIO; });
+    // 'VS'·'&'·'×'처럼 두 이름을 잇는 말은 가장 커도 제목이 아니에요 (12/9, 축구 포스터: 제목이 'VS'가 됐어요)
+    var candidates = visible.filter(function (l) { return !CONNECTOR.test(l.text); });
+    if (!candidates.length) candidates = visible;
+    var max = candidates.reduce(function (m, l) { return Math.max(m, l.sizePt || 0); }, 0);
+    var tied = candidates.filter(function (l) { return (l.sizePt || 0) >= max * TIE_RATIO; });
     var score = function (l) {
       var info = matchRoles(l.text || "").length > 0;
       var letters = (String(l.text).match(/[A-Za-z\u3131-\uD79D\u3040-\u30FF\u4E00-\u9FFF]/g) || []).length;
@@ -154,6 +158,7 @@
   var DAY_SUFFIX = "(?:\\s*\\([월화수목금토일]\\)|\\s+[월화수목금토일](?![가-힣A-Za-z0-9]))?";
   var MD = "\\d{1,2}\\s*[./]\\s*\\d{1,2}" + DAY_SUFFIX; // 11.8(토)
   var RANGE = "(?:\\s*[~∼〜–—]\\s*|\\s+-\\s+)"; // 11.8~11.10 · 11.8 – 11.10 · 11.8 - 11.10
+  var EN_RANGE = "\\s*[~∼〜–—-]\\s*"; // 영어 날짜 기간 (21-22 July · Aug 31-Sep 22): 붙여 쓴 '-'도 기간이에요
   var DAYS_EN = { sun: "일요일", mon: "월요일", tue: "화요일", wed: "수요일", thu: "목요일", fri: "금요일", sat: "토요일" };
   // 일본어(日月火水木金土)·중국어(一~六, 日·天) 요일
   var DAYS_CJK = { 日: "일요일", 月: "월요일", 火: "화요일", 水: "수요일", 木: "목요일", 金: "금요일", 土: "토요일",
@@ -203,9 +208,27 @@
       if (ap && /上午|早上|午前/.test(ap) && h === 12) h = 0;
       return h + ":" + (half === "半" ? "30" : mm ? ("0" + Number(mm)).slice(-2) : "00");
     });
+    // 영어 기간 (12/9, 예시 PSD: '21-22 JULY' → '21-7월 22일', 'AUG.31 … SEP.22' → 'AUG.2022년 9월 31일'로 읽었어요)
+    //   21-22 July (2026) → (2026년) 7월 21일부터 22일까지
+    s = s.replace(new RegExp("\\b(\\d{1,2})(?:st|nd|rd|th)?" + EN_RANGE + "(\\d{1,2})(?:st|nd|rd|th)?" + DSEP + "*" + MONTH_WORD + "(?:,?\\s*(\\d{4}))?(?!\\d)", "gi"), function (_, a, b, mon, y) {
+      return (y ? y + "년 " : "") + MONTH_NO[mon.toLowerCase()] + "월 " + Number(a) + "일부터 " + Number(b) + "일까지";
+    });
+    //   July 21-22 (, 2026) → 7월 21일부터 22일까지 (9AM-6PM 같은 시각은 빼요)
+    s = s.replace(new RegExp("\\b" + MONTH_WORD + DSEP + "*(\\d{1,2})(?:st|nd|rd|th)?" + EN_RANGE + "(\\d{1,2})(?:st|nd|rd|th)?(?![\\d:]|\\s*[AaPp]\\.?[Mm]\\b)(?:,?\\s*(\\d{4}))?", "gi"), function (_, mon, a, b, y) {
+      return (y ? y + "년 " : "") + MONTH_NO[mon.toLowerCase()] + "월 " + Number(a) + "일부터 " + Number(b) + "일까지";
+    });
+    //   Aug 31 – Sep 22 → 8월 31일부터 9월 22일까지. 'AUG.31      SEP.22'처럼 공백으로만 띄우면 기간인지 몰라서 두 날짜로 읽어요
+    s = s.replace(new RegExp("\\b" + MONTH_WORD + DSEP + "*(\\d{1,2})(?:st|nd|rd|th)?(" + EN_RANGE + "|\\s*,\\s*|\\s+)" + MONTH_WORD + DSEP + "*(\\d{1,2})(?:st|nd|rd|th)?(?![\\d:])(?:,?\\s*(\\d{4}))?", "gi"), function (_, m1, d1, sep, m2, d2, y) {
+      var range = /[~∼〜–—-]/.test(sep);
+      return (y ? y + "년 " : "") + MONTH_NO[m1.toLowerCase()] + "월 " + Number(d1) + "일" + (range ? "부터 " : ", ") +
+        MONTH_NO[m2.toLowerCase()] + "월 " + Number(d2) + "일" + (range ? "까지" : "");
+    });
     // 영어 일·월 순서: 8 November 2026 → 2026년 11월 8일
     //   22nd*Jan23 · 22-Jan-2023 처럼 기호로 잇거나 두 자리 연도가 붙어도 (19:30 같은 시각은 연도로 안 봐요)
-    s = s.replace(new RegExp("\\b(\\d{1,2})(?:st|nd|rd|th)?" + DSEP + "*" + MONTH_WORD + "(?:[\\s*·.\\-/_,']*(\\d{4}|\\d{2})(?![\\d:]))?", "gi"), function (_, d, mon, y) {
+    //   앞에 달 이름이 붙은 숫자(AUG.31 의 31)는 '일·월'의 일이 아니에요
+    var monthBefore = new RegExp("\\b" + MONTH_WORD + DSEP + "*$", "i");
+    s = s.replace(new RegExp("\\b(\\d{1,2})(?:st|nd|rd|th)?" + DSEP + "*" + MONTH_WORD + "(?:[\\s*·.\\-/_,']*(\\d{4}|\\d{2})(?![\\d:]))?", "gi"), function (all, d, mon, y, off, str) {
+      if (monthBefore.test(str.slice(0, off))) return all;
       return (y ? fullYear(y) + "년 " : "") + MONTH_NO[mon.toLowerCase()] + "월 " + Number(d) + "일";
     });
     // 연도가 붙은 날짜 (월·일 규칙보다 먼저)
