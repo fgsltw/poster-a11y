@@ -1181,8 +1181,8 @@
         <label><input type="radio" name="demoEye" value="sr"><span>대체텍스트</span></label>
       </div>
       <div class="pair" id="cmp">
-        <figure><span class="tag l" id="demoTagL">원본</span><p class="say" id="demoSayB" hidden><b>들리는 말</b>“이미지.”<small>대체텍스트가 없으면 이것만 들리거나, 파일 이름이 들려요.</small></p><img id="demoBefore" src="home/car-before-low.jpg" width="720" height="1113" fetchpriority="high" alt="대체텍스트 아직 넣는 중"></figure>
-        <figure><span class="tag r" id="demoTagR">고친 뒤</span><p class="say" id="demoSayA" hidden><b>들리는 말</b>“대체텍스트를 아직 넣는 중이에요.”</p><img id="demoAfter" src="home/car-after-low.jpg" width="720" height="1113" fetchpriority="high" alt="대체텍스트 아직 넣는 중"></figure>
+        <figure><span class="tag l" id="demoTagL">원본</span><p class="say" id="demoSayB" hidden><b>들리는 말</b>“이미지.”<small>대체텍스트가 없으면 이것만 들리거나, 파일 이름이 들려요.</small></p><img id="demoBefore" src="home/car-before-low.jpg" width="720" height="1113" fetchpriority="high" alt="시력 0.3으로 본 원본 포스터 ‘Vintage Sport Car Exhibition’. 전체가 흐릿해서 큰 제목은 보이지만, 빨간 바탕 위 작은 흰 글자인 날짜와 운영 시간은 알아보기 어렵다."></figure>
+        <figure><span class="tag r" id="demoTagR">고친 뒤</span><p class="say" id="demoSayA" hidden><b>들리는 말</b>“전시 포스터 ‘Vintage Sport Car Exhibition(빈티지 스포츠카 전시)’. 더 굿 이벤트가 선보이고 작가 geongong이 기획했다. 2099년 8월 31일부터 9월 22일까지, 매일 오전 9시부터 오후 6시. 서울 동대문구 서울시립대로 163. 자세한 정보는 carexhibitgogo.site.com과 인스타그램 @thegoodexhibition. 위쪽은 빨간 바탕에 흰 굵은 제목, 아래쪽은 흑백 사진으로 은색 옛 스포츠카가 굽은 길을 달려오고, ‘시간을 거슬러 스포츠카의 위엄을 만나 보라’는 문구가 있다. 거칠고 힘찬 옛날 잡지 같은 분위기.”</p><img id="demoAfter" src="home/car-after-low.jpg" width="720" height="1113" fetchpriority="high" alt="시력 0.3으로 본 고친 뒤 포스터. 흐릿해도 짙은 빨강 받침 위에 커진 운영 시간 ‘매일 오전 9시부터 오후 6시’와 날짜가 읽힌다."></figure>
       </div>
       <figcaption class="cap" id="demoCap"><span id="demoNote">시력 0.3으로 본 모습이에요. 작고 흐린 날짜·시간 글자가 고친 뒤 커지고 또렷해져요.</span></figcaption>
     </figure>
@@ -1902,14 +1902,14 @@
   $("goSample").onclick = () => { goStart(); document.querySelector('[data-sample="random"]').click(); };
   route();
   // 원본 ↔ 고친 뒤 비교 손잡이
-  // 대표 포스터: 'VINTAGE SPORT CAR EXHIBTION'(11.psd, 12/4 B 요청 — 다섯 장 중 고친 뒤 변화가 가장 커요). 대체텍스트는 아직 넣는 중
+  // 대표 포스터: 'VINTAGE SPORT CAR EXHIBTION'(11.psd, 12/4 B 요청 — 다섯 장 중 고친 뒤 변화가 가장 커요)
+  //   그림 대체텍스트는 보기마다 그 눈으로 보이는 모습을 적어요. '대체텍스트'(화면 낭독기) 보기의 들리는 말은 포스터 예시 페이지와 같은 글이에요
   //   그림 이름에 포스터 이름(car-)을 붙여요: 예전 노키 그림(home/before-low.jpg)이 브라우저에 남아 있으면 원본은 노키, 고친 뒤는 자동차로 섞여 보였어요 (12/4)
-  const DEMO_ALT = "대체텍스트 아직 넣는 중";
   const DEMO = {
-    low: { note: "시력 0.3으로 본 모습이에요. 작고 흐린 날짜·시간 글자가 고친 뒤 커지고 또렷해져요.", before: DEMO_ALT, after: DEMO_ALT },
-    cvd: { note: "적색맹으로 본 모습이에요. 빨간 바탕이 어둡게 보여도, 고친 뒤엔 날짜·시간이 또렷해요.", before: DEMO_ALT, after: DEMO_ALT },
-    normal: { note: "보통 눈으로 본 모습이에요. 디자인은 그대로, 정보 글자만 조금 바뀌어요.", before: DEMO_ALT, after: DEMO_ALT },
-    sr: { note: "화면 낭독기가 읽어 주는 말이에요. 대체텍스트가 없으면 ‘이미지’라고만 들려요.", before: DEMO_ALT, after: DEMO_ALT, tags: ["대체텍스트 없이", "대체텍스트와 함께"] }
+    low: { note: "시력 0.3으로 본 모습이에요. 작고 흐린 날짜·시간 글자가 고친 뒤 커지고 또렷해져요.", before: "시력 0.3으로 본 원본 포스터 ‘Vintage Sport Car Exhibition’. 전체가 흐릿해서 큰 제목은 보이지만, 빨간 바탕 위 작은 흰 글자인 날짜와 운영 시간은 알아보기 어렵다.", after: "시력 0.3으로 본 고친 뒤 포스터. 흐릿해도 짙은 빨강 받침 위에 커진 운영 시간 ‘매일 오전 9시부터 오후 6시’와 날짜가 읽힌다." },
+    cvd: { note: "적색맹으로 본 모습이에요. 빨간 바탕이 어둡게 보여도, 고친 뒤엔 날짜·시간이 또렷해요.", before: "적색맹으로 본 원본 포스터 ‘Vintage Sport Car Exhibition’. 빨간 바탕이 어두운 올리브색으로 보이고, 그 위 작고 가는 흰 날짜·운영 시간 글자가 바탕에 묻힌다.", after: "적색맹으로 본 고친 뒤 포스터. 정보 글자 뒤에 어두운 받침이 깔리고 운영 시간이 커져서, 날짜와 시간이 또렷하게 보인다." },
+    normal: { note: "보통 눈으로 본 모습이에요. 디자인은 그대로, 정보 글자만 조금 바뀌어요.", before: "원본 포스터 ‘Vintage Sport Car Exhibition’. 위쪽 빨간 바탕에 흰 굵은 제목과 작은 흰 정보 글자(주최, 8월 31일부터 9월 22일까지, 매일 오전 9시부터 오후 6시)가 있고, 아래쪽은 흑백 사진의 은색 옛 스포츠카다.", after: "고친 뒤 포스터. 디자인은 그대로이고, 주최·날짜·운영 시간 글자 뒤에 짙은 빨강 받침이 깔렸으며 운영 시간은 더 크고 줄 간격이 넓어졌다." },
+    sr: { note: "화면 낭독기가 읽어 주는 말이에요. 대체텍스트가 없으면 ‘이미지’라고만 들려요.", before: "대체텍스트 없이 올린 원본 포스터", after: "대체텍스트를 넣은 같은 포스터. 들리는 말은 바로 앞 글과 같아요", tags: ["대체텍스트 없이", "대체텍스트와 함께"] }
   };
   document.querySelectorAll("input[name=demoEye]").forEach((r) => (r.onchange = () => {
     const d = DEMO[r.value], sfx = r.value === "normal" || r.value === "sr" ? "" : "-" + r.value;
