@@ -63,17 +63,24 @@ h1 { font-size: 48px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
 .badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 980px; background: var(--mist); color: var(--sub); letter-spacing: 0; }
 .badge.real { background: var(--blue); color: #fff; }
 .card .meta { color: var(--sub); margin: 0 0 16px; font-size: 15px; }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 640px; }
+/* 원본 | 고친 뒤 상자(고친 포스터 + 대체텍스트). 두 포스터는 같은 폭이에요 */
+.pair { --pw: 280px; display: grid; grid-template-columns: var(--pw) minmax(0, 1fr); gap: 16px; align-items: start; max-width: 1040px; }
 .pair figure { margin: 0; position: relative; border-radius: 12px; overflow: hidden; background: var(--mist); }
 .pair img { display: block; width: 100%; height: auto; }
 .pair figcaption { position: absolute; top: 8px; left: 8px; padding: 3px 10px; border-radius: 980px; font-size: 13px; font-weight: 700; color: #fff; background: rgba(29,29,31,.78); }
-.pair figure.after figcaption { background: var(--blue); }
+.pair .noalt { margin: 8px 2px 0; font-size: 13px; color: var(--sub); word-break: keep-all; }
+.result { border: 2px solid var(--blue); border-radius: 18px; padding: 10px 14px 14px; background: var(--sky); }
+.result-t { display: inline-block; margin: 0 0 10px; padding: 3px 12px; border-radius: 980px; font-size: 13px; font-weight: 700; color: #fff; background: var(--blue); }
+.result-body { display: grid; grid-template-columns: var(--pw) minmax(0, 1fr); gap: 16px; align-items: start; }
+.altex { padding: 14px 16px; border-radius: 12px; background: var(--paper); }
+.altex .altex-t { margin: 0 0 6px; font-size: 14px; font-weight: 700; color: var(--ink); }
+.altex .altex-t span { margin-left: 6px; font-weight: 500; color: var(--sub); }
+.altex p { margin: 0; font-size: 15px; line-height: 1.7; word-break: keep-all; }
+@media (min-width: 861px) { .pair .orig { margin-top: 52px; } } /* 나란히일 때 두 포스터 윗선을 맞춰요 (상자 테두리 · 여백 · '고친 뒤' 표시만큼) */
+@media (max-width: 860px) { .pair { grid-template-columns: minmax(0, 1fr); } .pair .orig { max-width: var(--pw); } }
+@media (max-width: 560px) { .result-body { grid-template-columns: minmax(0, 1fr); } .result-body figure { max-width: var(--pw); } }
 .changes { margin: 16px 0 0; padding-left: 20px; }
 .changes li { margin: 4px 0; }
-/* 포스터 예시: 대체텍스트 예시 (화면 낭독기가 읽어 줄 글) */
-.altex { margin: 16px 0 0; max-width: 640px; padding: 14px 16px; border-radius: 14px; background: var(--mist); }
-.altex h3 { margin: 0 0 6px; font-size: 14px; font-weight: 700; color: var(--sub); }
-.altex p { margin: 0; font-size: 15px; line-height: 1.7; word-break: keep-all; }
 .note { margin-top: 40px; padding: 20px 24px; border-radius: 18px; background: var(--mist); color: #3A3A3C; }
 .note h2 { font-size: 20px; margin: 0 0 6px; }
 .howto { margin: 6px 0 4px; padding-left: 22px; }
