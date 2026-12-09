@@ -298,6 +298,15 @@
   .sfig { margin: 0; min-width: 0; }
   .stages.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
   @media (max-width: 560px) { .stages.two { grid-template-columns: 1fr; } }
+  /* 말풍선을 포스터 옆에 (12/10 사용자 요청: 포스터 위에 뜨면 그림을 가려 답답해요)
+     넓은 화면에서만: 나란히 보기면 두 포스터 사이를 벌려 말풍선 칸을 만들고, 한 장 보기면 오른쪽에 칸을 둬요 */
+  .stages { position: relative; }
+  @media (min-width: 901px) {
+    .stages.bside.two { column-gap: 348px; }
+    .stages.bside.two .sfig:first-child .stage { margin-right: 0; }
+    .stages.bside.two #afterFig .stage { margin-left: 0; }
+    .stages.bside:not(.two) { padding-right: 324px; }
+  }
   .scap { font-size: 13px; font-weight: 700; color: var(--sub); margin: 0 0 4px; text-align: center; }
   .scap span { font-weight: 400; }
   #stageAfter.heaton img { filter: grayscale(.7) brightness(.8); }
@@ -902,6 +911,7 @@
   .bubble { position: absolute; z-index: 3; background: #fff; color: var(--ink); border-radius: 16px; padding: 14px 16px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
   .bubble::before { content: ""; position: absolute; left: 22px; top: -7px; width: 14px; height: 14px; background: #fff; transform: rotate(45deg); border-radius: 2px; }
   .bubble.above::before { top: auto; bottom: -7px; }
+  .bubble.side::before { left: -7px; top: calc(var(--ty, 30px) - 7px); } /* 옆 칸에선 꼬리가 왼쪽 포스터의 그 글자를 가리켜요 */
   .bubble .bstep { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--sub); font-variant-numeric: tabular-nums; }
   .bubble .bn { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 13px; font-weight: 700; }
   .bubble .btitle { margin: 6px 0 2px; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
@@ -1418,7 +1428,9 @@
       </div>
       <div class="stages" id="stages">
         <figure class="sfig"><figcaption class="scap" id="beforeCap" hidden>원본</figcaption>
-          <div class="stage" id="stage"><img id="poster" alt="올린 포스터"><div class="bubble" id="bubble" hidden role="group" aria-labelledby="bTitle"><button type="button" class="bclose" id="bubbleClose" aria-label="말풍선 닫기">×</button><p class="bstep" id="bStep"></p><p class="btitle" id="bTitle"></p><ul class="bissues" id="bIssues"></ul><div class="bfix" id="bPreview"></div><div class="bacts" id="bubbleActs"></div></div><div class="simfx" id="simfx" aria-hidden="true"></div><div class="heat" id="heat" hidden></div><div class="busy">만드는 중…</div></div></figure>
+          <div class="stage" id="stage"><img id="poster" alt="올린 포스터"><div class="simfx" id="simfx" aria-hidden="true"></div><div class="heat" id="heat" hidden></div><div class="busy">만드는 중…</div></div></figure>
+        <!-- 말풍선: 넓은 화면은 포스터 옆 칸에, 좁으면 포스터 위 그 글자 옆에 (placeBubble) -->
+        <div class="bubble" id="bubble" hidden role="group" aria-labelledby="bTitle"><button type="button" class="bclose" id="bubbleClose" aria-label="말풍선 닫기">×</button><p class="bstep" id="bStep"></p><p class="btitle" id="bTitle"></p><ul class="bissues" id="bIssues"></ul><div class="bfix" id="bPreview"></div><div class="bacts" id="bubbleActs"></div></div>
         <figure class="sfig" id="afterFig" hidden><figcaption class="scap">수정본 <span id="afterCapN"></span></figcaption>
           <div class="stage" id="stageAfter"><img id="posterAfter" alt="수정을 적용한 포스터"><div class="heat" id="heatAfter" hidden></div><div class="busy">만드는 중…</div></div></figure>
       </div>
@@ -2713,16 +2725,35 @@
     fillPreviews();
     if (fromPin && window.matchMedia("(max-width: 900px)").matches) (S.detail ? $("guide") : $("bubble")).scrollIntoView({ behavior: "auto", block: "nearest" });
   }
-  // 말풍선: 지금 볼 글자 바로 옆(아래, 자리가 없으면 위)에. 포스터 밖으로 나가지 않게
+  // 말풍선: 넓은 화면은 포스터 옆 칸에 (그 글자 높이에 맞춰, 꼬리가 왼쪽 포스터를 가리켜요).
+  //   칸을 낼 자리가 없으면(휴대폰·좁은 창) 포스터 위 그 글자 바로 아래(자리가 없으면 위)에
+  const SIDE_W = 300, SIDE_GAP = 24;
   function placeBubble() {
-    const b = $("bubble"), stage = $("stage"), m = S.marks[S.step];
-    if (!m || !S.marks.length || S.bubbleOff) { b.hidden = true; return; }
+    const b = $("bubble"), stage = $("stage"), wrap = $("stages"), m = S.marks[S.step];
+    if (!m || !S.marks.length || S.bubbleOff) { b.hidden = true; wrap.classList.remove("bside"); return; }
     b.hidden = false;
+    const two = wrap.classList.contains("two");
+    // 말풍선 칸(300)을 빼도 포스터가 220px 넘게 남을 때만 옆에 둬요
+    const side = window.matchMedia("(min-width: 901px)").matches && (wrap.clientWidth - SIDE_W - SIDE_GAP * 2) / (two ? 2 : 1) >= 220;
+    wrap.classList.toggle("bside", side);
+    b.classList.toggle("side", side);
+    b.classList.remove("tight", "above");
     const W = stage.clientWidth, H = stage.clientHeight;
     if (!W) return;
-    const el = stage.querySelector(`.mark[data-layer="${m.layer.id}"]`), bw = Math.min(300, W - 16);
+    const el = stage.querySelector(`.mark[data-layer="${m.layer.id}"]`);
+    const wr = wrap.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    const ox = sr.left - wr.left, oy = sr.top - wr.top; // 포스터가 말풍선 기준 칸(#stages) 안 어디에 있는지
+    if (side) {
+      b.style.width = SIDE_W + "px";
+      const bh = b.offsetHeight, x = ox + W + SIDE_GAP;
+      const cy = el ? el.offsetTop + el.offsetHeight / 2 : 40; // 글자 가운데 높이
+      const y = Math.max(0, Math.min(H - bh, cy - 34));
+      b.style.setProperty("--ty", Math.max(18, Math.min(bh - 18, cy - y)) + "px");
+      b.style.left = x + "px"; b.style.top = oy + y + "px";
+      return;
+    }
+    const bw = Math.min(300, W - 16);
     b.style.width = bw + "px";
-    b.classList.remove("tight");
     let bh = b.offsetHeight;
     const gap = 12;
     let x = 8, y = 8;
@@ -2736,8 +2767,9 @@
       if (y < 8) y = Math.max(8, Math.min(H - bh - 8, r.t + r.h / 2 - bh / 2));
       b.classList.toggle("above", y < r.t);
     }
-    b.style.left = x + "px"; b.style.top = y + "px";
+    b.style.left = ox + x + "px"; b.style.top = oy + y + "px";
   }
+  if (window.ResizeObserver) new ResizeObserver(() => S.marks && placeBubble()).observe($("stages"));
   if (window.ResizeObserver) new ResizeObserver(() => S.marks && placeBubble()).observe($("stage"));
   // 말풍선 닫기 (X · Esc): 하나씩 고치기(화면 어둡게)도 끝나요. 번호를 누르면 다시 열려요
   function closeBubble() {
@@ -2844,7 +2876,10 @@
     if (vis(bub)) {
       const q = bub.getBoundingClientRect(), cx = q.left + 29, up = bub.classList.contains("above"), y = up ? q.bottom - 1 : q.top + 1, tip = up ? y + 11 : y - 11;
       rr(q, 0, 16);
-      holes.push(`<path d="M${cx - 11} ${y}L${cx} ${tip}L${cx + 11} ${y}Z"/>`); // 말풍선 꼬리
+      if (bub.classList.contains("side")) { // 옆 칸: 왼쪽을 가리키는 꼬리
+        const ty = q.top + (parseFloat(bub.style.getPropertyValue("--ty")) || 30), lx = q.left + 1;
+        holes.push(`<path d="M${lx} ${ty - 11}L${lx - 11} ${ty}L${lx} ${ty + 11}Z"/>`);
+      } else holes.push(`<path d="M${cx - 11} ${y}L${cx} ${tip}L${cx + 11} ${y}Z"/>`); // 말풍선 꼬리
     }
     const W = innerWidth, H = innerHeight;
     f.hidden = false;
