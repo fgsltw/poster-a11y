@@ -1111,7 +1111,20 @@
   .alt-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); gap: 28px; align-items: start; margin-top: 20px; }
   @media (max-width: 900px) { .alt-layout { grid-template-columns: 1fr; } }
   .alt-q { padding: 20px 22px; border: 1px solid var(--hair); border-radius: 18px; margin-bottom: 14px; background: #fff; }
-  .alt-q:first-child { background: #F7FAFF; border-color: #C9DDF7; }
+  .alt-q[data-k="info"] { background: #F7FAFF; border-color: #C9DDF7; }
+  /* 한 번에 질문 하나 (12/10) */
+  .alt-q:not(.cur) { display: none; }
+  .alt-prog { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; }
+  .alt-progn { margin: 0; font-size: 14px; font-weight: 700; color: var(--sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .alt-progbar { flex: 1; display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
+  .alt-progbar li { flex: 1; }
+  .alt-progbar button { display: block; width: 100%; height: 8px; padding: 0; border: 0; border-radius: 980px; background: #E5E5EA; cursor: pointer; }
+  .alt-progbar li.done button { background: #9CC3F5; }
+  .alt-progbar li.cur button { background: var(--blue); }
+  .alt-progbar button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  .alt-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 4px; }
+  .alt-nav #altPrev[hidden] + #altGo { margin-left: auto; }
+  .alt-nav .btn { padding: 11px 22px; font-size: 16px; }
   .alt-q h2 { margin: 0 0 6px; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .alt-q h2 small { font-size: 13px; font-weight: 500; color: var(--sub); }
   .alt-qn { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 14px; font-weight: 700; flex: none; }
@@ -2067,7 +2080,7 @@
     const altQ = (n) => document.querySelectorAll("#altQs .alt-q")[n];
     SETS.alt = { key: "clearview.tour.alt.v1", btn: "altTourOpen", ok: () => !$("altStep").hidden, steps: [
       { t: "글 정보", b: "포스터 글은 자동으로 채웠어요. 빠진 게 있으면 더해 주세요.", sel: () => altQ(0) },
-      { t: "그림 질문", b: "질문에 짧게 답하거나 ‘자동’ 답을 눌러 넣어요.", sel: () => altQ(1) },
+      { t: "한 단계씩", b: "질문에 짧게 답하거나 ‘자동’ 답을 눌러 넣고, ‘다음’으로 넘어가요.", sel: () => document.querySelector("#altQs .alt-nav") },
       { t: "복사하기", b: "답이 오른쪽 글로 바로 합쳐져요. ‘복사’해서 이미지 설명 칸에 붙여 넣어요.", sel: () => document.querySelector("#altStep .alt-acts") || $("altText") }
     ] };
     let cur = SETS.fix, STEPS = cur.steps, KEY = cur.key;
@@ -4109,35 +4122,64 @@
   }
   function renderAltQs() {
     const sug = S.alt.sug || {};
-    $("altQs").innerHTML = ALT_QS.map((q, i) => {
+    // 12/10: 질문을 한 번에 하나씩 (사용자 요청). 위에 진행 막대, 아래에 이전/다음. 오른쪽 글은 답할 때마다 바로 바뀌어요
+    $("altQs").innerHTML = `<div class="alt-prog"><p class="alt-progn" id="altProgN" aria-live="polite"></p><ol class="alt-progbar" aria-label="질문 단계">${ALT_QS.map((q, i) => `<li><button type="button" data-astep="${i}" aria-label="${i + 1}번째 질문: ${esc(q.title)}"></button></li>`).join("")}</ol></div>` + ALT_QS.map((q, i) => {
       const id = "altQ_" + q.key, chips = q.key === "mood" ? (sug.mood || []).slice(0, 2).concat(FEEL) : (sug[q.key] || []);
-      return `<section class="alt-q" aria-labelledby="${id}_t">
+      return `<section class="alt-q" data-k="${q.key}" aria-labelledby="${id}_t">
         <h2 id="${id}_t"><span class="alt-qn">${i === 0 ? "✓" : i}</span>${esc(q.title)}${q.sub ? ` <small>${esc(q.sub)}</small>` : ""}${q.opt ? ` <small>(선택)</small>` : ""}</h2>
         ${q.area ? `<textarea id="${id}" rows="4" aria-labelledby="${id}_t"></textarea>` : `<input id="${id}" type="text" autocomplete="off" placeholder="${esc(q.ph || "")}" aria-labelledby="${id}_t">`}
         ${chips.length ? `<div class="alt-chips" role="group" aria-label="${esc(q.title)} — 눌러서 넣기">${chips.map((c, j) => `<button type="button" class="alt-chip${j < (q.key === "mood" ? Math.min(2, (sug.mood || []).length) : (sug[q.key] || []).length) ? " auto" : ""}" data-q="${q.key}" data-v="${esc(c)}">${j < (q.key === "mood" ? Math.min(2, (sug.mood || []).length) : (sug[q.key] || []).length) ? '<span class="alt-auto">자동</span>' : ""}${esc(c)}</button>`).join("")}</div>` : ""}
       </section>`;
-    }).join("");
+    }).join("") + `<div class="alt-nav"><button class="btn" type="button" id="altPrev">← 이전</button><button class="btn primary" type="button" id="altGo">다음 →</button></div>`;
     // 답한 질문은 번호 대신 ✓ (어디까지 했는지 한눈에, 12/10)
     const markQ = (key) => {
       const i = ALT_QS.findIndex((q) => q.key === key), n = document.querySelector(`#altQ_${key}_t .alt-qn`);
       if (n && i > 0) { const done = !!String(S.alt.ans[key] || "").trim(); n.textContent = done ? "✓" : i; n.classList.toggle("done", done); }
+      const seg = document.querySelector(`#altQs [data-astep="${i}"]`);
+      if (seg) seg.parentElement.classList.toggle("done", !!String(S.alt.ans[key] || "").trim());
     };
     ALT_QS.forEach((q) => {
       const el = $("altQ_" + q.key);
       el.value = S.alt.ans[q.key] || "";
       markQ(q.key);
       el.addEventListener("input", () => { S.alt.ans[q.key] = el.value; markQ(q.key); altSetText(); });
+      if (!q.area) el.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); $("altGo").click(); } });
     });
+    $("altQs").querySelectorAll("[data-astep]").forEach((b) => (b.onclick = () => altGoStep(+b.dataset.astep, true)));
+    $("altPrev").onclick = () => altGoStep(S.alt.step - 1, true);
+    $("altGo").onclick = () => {
+      if (S.alt.step < ALT_QS.length - 1) { altGoStep(S.alt.step + 1, true); return; }
+      // 마지막: 다 만든 글로 (휴대폰은 아래로 내려가요)
+      $("altOutTitle").scrollIntoView({ behavior: "auto", block: "start" });
+      $("copyAlt").focus({ preventScroll: true });
+    };
+    altGoStep(S.alt.step || 0, false);
     $("altQs").querySelectorAll(".alt-chip").forEach((b) => (b.onclick = () => {
       const q = b.dataset.q, el = $("altQ_" + q), cur = el.value.trim();
       el.value = cur ? cur.replace(/[,.\s]+$/, "") + ", " + b.dataset.v : b.dataset.v;
       S.alt.ans[q] = el.value; b.classList.add("used"); markQ(q); altSetText(); el.focus();
     }));
   }
+  // 질문 하나 보이기: 그 카드만 보이고, 진행 막대·버튼 글자를 맞춰요
+  function altGoStep(i, focus) {
+    const n = ALT_QS.length;
+    i = Math.max(0, Math.min(n - 1, i));
+    S.alt.step = i;
+    document.querySelectorAll("#altQs .alt-q").forEach((c, j) => c.classList.toggle("cur", j === i));
+    document.querySelectorAll("#altQs [data-astep]").forEach((b, j) => { b.parentElement.classList.toggle("cur", j === i); if (j === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+    $("altProgN").textContent = `질문 ${i + 1} / ${n}`;
+    $("altPrev").hidden = i === 0;
+    $("altGo").textContent = i === n - 1 ? "다 썼어요" : ALT_QS[i].opt ? "다음 (건너뛰어도 돼요) →" : "다음 →";
+    if (focus) {
+      const el = $("altQ_" + ALT_QS[i].key);
+      if (window.matchMedia("(max-width: 900px)").matches) $("altQs").scrollIntoView({ behavior: "auto", block: "start" });
+      if (el) el.focus({ preventScroll: true });
+    }
+  }
   function altReset() {
     // 엔진 초안에서 [분위기: …] 칸은 빼고 '글 정보'로 써요 (분위기는 질문으로 채워요)
     let info; try { info = altInfoProse(); } catch (e) { info = String(S.check.altTextDraft || "").replace(/\s*\[분위기:[^\]]*\]\.?/, "").trim(); }
-    S.alt = { ans: { info, what: "", where: "", how: "", mood: "", type: "" }, manual: false, sug: null, ready: false };
+    S.alt = { ans: { info, what: "", where: "", how: "", mood: "", type: "" }, manual: false, sug: null, ready: false, step: 0 };
   }
   function showAlt() {
     if (!S.doc) return;
