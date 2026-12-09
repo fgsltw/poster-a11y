@@ -906,7 +906,7 @@
   .pair .tag.l { left: 8px; } .pair .tag.r { left: 8px; background: var(--blue); }
   /* 고치기 화면: 지금 볼 번호 하나만 + 그 자리 밝게(주변은 살짝 어둡게) + 바로 옆 말풍선 */
   #stage .mark:not(.open) { display: none; }
-  #stage .mark.open { box-shadow: 0 0 0 2px #fff, 0 0 0 4000px rgba(0,0,0,.32); border-color: transparent; background: transparent; border-radius: 6px; z-index: 2; }
+  #stage .mark.open { box-shadow: 0 0 0 2px #fff, 0 0 0 5px var(--blue), 0 0 0 9px rgba(0,113,227,.22), 0 0 0 4000px rgba(0,0,0,.16); border-color: transparent; background: transparent; border-radius: 6px; z-index: 2; }
   #stage .mark.open .pin { animation: none; }
   .bubble { position: absolute; z-index: 3; background: #fff; color: var(--ink); border-radius: 16px; padding: 14px 16px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
   .bubble::before { content: ""; position: absolute; left: 22px; top: -7px; width: 14px; height: 14px; background: #fff; transform: rotate(45deg); border-radius: 2px; }
@@ -937,7 +937,7 @@
   /* 하나씩 고치기 중: 지금 볼 곳(번호+말풍선)만 밝게, 나머지는 어둡게. 오른쪽 칸은 다 끝나면 보여요 (12/8 사용자 요청) */
   .fixfocus { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
   .fixfocus svg { display: block; }
-  #work.walking #stage .mark.open { box-shadow: 0 0 0 2px #fff; } /* 어둡게는 위 한 겹으로만 (두 겹이면 포스터만 더 어두워져요) */
+  #work.walking #stage .mark.open { box-shadow: 0 0 0 2px #fff, 0 0 0 5px var(--blue), 0 0 0 9px rgba(0,113,227,.22); } /* 어둡게는 위 한 겹으로만 (두 겹이면 포스터만 더 어두워져요). 강조는 파란 테로 (12/10) */
   /* 오른쪽 칸(자세히)은 처음엔 닫혀 있고 포스터만 넓게. 보기 줄의 '자세히 보기'를 누르면 열려요 (12/9 사용자 요청) */
   #work:not(.detail) .panel { display: none; }
   #work:not(.detail) .layout { grid-template-columns: minmax(280px, 1fr); max-width: 1180px; }
@@ -2720,6 +2720,7 @@
     $("guideBody").innerHTML = popHtml(m, "guideTitle") + `<div class="bacts gacts" id="guideActs" role="group" aria-label="이 곳 고치기"></div>`;
     $("guideLive").textContent = `${k + 1}번째 곳 (전체 ${S.marks.length}곳): “${short(m.layer.text, 20)}”`;
     renderGuideActs();
+    placePins(); // 보이는 번호가 바뀌었으니 자리를 다시 (숨은 번호 자리에 밀려 엉뚱한 곳에 뜨지 않게)
     placeBubble();
     syncWalk();
     fillPreviews();
@@ -2869,7 +2870,7 @@
     const holes = [];
     const rr = (q, pad, rad) => holes.push(`<rect x="${q.left - pad}" y="${q.top - pad}" width="${q.width + pad * 2}" height="${q.height + pad * 2}" rx="${rad}"/>`);
     if (vis(mark)) {
-      rr(mark.getBoundingClientRect(), 3, 8);
+      rr(mark.getBoundingClientRect(), 10, 14); // 파란 테(9px)까지 밝게
       const pin = mark.querySelector(".pin");
       if (vis(pin)) { const q = pin.getBoundingClientRect(); holes.push(`<circle cx="${q.left + q.width / 2}" cy="${q.top + q.height / 2}" r="${Math.max(q.width, q.height) / 2 + 3}"/>`); }
     }
@@ -2883,7 +2884,7 @@
     }
     const W = innerWidth, H = innerHeight;
     f.hidden = false;
-    f.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><mask id="fixFocusMask"><rect width="${W}" height="${H}" fill="#fff"/><g fill="#000">${holes.join("")}</g></mask><rect width="${W}" height="${H}" fill="rgba(29,29,31,.55)" mask="url(#fixFocusMask)"/></svg>`;
+    f.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><mask id="fixFocusMask"><rect width="${W}" height="${H}" fill="#fff"/><g fill="#000">${holes.join("")}</g></mask><rect width="${W}" height="${H}" fill="rgba(29,29,31,.2)" mask="url(#fixFocusMask)"/></svg>`;
   }
   window.addEventListener("scroll", () => placeFocus(), { passive: true, capture: true });
   window.addEventListener("resize", () => placeFocus());
@@ -3032,7 +3033,11 @@
     const stage = $("stage"), W = stage.clientWidth, H = stage.clientHeight, gap = 34;
     if (!W) return;
     const placed = [];
-    const els = [...stage.querySelectorAll(".mark")].map((el) => ({ el, l: el.offsetLeft, t: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }))
+    // 화면에 보이는 번호끼리만 비켜요. 숨은 번호(지금은 고칠 곳 하나만 보여요)는 모두 (0,0)이라
+    //   서로 밀어내며 아래로 쌓였고, 그 번호가 열리면 글자와 먼 곳에 떴어요 (12/10 사용자 제보)
+    const all = [...stage.querySelectorAll(".mark")];
+    all.forEach((el) => { if (!el.getClientRects().length) { el.style.setProperty("--px", "0px"); el.style.setProperty("--py", "0px"); } });
+    const els = all.filter((el) => el.getClientRects().length).map((el) => ({ el, l: el.offsetLeft, t: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }))
       .sort((a, b) => a.t + a.h / 2 - (b.t + b.h / 2));
     els.forEach((m) => {
       const cy = m.t + m.h / 2;
