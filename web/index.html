@@ -2387,6 +2387,7 @@
       runCheck();
       setView("both"); // 처음엔 항상 나란히
       setTimeout(() => Tour.maybeStart(), 700); // 처음 쓰는 사람에게 한 번만 사용 가이드
+      setTimeout(fitFocusView, 900); // 휴대폰: 처음에 포스터의 그 글자와 말풍선이 같이 보이게 (가이드가 뜨면 닫힌 뒤에)
       $("startStatus").textContent = "";
       S.pending = null; syncStart();
     } catch (err) {
@@ -2727,7 +2728,8 @@
     placeBubble();
     syncWalk();
     fillPreviews();
-    if (fromPin && window.matchMedia("(max-width: 900px)").matches) (S.detail ? $("guide") : $("bubble")).scrollIntoView({ behavior: "auto", block: "nearest" });
+    if (fromPin && window.matchMedia("(max-width: 900px)").matches && S.detail) $("guide").scrollIntoView({ behavior: "auto", block: "nearest" });
+    setTimeout(fitFocusView, 120); // 휴대폰: 다음 곳으로 가면 그 글자와 말풍선이 같이 보이게 (미리보기 그림이 들어온 뒤)
   }
   // 말풍선: 넓은 화면은 포스터 옆 칸에 (그 글자 높이에 맞춰, 꼬리가 왼쪽 포스터를 가리켜요).
   //   칸을 낼 자리가 없으면(휴대폰·좁은 창) 포스터 바로 아래에 자리를 잡아요. 포스터는 가리지 않고, 꼬리가 그 글자를 가리켜요 (12/10)
@@ -2884,6 +2886,22 @@
   // 화면이 바뀌거나(고치기 ↔ 대체텍스트) 사용 가이드가 열리고 닫힐 때도 다시 맞춰요
   new MutationObserver(() => requestAnimationFrame(placeFocus)).observe($("work"), { attributes: true, attributeFilter: ["hidden"] });
   new MutationObserver(() => requestAnimationFrame(placeFocus)).observe($("tour"), { attributes: true, attributeFilter: ["hidden"] });
+  // 사용 가이드가 닫히면 (가이드는 말풍선을 화면 위로 올려 둬요) 글자와 말풍선이 같이 보이게 다시 맞춰요
+  new MutationObserver(() => { if ($("tour").hidden) setTimeout(fitFocusView, 60); }).observe($("tour"), { attributes: true, attributeFilter: ["hidden"] });
+  // 휴대폰·좁은 창 (말풍선이 포스터 아래): 지금 고칠 글자와 말풍선이 한 화면에 같이 보이게 꼭 필요한 만큼만 스크롤 (12/10 사용자 요청)
+  //   둘 다 이미 보이면 그대로. 한 화면에 다 안 들어가면 글자를 위 막대 바로 아래에
+  function fitFocusView() {
+    const b = $("bubble");
+    if (!S.marks || !b.classList.contains("dock") || b.hidden || $("work").hidden || !$("tour").hidden) return;
+    const m = S.marks[S.step], mk = m && $("stage").querySelector(`.mark[data-layer="${m.layer.id}"]`);
+    const bar = document.querySelector("#work .bar"), pos = getComputedStyle(bar).position;
+    const head = pos === "sticky" || pos === "fixed" ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+    const top = (mk && mk.getClientRects().length ? mk : $("stage")).getBoundingClientRect().top - 12;
+    const bot = b.getBoundingClientRect().bottom + 12, vh = window.innerHeight;
+    if (top >= head && bot <= vh) return;
+    const dy = bot - top <= vh - head ? (bot > vh ? bot - vh : top - head) : top - head;
+    window.scrollBy(0, dy);
+  }
   // 한 번에 다 고치기 / 다 빼기 (엔진 추천 묶음)
   // 자동으로 모두 고치기: 엔진이 고칠 수 있는 건 다 넣어요
   //   · 기준을 넘는 수정 + 기준에는 못 미쳐도 나아지는 '가장 나은 수정'
