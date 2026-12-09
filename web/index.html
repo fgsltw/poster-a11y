@@ -911,7 +911,12 @@
   .bubble .bissues li + li::before { content: " · "; }
   /* 하나씩 고치기 중: 지금 볼 곳(번호+말풍선)만 밝게, 나머지는 어둡게. 오른쪽 칸은 다 끝나면 보여요 (12/8 사용자 요청) */
   .fixfocus { position: fixed; z-index: 60; border-radius: 18px; box-shadow: 0 0 0 9999px rgba(29,29,31,.55); pointer-events: none; transition: left .2s, top .2s, width .2s, height .2s; }
-  #work.walking .panel { visibility: hidden; }
+  /* 오른쪽 칸(자세히)은 처음엔 닫혀 있고 포스터만 넓게. 보기 줄의 '자세히 보기'를 누르면 열려요 (12/9 사용자 요청) */
+  #work:not(.detail) .panel { display: none; }
+  #work:not(.detail) .layout { grid-template-columns: minmax(280px, 1fr); max-width: 1180px; }
+  .viewbar .detailbtn { margin-left: auto; flex: none; white-space: nowrap; }
+  .viewbar .detailbtn[aria-expanded="true"] { background: var(--sky); border-color: var(--link); color: var(--link); }
+  #work > .layout > .viewer > .status { margin: 10px 0 0; }
   .bacts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
   .bacts .btn.primary { padding: 9px 18px; font-size: 15px; }
   .bacts .linkbtn { font-size: 14px; font-weight: 600; padding: 6px 2px; }
@@ -1379,6 +1384,7 @@
           <label><input type="radio" name="view" value="after"><span>수정본</span></label>
         </div>
         <button type="button" class="btn small heatbtn" id="heatToggle" aria-pressed="false" hidden>정보 전달 지도</button>
+        <button type="button" class="btn small detailbtn" id="detailToggle" aria-expanded="false" aria-controls="sidePanel">자세히 보기</button>
         <div class="field" hidden><label for="sim">다른 눈으로 보기</label>
           <select id="sim">
             <option value="">그대로</option>
@@ -1410,7 +1416,7 @@
       <p class="docnote" id="docnote"></p>
     </section>
 
-    <section class="card panel" aria-label="검사 결과">
+    <section class="card panel" id="sidePanel" aria-label="자세히: 검사 결과">
       <div class="summary" id="summary"></div>
       <p class="sr" id="guideLive" aria-live="polite"></p>
       <details class="more-box heatbox" id="heatBox" hidden>
@@ -2000,8 +2006,7 @@
   function showWork() {
     $("start").hidden = true; $("home").hidden = true; $("finish").hidden = true; $("altStep").hidden = true; $("work").hidden = false;
     markStep("fix");
-    const panel = document.querySelector(".panel");
-    panel.insertBefore($("status"), $("settingsBox"));
+    document.querySelector("#work .viewer").insertBefore($("status"), $("docnote"));
   }
   function showFinish() {
     $("start").hidden = true; $("home").hidden = true; $("work").hidden = true; $("altStep").hidden = true; $("finish").hidden = false;
@@ -2313,6 +2318,7 @@
       }
       S.source = isPdfLike ? "pdf" : "psd";
       S.fileName = file.name; S.psd = psd; S.lpEdited = false; S.seen = new Set(); S.done = new Set(); S.walkDone = false;
+      S.detail = false; $("work").classList.remove("detail"); $("detailToggle").setAttribute("aria-expanded", "false"); $("detailToggle").textContent = "자세히 보기";
       S.purposeInfo = PurposeStore.readFromPsd(psd) || PurposeStore.empty();
       // 시작 화면에서 고른 용도가 있으면 그걸로 (PSD에 저장된 목적보다 우선)
       $("viewer").value = prepViewer();
@@ -2684,7 +2690,7 @@
     placeBubble();
     syncWalk();
     fillPreviews();
-    if (fromPin && window.matchMedia("(max-width: 900px)").matches) $("guide").scrollIntoView({ behavior: "auto", block: "start" });
+    if (fromPin && window.matchMedia("(max-width: 900px)").matches) (S.detail ? $("guide") : $("bubble")).scrollIntoView({ behavior: "auto", block: "nearest" });
   }
   // 말풍선: 지금 볼 글자 바로 옆(아래, 자리가 없으면 위)에. 포스터 밖으로 나가지 않게
   function placeBubble() {
@@ -2715,6 +2721,18 @@
     $("status").textContent = "";
   }
   function syncWalk() { $("work").classList.toggle("walking", walking()); placeFocus(); }
+  // 자세히 보기: 오른쪽 칸 열고 닫기. 포스터를 새로 올리면 늘 닫힌 채로 시작해요. 열면 하나씩 고치기(화면 어둡게)는 끝나요
+  function setDetail(on, focusPanel) {
+    S.detail = on;
+    $("work").classList.toggle("detail", on);
+    const t = $("detailToggle");
+    t.setAttribute("aria-expanded", String(on)); t.textContent = on ? "자세히 닫기" : "자세히 보기";
+    if (!S.marks || !S.marks.length) return;
+    if (on && walking()) { S.walkDone = true; syncWalk(); }
+    renderGuideActs(); placeBubble(); placeFocus();
+    if (on && focusPanel) { $("sidePanel").scrollIntoView({ behavior: "auto", block: "nearest" }); const h = $("guideTitle"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+  }
+  $("detailToggle").onclick = () => setDetail(!S.detail, true);
   function placeFocus() {
     const f = $("fixFocus");
     const m = walking() && $("tour").hidden && !$("work").hidden ? S.marks[S.step] : null;
@@ -2807,9 +2825,12 @@
     const note = `<p class="gstate">${m.doc ? (m.items.every((x) => x.check === "keyInfoAsArt") ? "같은 정보를 대체텍스트나 안내문에도 넣어 주세요." : m.items.every((x) => x.check === "rasterText") ? "그림으로 된 글자는 검사할 수 없어요. 글자 레이어로 바꾼 뒤 다시 올려 주세요." : "배치는 자동으로 바꿀 수 없어요. 오른쪽 그림을 참고해 주세요.") : advisoryOnly ? "참고 항목이라 그대로 둬도 괜찮아요. 고치고 싶으면 오른쪽 ‘고친 뒤’ 그림을 눌러 주세요." : "자동으로 고치기 어려워요. 오른쪽 ‘고친 뒤’ 그림을 눌러 골라 주세요."}</p><button class="btn primary" type="button" data-g="${go}">${goText}</button>`;
     const doneHtml = `<p class="gstate ok">✓ 고쳤어요</p><button class="btn primary" type="button" data-g="${go}">${goText}</button><button class="linkbtn" type="button" data-g="undo">빼기</button>`;
     const fixHtml = `<button class="btn primary" type="button" data-g="fix">고치기</button><button class="linkbtn" type="button" data-g="${go}">건너뛰기</button>`;
-    // 하나씩 고치기 중에는 오른쪽 칸이 안 보이니까, '오른쪽 …' 안내 문장은 말풍선에서 빼요
-    const walkNote = walking() ? note.replace(/<p class="gstate">(.*?)<\/p>/, (_, t) => `<p class="gstate">${t.split(/(?<=요\.)\s*/).filter((x) => x && !/오른쪽/.test(x)).join(" ")}</p>`).replace('<p class="gstate"></p>', "") : note;
-    const bubbleHtml = fixed ? doneHtml : qi.length ? fixHtml : walkNote;
+    // 오른쪽 칸이 안 보이면(닫혀 있거나 하나씩 고치기 중), '오른쪽 …' 안내 문장은 말풍선에서 빼요
+    const sideHidden = walking() || !S.detail;
+    const walkNote = sideHidden ? note.replace(/<p class="gstate">(.*?)<\/p>/, (_, t) => `<p class="gstate">${t.split(/(?<=요\.)\s*/).filter((x) => x && !/오른쪽/.test(x)).join(" ")}</p>`).replace('<p class="gstate"></p>', "") : note;
+    let bubbleHtml = fixed ? doneHtml : qi.length ? fixHtml : walkNote;
+    // 오른쪽 칸이 닫혀 있으면 말풍선에서 이전으로 가고, 자세한 설명(고친 뒤 그림 등)을 열 수 있게
+    if (sideHidden) bubbleHtml += (k > 0 ? `<button class="linkbtn" type="button" data-g="prev">← 이전</button>` : "") + `<button class="linkbtn bmore" type="button" data-g="detail" aria-controls="sidePanel">자세히 보기</button>`;
     let panelHtml;
     if (fixed && rest.length) {
       const total = fixSlotCount(m.layer.id, qi), done = total - rest.length;
@@ -2837,6 +2858,7 @@
       }
       if (g === "next") goStep(k + 1);
       if (g === "prev") goStep(k - 1);
+      if (g === "detail") { setDetail(true, true); return; }
       if (g === "finish" && walk) { endWalk(); goStep(k); focusGuide(false); return; }
       if (g === "finish") { document.querySelector('#work .stepbtn[data-go="alt"]').click(); return; }
       focusGuide(fromPanel);
