@@ -1108,8 +1108,9 @@
   .altwrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 64px; }
   .altwrap h1 { font-size: 48px; font-weight: 700; letter-spacing: -0.045em; line-height: 1.15; margin: 0 0 10px; }
   @media (max-width: 600px) { .altwrap h1 { font-size: 32px; } .altwrap { padding: 20px 16px 48px; } }
-  .alt-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); gap: 28px; align-items: start; margin-top: 20px; }
-  @media (max-width: 900px) { .alt-layout { grid-template-columns: 1fr; } }
+  /* 12/10: ㄱ자 배치 대신 — 왼쪽에 포스터(따라 내려와요), 오른쪽에 위에서 아래로 한 줄: 질문 → 만들어진 글 → 결과 확인 (사용자 요청) */
+  .alt-layout { display: grid; grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.2fr); gap: 32px; align-items: start; margin-top: 20px; }
+  @media (max-width: 900px) { .alt-layout { grid-template-columns: 1fr; gap: 16px; } }
   .alt-q { padding: 20px 22px; border: 1px solid var(--hair); border-radius: 18px; margin-bottom: 14px; background: #fff; }
   .alt-q[data-k="info"] { background: #F7FAFF; border-color: #C9DDF7; }
   /* 한 번에 질문 하나 (12/10) */
@@ -1138,10 +1139,9 @@
   .alt-chip.auto { border-color: #9CC3F5; background: #F5F9FF; }
   .alt-chip.used { opacity: .55; }
   .alt-auto { font-size: 11px; font-weight: 700; color: var(--blue); margin-right: 6px; }
-  .alt-out { position: sticky; top: 16px; padding: 22px; border-radius: 22px; background: #F5F9FF; border: 1px solid #C9DDF7; }
-  @media (max-width: 900px) { .alt-out { position: static; } }
+  .alt-out { margin-top: 22px; padding: 22px; border-radius: 22px; background: #F5F9FF; border: 1px solid #C9DDF7; }
   .alt-out h2 { margin: 0 0 4px; font-size: 20px; font-weight: 700; }
-  .alt-out #altText { width: 100%; box-sizing: border-box; min-height: 200px; padding: 14px; border: 1px solid #C7C7CC; border-radius: 14px; font: inherit; font-size: 16px; line-height: 1.7; background: #fff; resize: vertical; }
+  .alt-out #altText { width: 100%; box-sizing: border-box; min-height: 150px; padding: 14px; border: 1px solid #C7C7CC; border-radius: 14px; font: inherit; font-size: 16px; line-height: 1.7; background: #fff; resize: vertical; }
   .alt-next { margin-top: 16px; display: flex; justify-content: flex-end; }
   .alt-next .btn { padding: 12px 24px; font-size: 16px; }
   /* 받기 화면: 다 쓴 대체텍스트 (작게) */
@@ -1150,10 +1150,10 @@
   .altdone p { margin: 0; font-size: 14px; line-height: 1.6; color: #3A3A3C; }
   .altdone-acts { display: flex; gap: 12px; align-items: center; flex: none; }
   @media (max-width: 600px) { .altdone { flex-direction: column; } }
-  .alt-poster { margin: 0 0 16px; text-align: center; }
-  .alt-poster img { display: block; max-width: 100%; max-height: 38vh; margin: 0 auto; border-radius: 10px; box-shadow: 0 1px 6px rgba(0,0,0,.12); background: #fff; }
+  .alt-poster { position: sticky; top: 16px; margin: 0; padding: 18px; border-radius: 22px; background: var(--paper, #F5F5F7); text-align: center; }
+  .alt-poster img { display: block; max-width: 100%; max-height: calc(100vh - 80px); margin: 0 auto; border-radius: 10px; box-shadow: 0 1px 6px rgba(0,0,0,.12); background: #fff; }
   .alt-poster figcaption { margin-top: 6px; font-size: 13px; color: var(--sub); }
-  @media (max-width: 900px) { .alt-out { order: -1; } .alt-poster img { max-height: 32vh; } }
+  @media (max-width: 900px) { .alt-poster { position: static; padding: 12px; } .alt-poster img { max-height: 32vh; } }
   /* 보이는 정보 + 들리는 정보 (12/1 문제 정의) */
   .how { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
   .how::before { right: calc((100% - 96px) / 4 - 32px); }
@@ -1580,12 +1580,11 @@
     <div class="alt-head"><h1 tabindex="-1">대체텍스트</h1><button class="linkbtn tourbtn" type="button" id="altTourOpen">사용 가이드</button></div>
     <p class="alt-why" hidden></p>
     <div class="alt-layout">
-      <div>
+      <figure class="alt-poster"><img id="altPoster" alt="지금 설명하고 있는 포스터 (대체텍스트를 쓰는 동안 보는 그림)"></figure>
+      <div class="alt-flow">
         <p class="alt-autonote" hidden></p>
         <div class="alt-qs" id="altQs"></div>
-      </div>
-      <aside class="alt-out" aria-labelledby="altOutTitle">
-        <figure class="alt-poster"><img id="altPoster" alt="지금 설명하고 있는 포스터 (대체텍스트를 쓰는 동안 보는 그림)"></figure>
+      <section class="alt-out" aria-labelledby="altOutTitle">
         <h2 id="altOutTitle">만들어진 대체텍스트</h2>
         <p class="alt-hint" id="altMode"></p>
         <textarea id="altText" rows="9" aria-describedby="altMode"></textarea>
@@ -1604,7 +1603,8 @@
           </ul>
         </details>
         <div class="alt-next"><button class="btn primary" type="button" id="altNext">다음: 결과 확인 →</button></div>
-      </aside>
+      </section>
+      </div>
     </div>
   </div>
 </section>
