@@ -910,7 +910,9 @@
   .bubble .bissues li { display: inline; }
   .bubble .bissues li + li::before { content: " · "; }
   /* 하나씩 고치기 중: 지금 볼 곳(번호+말풍선)만 밝게, 나머지는 어둡게. 오른쪽 칸은 다 끝나면 보여요 (12/8 사용자 요청) */
-  .fixfocus { position: fixed; z-index: 60; border-radius: 18px; box-shadow: 0 0 0 9999px rgba(29,29,31,.55); pointer-events: none; transition: left .2s, top .2s, width .2s, height .2s; }
+  .fixfocus { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+  .fixfocus svg { display: block; }
+  #work.walking #stage .mark.open { box-shadow: 0 0 0 2px #fff; } /* 어둡게는 위 한 겹으로만 (두 겹이면 포스터만 더 어두워져요) */
   /* 오른쪽 칸(자세히)은 처음엔 닫혀 있고 포스터만 넓게. 보기 줄의 '자세히 보기'를 누르면 열려요 (12/9 사용자 요청) */
   #work:not(.detail) .panel { display: none; }
   #work:not(.detail) .layout { grid-template-columns: minmax(280px, 1fr); max-width: 1180px; }
@@ -2736,13 +2738,26 @@
   function placeFocus() {
     const f = $("fixFocus");
     const m = walking() && $("tour").hidden && !$("work").hidden ? S.marks[S.step] : null;
-    const els = m ? [$("bubble"), $("stage").querySelector(`.mark[data-layer="${m.layer.id}"]`)].filter((e) => e && !e.hidden && e.getClientRects().length) : [];
-    if (!els.length) { f.hidden = true; return; }
-    let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
-    els.forEach((e) => { const q = e.getBoundingClientRect(); l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom); });
-    const pad = 10;
+    const vis = (e) => e && !e.hidden && e.getClientRects().length;
+    const bub = $("bubble"), mark = m && $("stage").querySelector(`.mark[data-layer="${m.layer.id}"]`);
+    if (!m || (!vis(bub) && !vis(mark))) { f.hidden = true; return; }
+    // 글자 상자 · 번호 · 말풍선(꼬리까지) 모양대로만 밝게 뚫어요. 둘을 감싼 큰 네모로 뚫으면
+    //   사이에 낀 포스터 조각과 포스터 밖 흰 바탕이 군데군데 밝게 남아 지저분해 보였어요 (12/9 사용자 요청)
+    const holes = [];
+    const rr = (q, pad, rad) => holes.push(`<rect x="${q.left - pad}" y="${q.top - pad}" width="${q.width + pad * 2}" height="${q.height + pad * 2}" rx="${rad}"/>`);
+    if (vis(mark)) {
+      rr(mark.getBoundingClientRect(), 3, 8);
+      const pin = mark.querySelector(".pin");
+      if (vis(pin)) { const q = pin.getBoundingClientRect(); holes.push(`<circle cx="${q.left + q.width / 2}" cy="${q.top + q.height / 2}" r="${Math.max(q.width, q.height) / 2 + 3}"/>`); }
+    }
+    if (vis(bub)) {
+      const q = bub.getBoundingClientRect(), cx = q.left + 29, up = bub.classList.contains("above"), y = up ? q.bottom - 1 : q.top + 1, tip = up ? y + 11 : y - 11;
+      rr(q, 0, 16);
+      holes.push(`<path d="M${cx - 11} ${y}L${cx} ${tip}L${cx + 11} ${y}Z"/>`); // 말풍선 꼬리
+    }
+    const W = innerWidth, H = innerHeight;
     f.hidden = false;
-    Object.assign(f.style, { left: l - pad + "px", top: t - pad + "px", width: r - l + pad * 2 + "px", height: b - t + pad * 2 + "px" });
+    f.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><mask id="fixFocusMask"><rect width="${W}" height="${H}" fill="#fff"/><g fill="#000">${holes.join("")}</g></mask><rect width="${W}" height="${H}" fill="rgba(29,29,31,.55)" mask="url(#fixFocusMask)"/></svg>`;
   }
   window.addEventListener("scroll", () => placeFocus(), { passive: true, capture: true });
   window.addEventListener("resize", () => placeFocus());
