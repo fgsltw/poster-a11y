@@ -1342,7 +1342,7 @@
   <p class="picked" id="picked" hidden><span class="pk-ic" aria-hidden="true">✓</span> <b id="pickedName"></b> <span id="pickedSize"></span> <button class="linkbtn" type="button" id="pickAgain">다른 파일 고르기</button></p>
   <input id="file" type="file" accept=".psd,.pdf,.ai,application/pdf" hidden>
   <div class="samples" hidden>
-    <button class="linkbtn" type="button" data-sample="random" data-medium="sns" data-usage="info">PSD 예시</button>
+    <button class="linkbtn" type="button" data-sample="sample-echoes.psd" data-medium="wall" data-usage="info">PSD 예시</button>
     <button class="linkbtn" type="button" data-sample="sample-noki.pdf" data-medium="sns" data-usage="info">PDF 예시</button>
   </div>
   </div></div>
@@ -1942,7 +1942,7 @@
   $("start").querySelector("h1").tabIndex = -1;
   const goStart = () => { if (location.hash === "#start") route(); else location.hash = "start"; };
   $("goStart").onclick = goStart; $("goStart2").onclick = goStart;
-  $("goSample").onclick = () => { goStart(); document.querySelector('[data-sample="random"]').click(); };
+  $("goSample").onclick = () => { goStart(); document.querySelector('[data-sample="sample-echoes.psd"]').click(); };
   route();
   // 원본 ↔ 고친 뒤 비교 손잡이
   // 대표 포스터: 'VINTAGE SPORT CAR EXHIBTION'(11.psd, 12/4 B 요청 — 다섯 장 중 고친 뒤 변화가 가장 커요)
@@ -2307,17 +2307,9 @@
   window.addEventListener("drop", (e) => { if (!hasFiles(e)) return; e.preventDefault(); dropOff(); const f = e.dataTransfer.files[0]; if (f) take(f); });
   input.onchange = () => input.files[0] && take(input.files[0]);
   $("another").onclick = () => { input.value = ""; input.click(); };
-  // '샘플로 해보기': 포스터 예시 둘러보기에 쓴 포스터 중 하나를 무작위로 (12/4 B 요청. 11.psd는 200MB라 빼요)
-  //   예시 포스터는 tools/make-small-psd.js 로 줄인 PSD예요 (검사 결과는 원본과 거의 같아요). 바로 앞에 연 샘플은 다시 고르지 않아요
-  const RANDOM_SAMPLES = ["sample-digital.psd", "sample-noki.psd", "sample-fish.psd", "sample-light.psd"];
-  function pickSample() {
-    let last = null;
-    try { last = sessionStorage.getItem("lastSample"); } catch (e) { /* 저장 못 해도 괜찮아요 */ }
-    const pool = RANDOM_SAMPLES.filter((f) => f !== last);
-    const f = pool[Math.floor(Math.random() * pool.length)];
-    try { sessionStorage.setItem("lastSample", f); } catch (e) { /* 저장 못 해도 괜찮아요 */ }
-    return f;
-  }
+  // '예시 포스터로 해보기': 우리 검사를 가장 잘 보여 주는 대표 포스터 하나로 (12/10 사용자 요청. 전에는 예시 넷 중 무작위, 12/4 B 요청)
+  //   samples/sample-echoes.psd = 받은 포스터 15개 중 3.psd ('ECHOES IN MOTION', A3 공연 포스터)를 tools/make-small-psd.js 로 줄인 것
+  //   고를 곳 8개, 문제 종류 5가지(대비·크기·굵기·글꼴·위계), 고치는 방법 4가지(색·크기·굵기·배경 띠), 한글 정보(일시·장소·가격·출연·점멸 조명 안내)가 대체텍스트로 이어져요
   document.querySelectorAll("[data-sample]").forEach((b) => (b.onclick = async () => {
     // 샘플마다 어울리는 쓰는 곳 (색 샘플은 벽에 붙이는 큰 현수막)
     ["medium", "usage"].forEach((k) => { const v = b.dataset[k]; const r = v && document.querySelector(`input[name=${k === "medium" ? "medium0" : "usage"}][value=${v}]`); if (r) r.checked = true; });
@@ -2326,7 +2318,7 @@
     $("startStatus").textContent = "예시 포스터를 불러오는 중…";
     try {
       // 샘플은 하루 동안 브라우저에 저장돼요(vercel.json). 바뀌었는지 서버에 물어보고, 그대로면 저장한 것을 써요 (12/4, 샘플을 새 포스터로 바꾼 뒤 옛 샘플이 열리던 문제)
-      const name = b.dataset.sample === "random" ? pickSample() : b.dataset.sample;
+      const name = b.dataset.sample;
       const res = await fetch(SAMPLE_BASE + name, { cache: "no-cache" });
       if (!res.ok) throw new Error(res.status);
       // 예시도 내 파일처럼 올려 두기만 하고, 목적·보는 사람을 고른 뒤 '검사 시작'을 기다려요 (12/8 B 요청: 고를 틈 없이 바로 검사로 넘어갔어요)

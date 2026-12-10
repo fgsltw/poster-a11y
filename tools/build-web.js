@@ -30,9 +30,8 @@ const FILES = [
   ["engine/roles.js", "engine/roles.js"],
   ["engine/engine.js", "engine/engine.js"],
   ["samples/sample-noki.psd", "samples/sample-noki.psd"],
-  ["samples/sample-digital.psd", "samples/sample-digital.psd"],
-  ["samples/sample-fish.psd", "samples/sample-fish.psd"],
-  ["samples/sample-light.psd", "samples/sample-light.psd"],
+  // 예시 포스터로 해보기: 대표 포스터 하나 (12/10). 전에 무작위로 쓰던 digital·fish·light 는 배포에서 빼요 (저장소·테스트에는 남아요)
+  ["samples/sample-echoes.psd", "samples/sample-echoes.psd"],
   ["samples/sample-noki.pdf", "samples/sample-noki.pdf"],
   ["samples/sample-poster.psd", "samples/sample-poster.psd"],
   ["samples/sample-poster-cmyk.psd", "samples/sample-poster-cmyk.psd"],
