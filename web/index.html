@@ -941,7 +941,7 @@
   .fixfocus { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
   .fixfocus svg { display: block; }
   #work.walking #stage .mark.open { box-shadow: 0 0 0 2px #fff, 0 0 0 5px var(--blue), 0 0 0 9px rgba(0,113,227,.22); } /* 어둡게는 위 한 겹으로만 (두 겹이면 포스터만 더 어두워져요). 강조는 파란 테로 (12/10) */
-  /* 오른쪽 칸(자세히)은 처음엔 닫혀 있고 포스터만 넓게. 보기 줄의 '수정 과정 펼치기'를 누르면 열려요 (12/9 사용자 요청) */
+  /* 오른쪽 칸(자세히)은 처음엔 닫혀 있고 포스터만 넓게. 보기 줄의 '과정 보기'를 누르면 열려요 (12/9 사용자 요청) */
   #work:not(.detail) .panel { display: none; }
   #work:not(.detail) .layout { grid-template-columns: minmax(280px, 1fr); max-width: 1180px; }
   .viewbar .detailbtn { margin-left: auto; flex: none; white-space: nowrap; }
@@ -1427,7 +1427,7 @@
           <label><input type="radio" name="view" value="after"><span>수정본</span></label>
         </div>
         <button type="button" class="btn small heatbtn" id="heatToggle" aria-pressed="false" hidden>정보 전달 지도</button>
-        <button type="button" class="btn small detailbtn" id="detailToggle" aria-expanded="false" aria-controls="sidePanel">수정 과정 펼치기</button>
+        <button type="button" class="btn small detailbtn" id="detailToggle" aria-expanded="false" aria-controls="sidePanel">과정 보기</button>
         <div class="field" hidden><label for="sim">다른 눈으로 보기</label>
           <select id="sim">
             <option value="">그대로</option>
@@ -2367,7 +2367,7 @@
       }
       S.source = isPdfLike ? "pdf" : "psd";
       S.fileName = file.name; S.psd = psd; S.lpEdited = false; S.seen = new Set(); S.done = new Set(); S.walkDone = false; S.bubbleOff = false;
-      S.detail = false; $("work").classList.remove("detail"); $("detailToggle").setAttribute("aria-expanded", "false"); $("detailToggle").textContent = "수정 과정 펼치기";
+      S.detail = false; $("work").classList.remove("detail"); $("detailToggle").setAttribute("aria-expanded", "false"); $("detailToggle").textContent = "과정 보기";
       S.purposeInfo = PurposeStore.readFromPsd(psd) || PurposeStore.empty();
       // 시작 화면에서 고른 용도가 있으면 그걸로 (PSD에 저장된 목적보다 우선)
       $("viewer").value = prepViewer();
@@ -2854,12 +2854,12 @@
     $("status").textContent = "";
   }
   function syncWalk() { $("work").classList.toggle("walking", walking()); placeFocus(); }
-  // 수정 과정 펼치기: 오른쪽 칸 열고 닫기. 포스터를 새로 올리면 늘 닫힌 채로 시작해요. 열면 하나씩 고치기(화면 어둡게)는 끝나요
+  // 과정 보기: 오른쪽 칸 열고 닫기. 포스터를 새로 올리면 늘 닫힌 채로 시작해요. 열면 하나씩 고치기(화면 어둡게)는 끝나요
   function setDetail(on, focusPanel) {
     S.detail = on;
     $("work").classList.toggle("detail", on);
     const t = $("detailToggle");
-    t.setAttribute("aria-expanded", String(on)); t.textContent = on ? "수정 과정 접기" : "수정 과정 펼치기";
+    t.setAttribute("aria-expanded", String(on)); t.textContent = on ? "과정 닫기" : "과정 보기";
     if (!S.marks || !S.marks.length) return;
     if (on && walking()) { S.walkDone = true; syncWalk(); }
     renderGuideActs(); placeBubble(); placeFocus();
@@ -2996,7 +2996,7 @@
     let bubbleHtml = fixed ? doneHtml : qi.length ? fixHtml : walkNote;
     // 오른쪽 칸이 닫혀 있으면 말풍선에서 이전으로 가고, 자세한 설명(고친 뒤 그림 등)을 열 수 있게
     // '← 이전'은 말풍선 맨 위 줄(1 / 5 옆)에 두어 아래 버튼이 한 줄에 들어가게 해요
-    if (sideHidden) bubbleHtml += `<button class="linkbtn bmore" type="button" data-g="detail" aria-controls="sidePanel">수정 과정 펼치기</button>`;
+    if (sideHidden) bubbleHtml += `<button class="linkbtn bmore" type="button" data-g="detail" aria-controls="sidePanel">과정 보기</button>`;
     if (k > 0) {
       $("bStep").insertAdjacentHTML("beforeend", `<button class="linkbtn bback" type="button">← 이전</button>`);
       $("bStep").querySelector(".bback").onclick = () => { goStep(k - 1); focusGuide(false); };
