@@ -7,7 +7,8 @@
  * 예시로 보여 주기 좋게 원본을 조금 다듬은 뒤 tools/make-small-psd.js 와 같은 방법으로 줄여요.
  *   - 작은 정보 글자(일시·장소·장르·출연·안내)를 실제 A3 포스터에서 쓸 만한 크기로 키워요 (원본은 1cm도 안 되게 작아서 비현실적이었어요)
  *   - 큰 제목을 조금 줄여요 (230 → 205px). 고친 뒤 커진 정보 글자가 MOTION 과 붙지 않게
- *   - 출연은 맨 아래 줄 오른쪽으로, 장소는 일시와 조금 띄워서 옮겨요 (고칠 때 글자를 키울 자리가 생겨요)
+ *   - 출연은 한글 제목 아래 왼쪽으로, 장소는 일시와 조금 띄워서 옮겨요 (고칠 때 글자를 키울 자리가 생겨요. 맨 아래 안내 줄은 혼자 남아요)
+ *   - 높이 2000px 로 줄여요 (1500px 에서는 고친 뒤 커진 글자가 흐렸어요)
  *   - 그 글자 색을 '어둡지만 보이는' 색으로 바꿔요 (원본은 배경과 거의 같아서 아예 안 보였어요).
  *     그래도 저시력 기준(7:1)에는 한참 모자라서, 고치면 확 또렷해지는 차이가 보여요
  *   - 제목을 짙은 빨강(#C81E1E)으로 바꿔요. 보통 눈에는 파란 띠 위 빨강이 또렷하지만, 적색맹 눈에는 빨강이 어두워져서
@@ -27,22 +28,25 @@ const EDITS = {
   "장르": { px: 34, color: "#7E7C88" },
   "일시": { color: "#6274C4" }, // 길어서 키우면 제목(MOTION) 자리까지 넘어가요. 색만
   "장소": { px: 36, color: "#6274C4" },
-  "출연": { px: 20, color: "#7A7884" }, // 더 키우면 제목 자리까지 넘어가요
+  "출연": { px: 24, color: "#7A7884" }, // 한글 제목 아래 왼쪽으로 옮겨요 (MOVES)
   "안내": { px: 28, color: "#6A6874" },
   // 230 → 205: 고칠 때 오른쪽 정보 글자가 커져도 MOTION 과 붙지 않게
   // 색은 짙은 빨강: 보통 눈에는 파란 띠 위 빨강이 또렷하지만, 적색맹 눈에는 빨강이 어두워져 파란 띠 위에서 사라져요 (대비 1.0:1)
   "제목": { px: 205, color: "#C81E1E" }
 };
-// 레이어 이름 → 아래로 옮기기(px). 고칠 때 글자를 키울 자리가 있게: 출연은 맨 아래 줄 오른쪽(안내와 같은 줄)으로, 장소는 일시와 사이를 띄워요
-const MOVES = { "출연": 210, "장소": 36, "한글 제목": -46 }; // 한글 제목은 작아진 제목을 따라 올려요 (원래처럼 바짝 붙어 있게)
-const HEIGHT = 1500;
+// 레이어 이름 → 옮기기 [가로, 세로](px, 원본 기준). 고칠 때 글자를 키울 자리가 있게
+//   출연: 한글 제목 아래 왼쪽 (오른쪽 끝 1640 → 774, 글자 왼쪽이 안내와 같은 151쯤). 맨 아래 안내 줄은 혼자 남아 오른쪽으로 1.5배까지 커질 수 있어요
+//   장소: 일시와 사이를 띄워요 · 한글 제목: 작아진 제목을 따라 올려요 (원래처럼 바짝 붙어 있게)
+const MOVES = { "출연": [-866, 100], "장소": [0, 36], "한글 제목": [0, -46] };
+// 2000px: 1500px 에서는 고친 뒤 커진 글자가 흐렸어요 (12/10)
+const HEIGHT = 2000;
 
-function moveDown(layers, name, dy) {
+function moveLayer(layers, name, dx, dy) {
   for (const l of layers || []) {
-    if (l.children) { if (moveDown(l.children, name, dy)) return true; continue; }
+    if (l.children) { if (moveLayer(l.children, name, dx, dy)) return true; continue; }
     if (l.name !== name) continue;
-    l.top += dy; l.bottom += dy;
-    if (l.text && Array.isArray(l.text.transform)) l.text.transform[5] += dy;
+    l.left += dx; l.right += dx; l.top += dy; l.bottom += dy;
+    if (l.text && Array.isArray(l.text.transform)) { l.text.transform[4] += dx; l.text.transform[5] += dy; }
     return true;
   }
   return false;
@@ -54,7 +58,7 @@ function main() {
   if (path.resolve(input) === path.resolve(output)) { console.error("원본 파일을 덮어쓸 수 없어요."); process.exit(1); }
 
   const psd = agPsd.readPsd(fs.readFileSync(input), { useImageData: true });
-  for (const [name, dy] of Object.entries(MOVES)) if (!moveDown(psd.children, name, dy)) throw new Error("이 레이어가 없어요: " + name);
+  for (const [name, [dx, dy]] of Object.entries(MOVES)) if (!moveLayer(psd.children, name, dx, dy)) throw new Error("이 레이어가 없어요: " + name);
   const data = extractFromPsd(psd, { fileName: path.basename(input) });
   const ppi = data.document.ppi;
   const fixes = [];

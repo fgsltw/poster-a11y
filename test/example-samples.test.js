@@ -37,12 +37,12 @@ for (const c of CASES) {
 
 // 대표 예시 포스터 (12/10): 받은 포스터 15개 중 3.psd 'ECHOES IN MOTION'을 tools/make-echoes-psd.js 로 다듬고 줄인 것.
 //   첫 화면 '예시 포스터로 해보기'가 이 파일을 열어요
-test("sample-echoes.psd: 대표 예시 — 10MB 이하, 글자 레이어 8개, 글자 7개에 문제, 문제·고치는 방법 여러 가지", () => {
+test("sample-echoes.psd: 대표 예시 — 16MB 이하(2000px), 글자 레이어 8개, 글자 7개에 문제, 문제·고치는 방법 여러 가지", () => {
   const file = path.join(__dirname, "..", "samples", "sample-echoes.psd");
-  assert.ok(fs.statSync(file).size < 10 * 1e6);
+  assert.ok(fs.statSync(file).size < 16 * 1e6);
   const d = read("sample-echoes.psd");
   assert.equal(d.layers.length, 8);
-  assert.ok(d.document.heightPx <= 1500);
+  assert.ok(d.document.heightPx <= 2000);
   const r = E.checkDocument(d, { medium: "wall", viewer: "low" });
   const bad = r.results.filter((x) => x.status === "fail" || x.status === "warn");
   assert.equal(new Set(bad.filter((x) => x.layerId != null).map((x) => x.layerId)).size, 7);
