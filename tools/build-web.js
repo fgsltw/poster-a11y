@@ -31,11 +31,12 @@ const FILES = [
   ["engine/engine.js", "engine/engine.js"],
   ["samples/sample-noki.psd", "samples/sample-noki.psd"],
   // 예시 포스터로 해보기: 대표 포스터 하나 (12/10). 전에 무작위로 쓰던 digital·fish·light 는 배포에서 빼요 (저장소·테스트에는 남아요)
-  ["samples/sample-echoes.psd", "samples/sample-echoes.psd"],
+  ["samples/sample-garden.psd", "samples/sample-garden.psd"],
   ["samples/sample-noki.pdf", "samples/sample-noki.pdf"],
   ["samples/sample-poster.psd", "samples/sample-poster.psd"],
   ["samples/sample-poster-cmyk.psd", "samples/sample-poster-cmyk.psd"],
   ["samples/sample-color.psd", "samples/sample-color.psd"],
+  ["samples/sample-uos.psd", "samples/sample-uos.psd"],
   ["web/home/car-before.jpg", "home/car-before.jpg"],
   ["web/home/car-after.jpg", "home/car-after.jpg"],
   ["web/home/car-before-low.jpg", "home/car-before-low.jpg"],
