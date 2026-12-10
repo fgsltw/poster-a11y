@@ -2310,8 +2310,8 @@
   input.onchange = () => input.files[0] && take(input.files[0]);
   $("another").onclick = () => { input.value = ""; input.click(); };
   // '예시 포스터로 해보기': 우리 검사를 가장 잘 보여 주는 대표 포스터 하나로 (12/10 사용자 요청. 전에는 예시 넷 중 무작위, 12/4 B 요청)
-  //   samples/sample-garden.psd = '달의 정원' (tools/make-garden-psd.js 로 그린 A3 포스터, 12/11). 정보가 흩어진 실제 포스터 배치에서 길잡이 8가지 기준이 모두 드러나요:
-  //   크기·대비·굵기(정보 글자) · 간격(소개 글·제목) · 색각이상(초록 구슬 위 산호빛 제목, 색만 다른 매진·예매 가능) · 헷갈리는 글자(날짜 점·1, 0·O, ㅂ·ㅎ)
+  //   samples/sample-garden.psd = '달의 정원' (사용자 디자인을 tools/make-garden-psd.js 로 옮긴 A3 포스터, 12/11). 정보가 흩어진 실제 포스터 배치에서 길잡이 8가지 기준이 모두 드러나요:
+  //   크기·대비·굵기(정보 글자) · 간격(시간 줄 간격·인용문 자간) · 색각이상(초록 구슬 위 산호빛 부제, 색만 다른 개관·휴관) · 헷갈리는 글자(날짜 점·1, 0·o, ㅂ·ㅎ)
   //   · 대체텍스트(제목·일시·장소·가격·접근성) · 큰 글씨 안내문. 전에 쓰던 samples/sample-echoes.psd 는 저장소에만 남겨 둬요
   document.querySelectorAll("[data-sample]").forEach((b) => (b.onclick = async () => {
     // 샘플마다 어울리는 쓰는 곳 (색 샘플은 벽에 붙이는 큰 현수막)
