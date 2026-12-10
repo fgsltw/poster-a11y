@@ -4091,7 +4091,7 @@
       const md = (S.check.altTextDraft.match(/\[분위기:\s*([^\]—]+)/) || [])[1];
       if (md) md.split(",").map((t) => t.trim()).filter(Boolean).forEach((t) => add("mood", t));
       // 'Raster 2'·'Shape 1'처럼 프로그램이 붙인 이름은 그림 설명이 아니라서 빼요 (12/10)
-      ((S.doc.document && S.doc.document.artLayers) || []).filter((a2) => a2.name && !/배경|background|bg|layer|레이어|rectangle|사각형|group|그룹|copy|복사|아트워크|artwork|이미지|image|raster|shape|vector|smart ?object|untitled|ellipse|polygon|path|blineb|bframeb|bmaskb|clipping|모양|벡터|타원|다각형|개체|제목 없음/i.test(a2.name) && !/^[\s\d_.-]*$|^[a-z\s_-]+\d+$/i.test(a2.name.trim())).slice(0, 3).forEach((a2) => add("what", a2.name.replace(/\s*\(.*?\)\s*/g, "")));
+      ((S.doc.document && S.doc.document.artLayers) || []).filter((a2) => a2.name && !/배경|background|bg|layer|레이어|rectangle|사각형|group|그룹|copy|복사|아트워크|artwork|이미지|image|raster|shape|vector|smart ?object|untitled|ellipse|polygon|path|\bline\b|\bframe\b|\bmask\b|clipping|모양|벡터|타원|다각형|개체|제목 없음/i.test(a2.name) && !/^[\s\d_.-]*$|^[a-z\s_-]+\d+$/i.test(a2.name.trim())).slice(0, 3).forEach((a2) => add("what", a2.name.replace(/\s*\(.*?\)\s*/g, "")));
       // 글자 모양: 제목(자리·크기·색·줄 수), 정보 글 배치
       const tl = S.doc.layers.find((l) => S.check.roles[l.id] === "title");
       if (tl && tl.bounds) {
