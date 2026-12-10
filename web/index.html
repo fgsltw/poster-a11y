@@ -1342,7 +1342,7 @@
   <p class="picked" id="picked" hidden><span class="pk-ic" aria-hidden="true">✓</span> <b id="pickedName"></b> <span id="pickedSize"></span> <button class="linkbtn" type="button" id="pickAgain">다른 파일 고르기</button></p>
   <input id="file" type="file" accept=".psd,.pdf,.ai,application/pdf" hidden>
   <div class="samples" hidden>
-    <button class="linkbtn" type="button" data-sample="sample-echoes.psd" data-medium="wall" data-usage="info">PSD 예시</button>
+    <button class="linkbtn" type="button" data-sample="sample-garden.psd" data-medium="wall" data-usage="info">PSD 예시</button>
     <button class="linkbtn" type="button" data-sample="sample-noki.pdf" data-medium="sns" data-usage="info">PDF 예시</button>
   </div>
   </div></div>
@@ -1942,7 +1942,7 @@
   $("start").querySelector("h1").tabIndex = -1;
   const goStart = () => { if (location.hash === "#start") route(); else location.hash = "start"; };
   $("goStart").onclick = goStart; $("goStart2").onclick = goStart;
-  $("goSample").onclick = () => { goStart(); document.querySelector('[data-sample="sample-echoes.psd"]').click(); };
+  $("goSample").onclick = () => { goStart(); document.querySelector('[data-sample="sample-garden.psd"]').click(); };
   route();
   // 원본 ↔ 고친 뒤 비교 손잡이
   // 대표 포스터: 'VINTAGE SPORT CAR EXHIBTION'(11.psd, 12/4 B 요청 — 다섯 장 중 고친 뒤 변화가 가장 커요)
@@ -2310,8 +2310,9 @@
   input.onchange = () => input.files[0] && take(input.files[0]);
   $("another").onclick = () => { input.value = ""; input.click(); };
   // '예시 포스터로 해보기': 우리 검사를 가장 잘 보여 주는 대표 포스터 하나로 (12/10 사용자 요청. 전에는 예시 넷 중 무작위, 12/4 B 요청)
-  //   samples/sample-echoes.psd = 받은 포스터 15개 중 3.psd ('ECHOES IN MOTION', A3 공연 포스터)를 tools/make-small-psd.js 로 줄인 것
-  //   고를 곳 8개, 문제 종류 5가지(대비·크기·굵기·글꼴·위계), 고치는 방법 4가지(색·크기·굵기·배경 띠), 한글 정보(일시·장소·가격·출연·점멸 조명 안내)가 대체텍스트로 이어져요
+  //   samples/sample-garden.psd = '밤의 온실' (tools/make-garden-psd.js 로 그린 A2 포스터, 12/10). 길잡이 8가지 기준이 모두 드러나요:
+  //   크기·대비·굵기(정보 글자) · 간격(소개 글·제목) · 색각이상(초록 잎 위 주홍 제목, 색만 다른 매진·예매 가능) · 헷갈리는 글자(날짜 점·1, ㅂ·ㅎ)
+  //   · 대체텍스트(제목·일시·장소·가격·접근성) · 큰 글씨 안내문. 전에 쓰던 samples/sample-echoes.psd 는 저장소에만 남겨 둬요
   document.querySelectorAll("[data-sample]").forEach((b) => (b.onclick = async () => {
     // 샘플마다 어울리는 쓰는 곳 (색 샘플은 벽에 붙이는 큰 현수막)
     ["medium", "usage"].forEach((k) => { const v = b.dataset[k]; const r = v && document.querySelector(`input[name=${k === "medium" ? "medium0" : "usage"}][value=${v}]`); if (r) r.checked = true; });
