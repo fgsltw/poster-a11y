@@ -20,6 +20,9 @@
  *     node tools/make-home-demo.js --main 11.psd --main-name car --archive digital=7.psd --archive noki=samples/sample-noki.psd \
  *       --archive car=11.psd --archive fish=14.psd --archive light=15.psd
  *   PSD 파일 이름은 팀 드라이브의 테스트 포스터 번호예요. 아무 옵션 없이 돌리면 노키 샘플로 덮어써요
+ *   --medium wall: 벽 포스터(2m, 인쇄 크기) 기준으로 검사·흐림을 만들어요 (기본은 휴대폰 sns)
+ *   12/11 홈 그림 = 대표 예시 '달의 정원' (첫 화면 예시 버튼과 같은 벽 포스터 기준):
+ *     node tools/make-home-demo.js --main sample-garden.psd --main-name garden --medium wall
  */
 const fs = require("fs");
 const path = require("path");
@@ -43,7 +46,7 @@ const OUT = path.join(ROOT, "web", "home");
 // 대표 샘플은 SNS 이미지 — 휴대폰 화면(너비 6.5cm)을 35cm에서 보는 저시력(0.3) 사람 기준 (앱의 기본 설정과 같아요)
 const VIEWER = "low";
 const SNS = Engine.DEFAULT_POLICIES.environments.sns;
-const ENV = { medium: "sns", distanceM: SNS.distanceM, lighting: "normal", viewer: VIEWER, colorVision: true };
+let ENV = { medium: "sns", distanceM: SNS.distanceM, lighting: "normal", viewer: VIEWER, colorVision: true };
 const SAMPLE = "sample-noki.psd"; // 대표 샘플 'NOKEY(노키)' (팀 포스터, tools/make-noki-psd.js)
 const WIDTH = 720; // 홈 화면에 쓰기 충분한 크기
 
@@ -106,7 +109,8 @@ function main(sample, prefix) {
   const fixed = applyFixes(psd, fixes, { renderText }).psd;
   fs.mkdirSync(OUT, { recursive: true });
   // 흐림은 '휴대폰 화면 위 크기' 기준: 이미지 폭이 화면 폭(6.5cm)에 꽉 차게 보일 때의 ppi
-  const ppi = psd.width / (SNS.screenWidthMm / 25.4);
+  //   벽 포스터(--medium wall)는 인쇄 크기 그대로 (문서 ppi)
+  const ppi = ENV.medium === "sns" ? psd.width / (SNS.screenWidthMm / 25.4) : doc.document.ppi;
   const save = (img, name, fn) => {
     const small = Simulate.downscale(img, WIDTH).image;
     saveJpg(fn ? fn(small, img.width / small.width) : small, path.join(OUT, name));
@@ -147,6 +151,7 @@ const args = process.argv.slice(2), mainArg = [], archiveArg = [];
 for (let i = 0; i < args.length; i++) {
   if (args[i] === "--main") mainArg.push(args[++i]);
   else if (args[i] === "--main-name") mainArg.prefix = args[++i] + "-";
+  else if (args[i] === "--medium") { const m = args[++i], e = Engine.DEFAULT_POLICIES.environments[m]; ENV = { medium: m, distanceM: e.distanceM, lighting: "normal", viewer: VIEWER, colorVision: true }; }
   else if (args[i] === "--archive") { const v = args[++i], k = v.indexOf("="); archiveArg.push([v.slice(0, k), v.slice(k + 1)]); }
 }
 if (!mainArg.length && !archiveArg.length) {
