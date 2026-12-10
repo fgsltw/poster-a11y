@@ -87,6 +87,17 @@ function main() {
   if (!input || !output) { console.error("사용법: node tools/make-small-psd.js 원본.psd 결과.psd [--height 2000]"); process.exit(1); }
 
   const psd = agPsd.readPsd(fs.readFileSync(input), { useImageData: true });
+  const k = shrinkPsd(psd, target);
+  const W = psd.width, H = psd.height;
+  const res = psd.imageResources && psd.imageResources.resolutionInfo;
+  const buf = agPsd.writePsdBuffer(psd, Object.assign({}, WRITE_OPTIONS, { compress: true }));
+  fs.writeFileSync(output, buf);
+  console.log(`${input} → ${output}: ${W}×${H} (×${k.toFixed(3)}), ${res ? res.horizontalResolution.toFixed(1) + "ppi, " : ""}${(buf.length / 1e6).toFixed(1)}MB`);
+}
+
+// 읽어 둔 PSD 를 높이 target(px) 이하로 줄여요 (그 자리에서 바꿔요). 줄인 비율을 돌려줘요
+//   tools/make-echoes-psd.js 도 이 함수를 써요
+function shrinkPsd(psd, target) {
   const k = Math.min(1, target / psd.height);
   const W = Math.round(psd.width * k), H = Math.round(psd.height * k);
   (psd.children || []).forEach((l) => scaleLayer(l, k));
@@ -96,10 +107,8 @@ function main() {
   if (res) { res.horizontalResolution *= k; res.verticalResolution *= k; }
   delete psd.linkedFiles; delete psd.filterMask;
   if (psd.imageResources) delete psd.imageResources.thumbnail;
-
-  const buf = agPsd.writePsdBuffer(psd, Object.assign({}, WRITE_OPTIONS, { compress: true }));
-  fs.writeFileSync(output, buf);
-  console.log(`${input} → ${output}: ${W}×${H} (×${k.toFixed(3)}), ${res ? res.horizontalResolution.toFixed(1) + "ppi, " : ""}${(buf.length / 1e6).toFixed(1)}MB`);
+  return k;
 }
 
-main();
+if (require.main === module) main();
+module.exports = { shrinkPsd };
