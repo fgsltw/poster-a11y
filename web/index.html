@@ -1182,6 +1182,51 @@
   .olist .chk .box { width: 18px; height: 18px; margin: 0; border-radius: 50%; border: 2px solid #AEAEB2; background: var(--paper); flex: none; display: grid; place-items: center; box-sizing: border-box; }
   .olist .chk input:checked ~ .box { border-color: var(--blue); background: var(--paper); }
   .olist .chk input:checked ~ .box::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); }
+  /* 12/11 사용자 요청: 고치기·대체텍스트·결과 확인 화면에서는 위 메뉴(포스터 검수·길잡이…)를 숨기고 단계 표시줄만 보여요.
+     준비 화면에는 메뉴가 남아 있어서, '1 준비'를 누르면 다른 페이지로 나갈 수 있어요 */
+  body:has(#work:not([hidden])) .top, body:has(#altStep:not([hidden])) .top, body:has(#finish:not([hidden])) .top { display: none; }
+  /* 12/11 사용자 요청: 대체텍스트 화면이 스크롤 없이 한 화면에 (넓은 화면). 포스터는 화면 높이에 맞추고, 만들어진 글 칸이 남은 높이를 채워요 */
+  @media (min-width: 901px) and (min-height: 600px) {
+    #altStep:not([hidden]) { display: flex; flex-direction: column; height: 100svh; }
+    #altStep .altwrap { flex: 1; min-height: 0; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; padding: 18px 24px 18px; }
+    #altStep .alt-eyebrow { font-size: 14px; margin: 0 0 2px; }
+    #altStep .altwrap h1 { font-size: 30px; }
+    #altStep .alt-head { margin: 0; }
+    #altStep .alt-layout { flex: 1; min-height: 0; margin-top: 14px; align-items: stretch; }
+    #altStep .alt-poster { position: static; min-height: 0; padding: 14px; display: flex; align-items: center; justify-content: center; }
+    #altStep .alt-poster img { max-height: 100%; }
+    #altStep .alt-flow { min-height: 0; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; }
+    #altStep .alt-q { padding: 16px 20px; margin-bottom: 10px; }
+    #altStep .alt-out { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin-top: 10px; padding: 16px 20px; }
+    #altStep .alt-out #altText { flex: 1 1 0; height: 0; min-height: 96px; resize: none; } /* 남은 높이만큼만 (rows 높이로 커지지 않게) */
+    #altStep .alt-acts { margin: 8px 0 4px; }
+    #altStep .alt-ex { margin-top: 8px; padding-top: 8px; }
+    #altStep .alt-next { margin-top: 10px; }
+  }
+  /* 낮은 화면(노트북 720px 등): 제목 위 작은 글을 제목 옆으로 붙이고 여백을 줄여요 */
+  @media (min-width: 901px) and (min-height: 600px) and (max-height: 820px) {
+    #altStep .altwrap { padding: 12px 24px 12px; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto minmax(0, 1fr); column-gap: 14px; align-items: baseline; }
+    #altStep .alt-eyebrow { grid-column: 2; grid-row: 1; margin: 0; }
+    #altStep .alt-head { grid-column: 1; grid-row: 1; }
+    #altStep .altwrap h1 { font-size: 26px; }
+    #altStep .alt-why, #altStep .alt-layout { grid-column: 1 / -1; }
+    #altStep .alt-layout { grid-row: 2; margin-top: 10px; align-self: stretch; }
+    #altStep .alt-q { padding: 12px 16px; margin-bottom: 8px; }
+    #altStep .alt-prog { margin-bottom: 8px; }
+    #altStep .alt-out { padding: 12px 16px; margin-top: 6px; }
+    #altStep .alt-out #altText { min-height: 72px; padding: 10px 12px; }
+    #altStep .alt-poster { padding: 10px; }
+  }
+  /* 12/11 디자인 피드백: 결과 확인 화면은 포스터가 주인공. 제목·고친 수는 작게 한 줄로, 대체텍스트는 오른쪽 받기 칸 아래로 */
+  .finwrap h1 { font-size: 30px; margin: 0; }
+  .finhead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; margin: 0 0 14px; }
+  .finhead .finsum { margin: 0; }
+  .finbig.stat { margin: 0; display: flex; align-items: baseline; gap: 8px; }
+  .finbig.stat .big { font-size: 30px; }
+  .finside { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 16px; }
+  .finside .finget { position: static; }
+  .finside .altdone { margin: 0; flex-direction: column; }
+  @media (max-width: 860px) { .finside { position: static; } }
 </style>
 </head>
 <body>
@@ -1618,14 +1663,10 @@
       <li data-step="4"><button type="button" class="stepbtn" data-go="get"><i>4</i>결과 확인</button></li>
     </ol></div>
   <div class="finwrap">
-    <h1 tabindex="-1">고친 포스터와 대체텍스트를 받아요</h1>
-    <div class="finsum" id="finSum" aria-live="polite"></div>
+    <div class="finhead"><h1 tabindex="-1">고친 포스터와 대체텍스트를 받아요</h1>
+    <div class="finsum" id="finSum" aria-live="polite"></div></div>
+    <!-- 12/11 디자인 피드백: 고친 수(큰 숫자)·대체텍스트가 포스터보다 위에서 크게 보였어요 → 포스터를 위로, 대체텍스트는 오른쪽 받기 칸 아래로 -->
 
-    <!-- 대체텍스트는 3단계 화면에서 써요. 받기 화면에는 다 쓴 글만 작게 (복사용) -->
-    <section class="altdone" id="altDone" aria-labelledby="altDoneTitle">
-      <div><h2 id="altDoneTitle">대체텍스트</h2><p id="altDoneText"></p></div>
-      <div class="altdone-acts"><button class="btn primary" type="button" id="altDoneCopy">복사</button><button class="linkbtn" type="button" id="altDoneEdit">다시 쓰기</button></div>
-    </section>
     <div class="fingrid">
       <figure class="fineye" aria-label="다른 눈으로 본 고친 포스터">
         <div class="seg eyeseg" role="radiogroup" aria-label="어떤 눈으로 볼까요" id="finEyes"></div>
@@ -1636,7 +1677,14 @@
         </div>
         <figcaption class="fincap" id="finCap"></figcaption>
       </figure>
+      <div class="finside">
       <div class="finget" id="finGet">
+      </div>
+      <!-- 대체텍스트는 3단계 화면에서 써요. 받기 화면에는 다 쓴 글만 작게 (복사용) -->
+      <section class="altdone" id="altDone" aria-labelledby="altDoneTitle">
+        <div><h2 id="altDoneTitle">대체텍스트</h2><p id="altDoneText"></p></div>
+        <div class="altdone-acts"><button class="btn primary" type="button" id="altDoneCopy">복사</button><button class="linkbtn" type="button" id="altDoneEdit">다시 쓰기</button></div>
+      </section>
       </div>
     </div>
   </div>
@@ -1894,6 +1942,8 @@
   // 첫 장 = 머리글 + 첫 화면이 한 화면 높이가 되게 머리글 높이를 알려줘요
   const setTopH = () => document.documentElement.style.setProperty("--top-h", document.querySelector(".top").offsetHeight + "px");
   setTopH(); window.addEventListener("resize", setTopH);
+  // 단계 화면(고치기·대체텍스트·결과 확인)에서는 위 메뉴를 숨겨요 → 화면이 바뀔 때마다 높이를 다시 재요
+  { const mo = new MutationObserver(setTopH); ["start", "work", "altStep", "finish"].forEach((id) => { const el = document.getElementById(id); if (el) mo.observe(el, { attributes: true, attributeFilter: ["hidden"] }); }); }
 
   // ------------------------------------------------------------------ 홈: 숫자로 보면 (휴대폰 화면 35cm에서 읽기 편한 글자 높이)
   //   검사 엔진의 통과 기준과 같은 값 (Engine.sizeArcmin: 일반 15′, 저시력 이상 5′ ÷ 시력 × 여유 2배)
@@ -2967,7 +3017,7 @@
     }
     const k = S.step, n = S.marks.length, m = S.marks[k], last = k === n - 1;
     // 위: 2 / 7 과 점 (점을 누르면 그 곳으로). 고치기·건너뛰기 버튼은 포스터 위 말풍선에 있어요
-    $("gCount").innerHTML = `<span><b>${k + 1}</b> / ${n} · ${k === 0 ? "가장 먼저 볼 곳" : last ? "마지막" : "다음으로 볼 곳"}</span>`;
+    $("gCount").innerHTML = `<span><b>${k + 1}</b> / ${n}${last ? " · 마지막" : ""}</span>`; // 12/11 피드백: '가장 먼저 볼 곳' 같은 말은 빼고 몇 번째인지만
     $("gDots").innerHTML = S.marks.map((x, i) => `<li><button type="button" class="${i === k ? "cur" : layerFixed(x) ? "done" : S.done.has(x.layer.id) || S.seen.has(x.layer.id) ? "seen" : ""}" data-dot="${i}" aria-label="${i + 1}번째 곳으로"${i === k ? ' aria-current="step"' : ""}></button></li>`).join("");
     $("gDots").querySelectorAll("[data-dot]").forEach((d) => (d.onclick = () => goStep(+d.dataset.dot)));
     // 말풍선 위쪽 글: 몇 번째 곳인지, 어떤 글자인지, 무엇이 문제인지 (짧게)
