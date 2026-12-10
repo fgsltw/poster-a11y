@@ -50,4 +50,16 @@ test("sample-echoes.psd: 대표 예시 — 10MB 이하, 글자 레이어 8개, �
   // 고치는 방법도 여러 가지 (색·크기·굵기·배경 띠)
   const types = new Set(E.toApplyFixes(r).map((f) => f.type));
   for (const t of ["color", "size", "weight", "backplate"]) assert.ok(types.has(t), t);
+  // 다듬은 정보 글자: 원본처럼 배경과 거의 같은 색(1.1:1)이 아니라 '어둡지만 보이는' 정도 (고치면 또렷해지는 차이가 보이게)
+  for (const name of ["일시", "장소"]) {
+    const id = d.layers.find((l) => l.name === name).id;
+    const x = r.results.find((y) => y.check === "contrast" && y.layerId === id);
+    const ratio = parseFloat(/대비 ([\d.]+):1/.exec(x.metric)[1]);
+    assert.ok(ratio >= 1.8 && ratio < 4.5, name + " " + ratio);
+  }
+  // 제목은 짙은 빨강: 적색맹 눈으로 보면 파란 띠 위에서 사라져요 (보통 눈에는 보여요)
+  const C = require("../engine/color.js");
+  const red = C.hexToRgb(d.layers.find((l) => l.name === "제목").color), blue = C.hexToRgb("#2E3C96");
+  assert.ok(C.contrast(red, blue) > 1.5, "보통 눈에는 파란 띠 위 빨강이 보여요");
+  assert.ok(C.contrast(C.simulateCvd(red, "protan"), C.simulateCvd(blue, "protan")) < 1.2, "적색맹 눈에는 사라져요");
 });
