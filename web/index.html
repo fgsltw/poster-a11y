@@ -1123,9 +1123,12 @@
   .alt-progbar li.done button { background: #9CC3F5; }
   .alt-progbar li.cur button { background: var(--blue); }
   .alt-progbar button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
-  .alt-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 4px; }
-  .alt-nav #altPrev[hidden] + #altGo { margin-left: auto; }
-  .alt-nav .btn { padding: 11px 22px; font-size: 16px; }
+  /* 이전·다음은 질문 칸 위 오른쪽에 작게 (12/11 사용자 요청: 버튼이 너무 커서 헷갈려요) */
+  .alt-nav { display: flex; gap: 6px; flex: none; }
+  .altnav { font: inherit; font-size: 14px; font-weight: 600; padding: 5px 12px; border-radius: 980px; border: 1px solid #C7C7CC; background: #fff; color: var(--ink); cursor: pointer; }
+  .altnav:hover { border-color: var(--ink); }
+  .altnav.next { border-color: var(--blue); color: var(--blue); }
+  .altnav.next:hover { background: var(--sky, #E8F2FF); }
   .alt-q h2 { margin: 0 0 6px; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .alt-q h2 small { font-size: 13px; font-weight: 500; color: var(--sub); }
   .alt-qn { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 14px; font-weight: 700; flex: none; }
@@ -1142,8 +1145,19 @@
   .alt-out { margin-top: 22px; padding: 22px; border-radius: 22px; background: #F5F9FF; border: 1px solid #C9DDF7; }
   .alt-out h2 { margin: 0 0 4px; font-size: 20px; font-weight: 700; }
   .alt-out #altText { width: 100%; box-sizing: border-box; min-height: 150px; padding: 14px; border: 1px solid #C7C7CC; border-radius: 14px; font: inherit; font-size: 16px; line-height: 1.7; background: #fff; resize: vertical; }
-  .alt-next { margin-top: 16px; display: flex; justify-content: flex-end; }
-  .alt-next .btn { padding: 12px 24px; font-size: 16px; }
+  /* 만들어진 대체텍스트: 글 칸이 주인공. 제목 옆에 '예시 보기', 아래 줄에 작은 복사 · 글자 수 · 결과 확인 (12/11 사용자 요청) */
+  .alt-out { position: relative; }
+  .alt-outhead { display: flex; align-items: baseline; gap: 12px; }
+  .alt-outhead .alt-exbtn { font-size: 14px; font-weight: 600; }
+  .alt-acts .btn { height: 34px; padding: 0 14px; font-size: 14px; font-weight: 600; }
+  .alt-acts #altNext { margin-left: auto; }
+  .alt-ex { position: absolute; inset: 56px 12px 12px; z-index: 2; overflow-y: auto; margin: 0; padding: 16px 18px; border: 1px solid #C9DDF7; border-radius: 14px; background: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.15); }
+  .alt-ex[hidden] { display: none; }
+  .alt-exhead { display: flex; align-items: center; justify-content: space-between; margin: 0 0 8px; }
+  .alt-exhead h3 { margin: 0; font-size: 16px; font-weight: 700; }
+  .alt-exhead button { width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--sub); font-size: 22px; line-height: 1; cursor: pointer; }
+  .alt-exhead button:hover { background: #F2F2F7; color: var(--ink); }
+  @media (max-width: 900px) { .alt-ex { position: static; margin-top: 12px; box-shadow: none; } }
   /* 받기 화면: 다 쓴 대체텍스트 (작게) */
   .altdone { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; margin: 16px 0 24px; padding: 16px 20px; border-radius: 16px; background: #F5F5F7; }
   .altdone h2 { margin: 0 0 4px; font-size: 16px; font-weight: 700; }
@@ -1200,8 +1214,6 @@
     #altStep .alt-out { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin-top: 10px; padding: 16px 20px; }
     #altStep .alt-out #altText { flex: 1 1 0; height: 0; min-height: 96px; resize: none; } /* 남은 높이만큼만 (rows 높이로 커지지 않게) */
     #altStep .alt-acts { margin: 8px 0 4px; }
-    #altStep .alt-ex { margin-top: 8px; padding-top: 8px; }
-    #altStep .alt-next { margin-top: 10px; }
   }
   /* 낮은 화면(노트북 720px 등): 제목 위 작은 글을 제목 옆으로 붙이고 여백을 줄여요 */
   @media (min-width: 901px) and (min-height: 600px) and (max-height: 820px) {
@@ -1649,14 +1661,15 @@
         <p class="alt-autonote" hidden></p>
         <div class="alt-qs" id="altQs"></div>
       <section class="alt-out" aria-labelledby="altOutTitle">
-        <h2 id="altOutTitle">만들어진 대체텍스트</h2>
+        <div class="alt-outhead"><h2 id="altOutTitle">만들어진 대체텍스트</h2><button class="linkbtn alt-exbtn" type="button" id="altExBtn" aria-expanded="false" aria-controls="altEx">예시 보기</button></div>
         <p class="alt-hint" id="altMode"></p>
         <textarea id="altText" rows="9" aria-describedby="altMode"></textarea>
-        <div class="alt-acts"><button class="btn primary" type="button" id="copyAlt">복사</button><span class="alt-count" id="altCount"></span>
-          <button class="linkbtn" type="button" id="altRebuild" hidden>질문 답으로 다시 만들기</button></div>
+        <div class="alt-acts"><button class="btn" type="button" id="copyAlt">복사</button><span class="alt-count" id="altCount"></span>
+          <button class="linkbtn" type="button" id="altRebuild" hidden>질문 답으로 다시 만들기</button>
+          <button class="btn primary" type="button" id="altNext">결과 확인 →</button></div>
         <div id="altReview" class="alt-review" aria-live="polite"></div>
-        <details class="alt-ex">
-          <summary>대체텍스트 예시</summary>
+        <div class="alt-ex" id="altEx" role="region" aria-labelledby="altExT" hidden>
+          <div class="alt-exhead"><h3 id="altExT">대체텍스트 예시</h3><button type="button" id="altExClose" aria-label="예시 닫기">×</button></div>
           <ol class="alt-good" style="list-style:none;padding-left:0">
             <li>행사 포스터 ‘NOKEY(노키)’. 저시력인을 위한 포스터 디자인 도구 클리어뷰. 2026년 12월 11일 금요일, 서울시립대학교. 가운데에 날개를 펼친 보라색 수채화 나비가 크게 있고, 나비 몸을 따라 ‘두드리면, 열리게’가 세로로 적혀 있다. 아래에는 무지갯빛 리본과 커다란 눈 그림이 있다. 무지갯빛으로 번지는 몽환적인 분위기.</li>
           </ol>
@@ -1665,8 +1678,7 @@
             <li><b>“포스터 이미지입니다.”</b> — 정보가 없어요. ‘이미지’라는 말은 화면 낭독기가 먼저 알려 줘요.</li>
             <li><b>“NOKEY We’ll be the key to every knock 두드리면 열리게 …”</b> — 글자만 순서 없이 옮겨 적었어요. 그림이 어떤지 알 수 없어요.</li>
           </ul>
-        </details>
-        <div class="alt-next"><button class="btn primary" type="button" id="altNext">다음: 결과 확인 →</button></div>
+        </div>
       </section>
       </div>
     </div>
@@ -4194,14 +4206,14 @@
   function renderAltQs() {
     const sug = S.alt.sug || {};
     // 12/10: 질문을 한 번에 하나씩 (사용자 요청). 위에 진행 막대, 아래에 이전/다음. 오른쪽 글은 답할 때마다 바로 바뀌어요
-    $("altQs").innerHTML = `<div class="alt-prog"><p class="alt-progn" id="altProgN" aria-live="polite"></p><ol class="alt-progbar" aria-label="질문 단계">${ALT_QS.map((q, i) => `<li><button type="button" data-astep="${i}" aria-label="${i + 1}번째 질문: ${esc(q.title)}"></button></li>`).join("")}</ol></div>` + ALT_QS.map((q, i) => {
+    $("altQs").innerHTML = `<div class="alt-prog"><p class="alt-progn" id="altProgN" aria-live="polite"></p><ol class="alt-progbar" aria-label="질문 단계">${ALT_QS.map((q, i) => `<li><button type="button" data-astep="${i}" aria-label="${i + 1}번째 질문: ${esc(q.title)}"></button></li>`).join("")}</ol><div class="alt-nav"><button class="altnav" type="button" id="altPrev">← 이전</button><button class="altnav next" type="button" id="altGo">다음 →</button></div></div>` + ALT_QS.map((q, i) => {
       const id = "altQ_" + q.key, chips = q.key === "mood" ? (sug.mood || []).slice(0, 2).concat(FEEL) : (sug[q.key] || []);
       return `<section class="alt-q" data-k="${q.key}" aria-labelledby="${id}_t">
         <h2 id="${id}_t"><span class="alt-qn">${i === 0 ? "✓" : i}</span>${esc(q.title)}${q.sub ? ` <small>${esc(q.sub)}</small>` : ""}${q.opt ? ` <small>(선택)</small>` : ""}</h2>
         ${q.area ? `<textarea id="${id}" rows="4" aria-labelledby="${id}_t"></textarea>` : `<input id="${id}" type="text" autocomplete="off" placeholder="${esc(q.ph || "")}" aria-labelledby="${id}_t">`}
         ${chips.length ? `<div class="alt-chips" role="group" aria-label="${esc(q.title)} — 눌러서 넣기">${chips.map((c, j) => `<button type="button" class="alt-chip${j < (q.key === "mood" ? Math.min(2, (sug.mood || []).length) : (sug[q.key] || []).length) ? " auto" : ""}" data-q="${q.key}" data-v="${esc(c)}">${j < (q.key === "mood" ? Math.min(2, (sug.mood || []).length) : (sug[q.key] || []).length) ? '<span class="alt-auto">자동</span>' : ""}${esc(c)}</button>`).join("")}</div>` : ""}
       </section>`;
-    }).join("") + `<div class="alt-nav"><button class="btn" type="button" id="altPrev">← 이전</button><button class="btn primary" type="button" id="altGo">다음 →</button></div>`;
+    }).join("");
     // 답한 질문은 번호 대신 ✓ (어디까지 했는지 한눈에, 12/10)
     const markQ = (key) => {
       const i = ALT_QS.findIndex((q) => q.key === key), n = document.querySelector(`#altQ_${key}_t .alt-qn`);
@@ -4240,7 +4252,7 @@
     document.querySelectorAll("#altQs [data-astep]").forEach((b, j) => { b.parentElement.classList.toggle("cur", j === i); if (j === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
     $("altProgN").textContent = `질문 ${i + 1} / ${n}`;
     $("altPrev").hidden = i === 0;
-    $("altGo").textContent = i === n - 1 ? "다 썼어요" : ALT_QS[i].opt ? "다음 (건너뛰어도 돼요) →" : "다음 →";
+    $("altGo").hidden = i === n - 1; // 마지막 질문 다음은 바로 아래 '만들어진 대체텍스트'예요 ('다 썼어요' 버튼은 뺐어요)
     if (focus) {
       const el = $("altQ_" + ALT_QS[i].key);
       if (window.matchMedia("(max-width: 900px)").matches) $("altQs").scrollIntoView({ behavior: "auto", block: "start" });
@@ -4272,6 +4284,14 @@
   });
   $("altRebuild").onclick = () => { S.alt.manual = false; $("altRebuild").hidden = true; $("altMode").textContent = ""; altSetText(); };
   $("altNext").onclick = () => showFinish();
+  // 대체텍스트 예시: 제목 옆 '예시 보기'를 누르면 글 칸 위에 떠요. × · Esc로 닫아요
+  function setAltEx(on) {
+    $("altEx").hidden = !on; $("altExBtn").setAttribute("aria-expanded", String(on)); $("altExBtn").textContent = on ? "예시 닫기" : "예시 보기";
+    if (on) $("altExClose").focus(); else $("altExBtn").focus();
+  }
+  $("altExBtn").onclick = () => setAltEx($("altEx").hidden);
+  $("altExClose").onclick = () => setAltEx(false);
+  $("altEx").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); setAltEx(false); } });
   $("altDoneCopy").onclick = async () => { try { await navigator.clipboard.writeText($("altText").value); $("altDoneCopy").textContent = "복사했어요"; } catch (e) { $("altDoneCopy").textContent = "복사 못 했어요"; } setTimeout(() => ($("altDoneCopy").textContent = "복사"), 1500); };
   $("altDoneEdit").onclick = () => showAlt();
 
