@@ -36,6 +36,7 @@ const FILES = [
   ["samples/sample-poster.psd", "samples/sample-poster.psd"],
   ["samples/sample-poster-cmyk.psd", "samples/sample-poster-cmyk.psd"],
   ["samples/sample-color.psd", "samples/sample-color.psd"],
+  ["samples/sample-uos.psd", "samples/sample-uos.psd"],
   ["web/home/car-before.jpg", "home/car-before.jpg"],
   ["web/home/car-after.jpg", "home/car-after.jpg"],
   ["web/home/car-before-low.jpg", "home/car-before-low.jpg"],

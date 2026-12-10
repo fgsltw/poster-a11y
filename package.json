@@ -5,6 +5,7 @@
   "scripts": {
     "sample": "node tools/make-sample-psd.js",
     "sample:color": "node tools/make-color-sample-psd.js",
+    "sample:uos": "node tools/make-uos-psd.js",
     "sample:showcase": "node tools/make-showcase-psd.js",
     "sample:record": "node tools/make-record-psd.js",
     "sample:noki": "node tools/make-noki-psd.js",
