@@ -20,10 +20,10 @@ const r = E.checkDocument(d, { medium: "wall", viewer: "low" });
 const of = (name, check) => r.results.find((x) => x.layerName === name && x.check === check);
 const bad = (x) => x && (x.status === "fail" || x.status === "warn");
 
-test("sample-garden.psd: 10MB 이하, A2 100ppi, 글자 레이어 15개", () => {
-  assert.ok(fs.statSync(file).size < 10 * 1e6);
-  assert.equal(d.document.ppi, 100);
-  assert.equal(d.layers.length, 15);
+test("sample-garden.psd: 11MB 이하, A3 150ppi, 글자 레이어 16개", () => {
+  assert.ok(fs.statSync(file).size < 11 * 1e6);
+  assert.equal(d.document.ppi, 150);
+  assert.equal(d.layers.length, 16);
 });
 
 test("1~3. 정보 글자는 작고·흐리고·가늘어요 (역할도 제대로: 일시·장소·가격·접근성)", () => {

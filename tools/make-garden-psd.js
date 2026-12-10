@@ -1,10 +1,12 @@
 /*
- * 대표 예시 '밤의 온실' PSD를 만들어요. (A2 벽 포스터 42×59.4cm, 100ppi)
+ * 대표 예시 '밤의 온실' PSD를 만들어요. (A3 벽 포스터 29.7×42cm, 150ppi)
  *
  *   npm run sample:garden   →  samples/sample-garden.psd (+ .preview.png)
  *
  * 길잡이의 8가지 기준이 모두 '고치기 전 → 고친 뒤'로 크게 드러나게 만든 예시예요 (12/10 사용자 요청).
  *   1. 글자 크기   정보 글자(일시·장소·회차·티켓·접근성)가 2m 거리에서 너무 작아요 → 고치면 1.5배쯤 커져요 (오른쪽에 자리가 있어요)
+ *                 17pt 로 두어 '큰 글자'(18pt)보다 작아요. 그래서 대비 기준이 7:1 이라 고치면 훨씬 밝아져요.
+ *                 A3·150ppi 인 까닭: 17pt 가 포스터 폭에 비해 너무 작아 보이지 않게 (A2 에서는 같은 17pt 가 너무 작았어요, 12/10)
  *   2. 대비       정보 글자가 어두운 초록 위 짙은 회녹색이에요 → 밝게
  *   3. 굵기       정보 글자가 가는 글꼴(Light)이에요 → 굵게
  *   4. 간격       소개 글이 줄 간격 1.08배·자간 -70 으로 빽빽해요 → 1.5배·0 / 제목도 두 줄이 닿을 만큼 붙어 있어요
@@ -13,7 +15,9 @@
  *   6. 헷갈리는 글자  날짜 '2027. 7. 1'의 점과 1, 장소의 ㅂ·ㅎ(별빛 화원) → 참고로 알려요
  *   7. 대체텍스트   제목·일시·장소·가격·접근성이 다 있어서 초안이 잘 나와요. 그림(유리 온실·잎·꽃)은 말로 더해요
  *   8. 큰 글씨 안내문  같은 정보로 A4 한 장을 만들어요
- * 그림은 글자 뒤를 비워 둬서, 고친 뒤 배경 띠 없이 깔끔해요. 글꼴은 Windows 의 Noto Sans KR·Noto Serif KR(가변 굵기).
+ * 그림은 글자 뒤를 비워 둬서, 고친 뒤 배경 띠 없이 깔끔해요.
+ * 글꼴 (Windows 기본): 제목 한컴 훈민정음 가로쓰기 · 영문 장식 Kunstler Script · 부제·이름표 Noto Serif KR · 정보 Noto Sans KR
+ * 그림·글자 자리는 A2(1654×2339) 기준 좌표로 적고, 그릴 때 K 배로 늘려요
  */
 const fs = require("fs");
 const path = require("path");
@@ -23,10 +27,14 @@ const agPsd = require("ag-psd");
 const FONT_DIR = "C:/Windows/Fonts";
 GlobalFonts.registerFromPath(path.join(FONT_DIR, "NotoSansKR-VF.ttf"), "Noto Sans KR");
 GlobalFonts.registerFromPath(path.join(FONT_DIR, "NotoSerifKR-VF.ttf"), "Noto Serif KR");
+GlobalFonts.registerFromPath(path.join(FONT_DIR, "HancomHoonminjeongeumH.ttf"), "Hancom Hoonminjeongeum");
+GlobalFonts.registerFromPath(path.join(FONT_DIR, "KUNSTLER.TTF"), "Kunstler Script");
 
-const PPI = 100;
-const W = Math.round((420 / 25.4) * PPI); // A2 가로 420mm → 1654
-const H = Math.round((594 / 25.4) * PPI); // A2 세로 594mm → 2339
+const PPI = 150;
+const PW = Math.round((297 / 25.4) * PPI); // A3 가로 297mm → 1754
+const PH = Math.round((420 / 25.4) * PPI); // A3 세로 420mm → 2480
+const W = 1654, H = 2339; // 그림·글자 자리를 적는 기준 크기
+const K = PW / W;
 const BG_TOP = "#0D241C", BG_BOTTOM = "#0A1B15";
 
 // 같은 값이면 늘 같은 그림 (Math.random 대신)
@@ -189,7 +197,7 @@ function drawArtwork(ctx) {
   flower(ctx, 1010, 1150, 56, 0.3, 6);
   flower(ctx, 1475, 1190, 44, 1.1, 6, "#D9483A");
   flower(ctx, 1555, 760, 62, 0.6, 7);
-  flower(ctx, 1110, 300, 38, 0.2, 6, "#D9483A");
+  flower(ctx, 1170, 400, 38, 0.2, 6, "#D9483A");
   flower(ctx, 1590, 1520, 40, 0.9, 6);
 
   // 반딧불·랜턴
@@ -207,19 +215,23 @@ function drawArtwork(ctx) {
 // lines(여러 줄), runs(한 줄 안에서 색만 다른 구간), family(sans·serif), weight, tracking(1/1000em), leading(px)
 const FONTS = {
   sans: { family: "Noto Sans KR", ps: { 300: "NotoSansKR-Light", 400: "NotoSansKR-Regular", 500: "NotoSansKR-Medium", 700: "NotoSansKR-Bold" } },
-  serif: { family: "Noto Serif KR", ps: { 500: "NotoSerifKR-Medium", 600: "NotoSerifKR-SemiBold", 900: "NotoSerifKR-Black" } }
+  serif: { family: "Noto Serif KR", ps: { 500: "NotoSerifKR-Medium", 600: "NotoSerifKR-SemiBold", 700: "NotoSerifKR-Bold", 900: "NotoSerifKR-Black" } },
+  hoon: { family: "Hancom Hoonminjeongeum", ps: { 400: "HancomHoonminjeongeumH" } },
+  script: { family: "Kunstler Script", ps: { 400: "KunstlerScript" } }
 };
 const LABEL = "#E2B45E", VALUE = "#4F6E60", DIM = "#4A675A"; // 이름표는 호박색 (빨강이면 색각이상 눈에 어두워져 이름표마다 경고가 나와요)
 const ROW_X = 118, VALUE_X = 236; // 이름표와 가까워야 (policies.labelLayout.sideGap) 값 글자가 그 역할(장소 등)을 받아요
 const row = (name, label, y, value) => [
-  { name: name + " 이름표", lines: [[{ text: label, color: LABEL }]], family: "sans", weight: 700, px: 22, x: ROW_X, y },
-  Object.assign({ name, family: "sans", weight: 300, px: 24, x: VALUE_X, y }, value) // 17pt: 큰 글자(18pt)보다 작아서 대비 기준이 7:1 이에요
+  { name: name + " 이름표", lines: [[{ text: label, color: LABEL }]], family: "serif", weight: 700, px: 30, x: ROW_X, y },
+  Object.assign({ name, family: "sans", weight: 300, px: 34, x: VALUE_X, y }, value) // 34×K = 36px = 17.3pt: 큰 글자(18pt)보다 작아서 대비 기준이 7:1 이에요
 ];
 const TEXTS = [
-  { name: "머리글", lines: [[{ text: "SEOUL CITY BOTANIC GARDEN  ·  NIGHT OPENING 2027", color: DIM }]], family: "sans", weight: 300, px: 24, x: 118, y: 170, tracking: 260 },
+  { name: "머리글", lines: [[{ text: "SEOUL CITY BOTANIC GARDEN  ·  NIGHT OPENING 2027", color: DIM }]], family: "sans", weight: 300, px: 26, x: 118, y: 170, tracking: 260 },
   // 두 줄이 거의 닿아요 (줄 간격 0.77배, 큰 글자 기준 0.8배)
-  { name: "제목", lines: [[{ text: "밤의", color: "#E8553F" }], [{ text: "온실", color: "#E8553F" }]], family: "serif", weight: 900, px: 330, leading: 254, x: 100, y: 590 },
-  { name: "부제", lines: [[{ text: "꽃이 피는 밤, 유리 온실 산책", color: "#D7E6DC" }]], family: "serif", weight: 600, px: 50, x: 118, y: 1000 },
+  { name: "제목", lines: [[{ text: "밤의", color: "#E8553F" }], [{ text: "온실", color: "#E8553F" }]], family: "hoon", weight: 400, px: 330, leading: 254, x: 96, y: 640 },
+  // 영문 장식 손글씨: 제목 위에 비스듬히 걸쳐요
+  { name: "영문 장식", lines: [[{ text: "Night Greenhouse", color: "#F7F0E0" }]], family: "script", weight: 400, px: 150, x: 330, y: 292 },
+  { name: "부제", lines: [[{ text: "꽃이 피는 밤, 유리 온실 산책", color: "#D7E6DC" }]], family: "serif", weight: 600, px: 50, x: 118, y: 1020 },
   // 빽빽한 소개 글 (줄 간격 1.08배, 자간 -70)
   {
     name: "소개",
@@ -228,19 +240,20 @@ const TEXTS = [
       [{ text: "낮에는 볼 수 없던 밤에 피는 꽃들이 천천히 깨어나고,", color: "#6F8C7E" }],
       [{ text: "랜턴을 든 채 열대 숲 사이를 조용히 걸을 수 있어요.", color: "#6F8C7E" }]
     ],
-    family: "sans", weight: 400, px: 24, leading: 26, tracking: -70, x: 118, y: 1100
+    family: "sans", weight: 400, px: 28, leading: 30, tracking: -70, x: 118, y: 1110
   },
   ...row("일시", "일시", 1470, { lines: [[{ text: "2027. 7. 1 — 8. 31  ·  매일 19:00 – 22:00 (월요일 휴관)", color: VALUE }]] }),
   ...row("장소", "장소", 1590, { lines: [[{ text: "시립 식물원 별빛 화원 온실  ·  마곡나루역 3번 출구", color: VALUE }]] }),
   ...row("회차", "회차", 1710, { lines: [[{ text: "7월 ", color: VALUE }, { text: "매진", color: "#D9483A" }, { text: "  ·  8월 ", color: VALUE }, { text: "예매 가능", color: "#3E9A5E" }]] }),
-  ...row("티켓", "티켓", 1830, { lines: [[{ text: "성인 15,000원  ·  어린이 9,000원", color: VALUE }], [{ text: "예매 ○○티켓 (6.1 오후 2시 오픈)", color: VALUE }]], leading: 40 }),
+  ...row("티켓", "티켓", 1830, { lines: [[{ text: "성인 15,000원  ·  어린이 9,000원", color: VALUE }], [{ text: "예매 ○○티켓 (6.1 오후 2시 오픈)", color: VALUE }]], leading: 52 }),
   ...row("접근성 안내", "접근성", 2010, { lines: [[{ text: "휠체어 경로  ·  수어 해설 (토 20:00)  ·  점자 안내도", color: VALUE }]] }),
-  { name: "주최", lines: [[{ text: "주최 시립 식물원   후원 ○○구   문의 02-1234-5678", color: "#4A675A" }]], family: "sans", weight: 400, px: 21, x: 118, y: 2235 }
+  { name: "주최", lines: [[{ text: "주최 시립 식물원   후원 ○○구   문의 02-1234-5678", color: "#4A675A" }]], family: "sans", weight: 400, px: 24, x: 118, y: 2235 }
 ];
 
 const hexToRgb = (hex) => { const n = parseInt(hex.slice(1), 16); return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 }; };
 
-function renderText(t) {
+function renderText(t0) {
+  const t = Object.assign({}, t0, { px: t0.px * K, x: t0.x * K, y: t0.y * K, leading: t0.leading && t0.leading * K });
   const font = `${t.weight} ${t.px}px "${FONTS[t.family].family}"`;
   const track = ((t.tracking || 0) / 1000) * t.px;
   const leading = t.leading || Math.round(t.px * 1.2);
@@ -276,18 +289,18 @@ function renderText(t) {
 
 function main() {
   const out = path.join(__dirname, "..", "samples");
-  const comp = createCanvas(W, H), cctx = comp.getContext("2d");
-  drawArtwork(cctx);
-  const bg = cctx.getImageData(0, 0, W, H);
-  const children = [{ id: 1, name: "배경", left: 0, top: 0, right: W, bottom: H, imageData: { width: W, height: H, data: new Uint8ClampedArray(bg.data) } }];
+  const comp = createCanvas(PW, PH), cctx = comp.getContext("2d");
+  cctx.save(); cctx.scale(K, K); drawArtwork(cctx); cctx.restore();
+  const bg = cctx.getImageData(0, 0, PW, PH);
+  const children = [{ id: 1, name: "배경", left: 0, top: 0, right: PW, bottom: PH, imageData: { width: PW, height: PH, data: new Uint8ClampedArray(bg.data) } }];
   let id = 2;
   for (const t of TEXTS) {
     const r = renderText(t);
     cctx.drawImage(r.canvas, r.left, r.top);
     const style = (hex) => {
-      const s = { font: { name: FONTS[t.family].ps[t.weight] }, fontSize: t.px, fillColor: hexToRgb(hex), fauxBold: false };
+      const s = { font: { name: FONTS[t.family].ps[t.weight] }, fontSize: t.px * K, fillColor: hexToRgb(hex), fauxBold: false };
       if (t.tracking) s.tracking = t.tracking;
-      if (t.leading) { s.leading = t.leading; s.autoLeading = false; }
+      if (t.leading) { s.leading = t.leading * K; s.autoLeading = false; }
       return s;
     };
     // 색 구간: 줄을 이은 글 기준 (줄바꿈 \r 도 한 글자)
@@ -300,23 +313,23 @@ function main() {
       id: id++, name: t.name, left: r.left, top: r.top, right: r.right, bottom: r.bottom, opacity: 1, imageData: r.imageData,
       text: {
         text: r.text,
-        transform: [1, 0, 0, 1, t.x, t.y],
+        transform: [1, 0, 0, 1, t.x * K, t.y * K],
         style: style(t.lines[0][0].color),
         styleRuns: multiColor ? runs : undefined
       }
     });
   }
-  const compData = cctx.getImageData(0, 0, W, H);
+  const compData = cctx.getImageData(0, 0, PW, PH);
   const psd = {
-    colorMode: 3, width: W, height: H,
+    colorMode: 3, width: PW, height: PH,
     imageResources: { resolutionInfo: { horizontalResolution: PPI, horizontalResolutionUnit: "PPI", widthUnit: "Centimeters", verticalResolution: PPI, verticalResolutionUnit: "PPI", heightUnit: "Centimeters" } },
-    imageData: { width: W, height: H, data: new Uint8ClampedArray(compData.data) },
+    imageData: { width: PW, height: PH, data: new Uint8ClampedArray(compData.data) },
     children
   };
   const buf = agPsd.writePsdBuffer(psd, { invalidateTextLayers: true, compress: true });
   fs.writeFileSync(path.join(out, "sample-garden.psd"), buf);
   fs.writeFileSync(path.join(out, "sample-garden.preview.png"), comp.toBuffer("image/png"));
-  console.log(`sample-garden.psd: ${W}x${H}px, ${PPI}ppi (A2), 글자 레이어 ${TEXTS.length}개, ${(buf.length / 1024 / 1024).toFixed(1)}MB`);
+  console.log(`sample-garden.psd: ${PW}x${PH}px, ${PPI}ppi (A3), 글자 레이어 ${TEXTS.length}개, ${(buf.length / 1024 / 1024).toFixed(1)}MB`);
 }
 
 main();
