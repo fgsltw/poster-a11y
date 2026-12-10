@@ -2795,7 +2795,8 @@
   const SIDE_W = 300, SIDE_GAP = 24;
   function placeBubble() {
     const b = $("bubble"), stage = $("stage"), wrap = $("stages"), m = S.marks[S.step];
-    if (!m || !S.marks.length || S.bubbleOff) { b.hidden = true; wrap.classList.remove("bside", "bdock"); return; }
+    // 자세히 보기에서는 말풍선을 빼요 (12/11 사용자 요청): 오른쪽 칸에 같은 내용·버튼이 있고, 말풍선 자리를 비우면 포스터가 커져서 바뀐 모습이 잘 보여요
+    if (!m || !S.marks.length || S.bubbleOff || S.detail) { b.hidden = true; wrap.classList.remove("bside", "bdock"); return; }
     b.hidden = false;
     const two = wrap.classList.contains("two");
     // 말풍선 칸(300)을 빼도 포스터가 220px 넘게 남을 때만 옆에 둬요
