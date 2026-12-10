@@ -51,7 +51,10 @@
     access: new RegExp(
       "(음성해설|화면해설|수어|자막|휠체어|배리어프리|점자|쉬운\\s?글|보청|문자\\s?통역|큰\\s?글씨|음성\\s?안내|안내견|보조견|장애인\\s?석|이동\\s?지원)|" +
       "(\\baudio[\\s-]?descri(bed|ption)\\b|\\bsign\\s+language\\b|\\bwheelchair|\\bcaption(s|ed|ing)?\\b|\\bsubtitle(s|d)?\\b|\\bbraille\\b|\\bbarrier[\\s-]?free\\b|\\baccessib(le|ility)\\b|\\bhearing\\s+loop\\b|\\brelaxed\\s+performance\\b|\\bBSL\\b|\\bASL\\b)|" +
-      "(音声ガイド|音声解説|音声描写|手話|手语|手語|車いす|車椅子|轮椅|輪椅|字幕|点字|點字|バリアフリー|无障碍|無障礙|無障碍|口述影像|助听|補聴)",
+      "(音声ガイド|音声解説|音声描写|手話|手语|手語|車いす|車椅子|轮椅|輪椅|字幕|点字|點字|バリアフリー|无障碍|無障礙|無障碍|口述影像|助听|補聴)|" +
+      // 감각 자극 경고 (12/10): 빛에 예민한 사람(광과민성 발작 등)이 미리 알아야 하는 정보라 '부가 정보'가 아니라 접근성 정보예요
+      //   점멸·섬광 조명 · 스트로브 · 연기·포그 효과 · 큰 소리 / flashing lights · strobe · haze effects · smoke effects · loud noises / 点滅·閃光·闪光·ストロボ·スモーク
+      "(점멸|섬광|스트로브|연기\\s?효과|포그\\s?효과|큰\\s?소리|\\bflashing\\s+lights?\\b|\\bstrobe|\\bhaze\\s+effects?\\b|\\bsmoke\\s+effects?\\b|\\bloud\\s+noises?\\b|点滅|閃光|闪光|频闪|ストロボ|スモーク)",
       "i")
   };
 
