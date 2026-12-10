@@ -110,3 +110,15 @@ test("이름표는 '장소가 작아요' 대상이 아니고, 대체텍스트에
   assert.ok(!r.results.some((x) => x.layerId === 900 && x.check === "hierarchy" && x.detail && x.detail.role), "'장소가 작아요'에 안 나와요");
   assert.doesNotMatch(r.altTextDraft, /Venue/);
 });
+
+// 감각 자극 경고 (12/10): 점멸·섬광 조명, 연기 효과, 큰 소리는 빛·소리에 예민한 사람이 미리 알아야 하는 접근성 정보예요
+//   ('부가 정보'로 보면 크기·굵기가 '참고'로만 나와서 자동으로 고쳐지지 않았어요. 대표 예시 ECHOES 의 맨 아래 안내)
+test("점멸 조명·연기 효과·큰 소리 경고는 접근성 정보예요", () => {
+  for (const t of ["강한 점멸 조명과 연기 효과가 있습니다  |  만 12세 이상  |  공연 시간 70분", "공연 중 큰 소리가 납니다", "섬광 효과 주의",
+    "This show contains flashing lights", "Strobe lighting and haze effects are used", "点滅する照明があります"]) {
+    assert.deepEqual(R.matchRoles(t), ["access"], t);
+  }
+  // 비슷한 낱말이어도 경고가 아니면 그대로
+  for (const t of ["연기자 모집", "만 12세 이상", "CAST 시립대 무용과, 연극과 졸업생 3인"]) assert.deepEqual(R.matchRoles(t), [], t);
+  assert.ok(!R.matchRoles("Haze Gallery 2F").includes("access"));
+});
