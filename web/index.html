@@ -2269,11 +2269,13 @@
       try {
         const fixes = chosenFixes();
         const after = fixes.length ? ensureFixed().psd.imageData : S.psd.imageData;
-        const key = finEye + "|" + $("viewer").value + "|" + $("dist").value + "|" + JSON.stringify(fixes);
+        // 비교 그림 크기: 화면에 보이는 폭 × 화면 배율(레티나 2배)만큼 (12/10: 900px로 고정이라 큰 화면에서 글자가 흐렸어요). 900~1600px
+        const finW = Math.max(900, Math.min(1600, Math.ceil(($("finBefore").clientWidth || 700) * (window.devicePixelRatio || 1))));
+        const key = finEye + "|" + finW + "|" + $("viewer").value + "|" + $("dist").value + "|" + JSON.stringify(fixes);
         let urls = finCache.get(key);
         if (!urls) {
           const o = finOptions(finEye), ppi = S.doc.document.ppi;
-          const sim = (img) => finUrl(o ? Simulate.simulate(img, Object.assign({ ppi, maxWidth: 900 }, o)).image : Simulate.downscale(img, 900).image);
+          const sim = (img) => finUrl(o ? Simulate.simulate(img, Object.assign({ ppi, maxWidth: finW }, o)).image : Simulate.downscale(img, finW).image);
           urls = [sim(S.psd.imageData), sim(after)];
           if (finCache.size > 12) finCache.clear();
           finCache.set(key, urls);
