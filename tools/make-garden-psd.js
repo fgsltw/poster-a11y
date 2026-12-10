@@ -16,7 +16,7 @@
  *   7. 대체텍스트   제목·일시·장소·가격·접근성이 다 있어서 초안이 잘 나와요. 그림(유리 온실·잎·꽃)은 말로 더해요
  *   8. 큰 글씨 안내문  같은 정보로 A4 한 장을 만들어요
  * 그림은 글자 뒤를 비워 둬서, 고친 뒤 배경 띠 없이 깔끔해요.
- * 글꼴 (Windows 기본): 제목 한컴 훈민정음 가로쓰기 · 영문 장식 Kunstler Script · 부제·이름표 Noto Serif KR · 정보 Noto Sans KR
+ * 글꼴 (Windows 기본): 제목 한컴 훈민정음 가로쓰기 · 영문 장식 Kunstler Script · 부제·이름표·정보 Noto Serif KR (정보는 가는 Light) · 머리글·소개·주최 Noto Sans KR
  * 그림·글자 자리는 A2(1654×2339) 기준 좌표로 적고, 그릴 때 K 배로 늘려요
  */
 const fs = require("fs");
@@ -215,7 +215,7 @@ function drawArtwork(ctx) {
 // lines(여러 줄), runs(한 줄 안에서 색만 다른 구간), family(sans·serif), weight, tracking(1/1000em), leading(px)
 const FONTS = {
   sans: { family: "Noto Sans KR", ps: { 300: "NotoSansKR-Light", 400: "NotoSansKR-Regular", 500: "NotoSansKR-Medium", 700: "NotoSansKR-Bold" } },
-  serif: { family: "Noto Serif KR", ps: { 500: "NotoSerifKR-Medium", 600: "NotoSerifKR-SemiBold", 700: "NotoSerifKR-Bold", 900: "NotoSerifKR-Black" } },
+  serif: { family: "Noto Serif KR", ps: { 300: "NotoSerifKR-Light", 500: "NotoSerifKR-Medium", 600: "NotoSerifKR-SemiBold", 700: "NotoSerifKR-Bold", 900: "NotoSerifKR-Black" } },
   hoon: { family: "Hancom Hoonminjeongeum", ps: { 400: "HancomHoonminjeongeumH" } },
   script: { family: "Kunstler Script", ps: { 400: "KunstlerScript" } }
 };
@@ -223,7 +223,7 @@ const LABEL = "#E2B45E", VALUE = "#4F6E60", DIM = "#4A675A"; // 이름표는 호
 const ROW_X = 118, VALUE_X = 236; // 이름표와 가까워야 (policies.labelLayout.sideGap) 값 글자가 그 역할(장소 등)을 받아요
 const row = (name, label, y, value) => [
   { name: name + " 이름표", lines: [[{ text: label, color: LABEL }]], family: "serif", weight: 700, px: 30, x: ROW_X, y },
-  Object.assign({ name, family: "sans", weight: 300, px: 34, x: VALUE_X, y }, value) // 34×K = 36px = 17.3pt: 큰 글자(18pt)보다 작아서 대비 기준이 7:1 이에요
+  Object.assign({ name, family: "serif", weight: 300, px: 34, x: VALUE_X, y }, value) // 34×K = 36px = 17.3pt: 큰 글자(18pt)보다 작아서 대비 기준이 7:1 이에요
 ];
 const TEXTS = [
   { name: "머리글", lines: [[{ text: "SEOUL CITY BOTANIC GARDEN  ·  NIGHT OPENING 2027", color: DIM }]], family: "sans", weight: 300, px: 26, x: 118, y: 170, tracking: 260 },
